@@ -85,6 +85,7 @@
 | --- | --- | --- |
 | 3.1 | Inventory | `parte-3/3.1-inventario.md` |
 | 3.2 | Remote control with RC | `parte-3/3.2-control-remoto-con-rc.md` |
+| 3.6 | Network configuration management (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
 | 3.8 | Planned downtime | `parte-3/3.8-paradas-planificadas.md` |
 
 ### Part 04. User and permission management
@@ -102,6 +103,7 @@
 | --- | --- | --- |
 | 5.4 | Centralized event console | `parte-5/5.4-consola-de-eventos-centralizada.md` |
 | 5.5 | Alerts and notifications | `parte-5/5.5-alertas-y-notificaciones.md` |
+| 5.7 | Network topology maps | `parte-5/5.7-mapas-topologicos-de-red.md` |
 | 5.8 | Incident management / ITSM | `parte-5/5.8-gestion-de-incidencias-itsm.md` |
 | 5.11 | GIS maps | `parte-5/5.11-mapas-gis.md` |
 | 5.12 | Mobile app | `parte-5/5.12-aplicacion-movil.md` |
@@ -128,6 +130,7 @@
 | 7.5 | Hardening | `parte-7/7.5-hardening.md` |
 | 7.6 | FIM | `parte-7/7.6-fim.md` |
 | 7.7 | Security monitoring | `parte-7/7.7-monitorizacion-de-seguridad.md` |
+| 7.9 | Dynamic IoC integrations (MISP) and custom rule creation | `parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias.md` |
 | 7.10 | Compliance: NIS2, ISO 27001 and ENS | `parte-7/7.10-compliance-nis2-iso-27001-y-ens.md` |
 | 7.11 | Secure configuration | `parte-7/7.11-configuracion-segura.md` |
 
@@ -302,20 +305,17 @@
 | 3.3 | Automatic software distribution |
 | 3.4 | Remote script and command execution |
 | 3.5 | System patching |
-| 3.6 | Network configuration management (NCM) |
 | 3.7 | IP address management (IPAM) |
 | 3.9 | Asset integration with ITSM |
 | 5.1 | Dashboards |
 | 5.2 | Reports |
 | 5.3 | Business and service monitoring |
 | 5.6 | Visual consoles |
-| 5.7 | Network topology maps |
 | 5.9 | Predictive analysis and capacity planning |
 | 6.6 | Self-provisioning mechanisms |
 | 6.9 | High availability (HA) |
 | 7.1 | Pandora security architecture |
 | 7.8 | Internal audit |
-| 7.9 | Dynamic IoC integrations (MISP) and custom rule creation |
 | 9.8 | Creating local plugins |
 | 9.9 | Creating remote plugins |
 | 9.10 | Creating console extensions |

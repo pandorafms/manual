@@ -85,6 +85,7 @@
 | --- | --- | --- |
 | 3.1 | Inventaire | `parte-3/3.1-inventario.md` |
 | 3.2 | Contrôle à distance avec RC | `parte-3/3.2-control-remoto-con-rc.md` |
+| 3.6 | Gestion de configuration des équipements réseau (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
 | 3.8 | Arrêts planifiés | `parte-3/3.8-paradas-planificadas.md` |
 
 ### Partie 04. Gestion des utilisateurs et des permissions
@@ -102,6 +103,7 @@
 | --- | --- | --- |
 | 5.4 | Console d'événements centralisée | `parte-5/5.4-consola-de-eventos-centralizada.md` |
 | 5.5 | Alertes et notifications | `parte-5/5.5-alertas-y-notificaciones.md` |
+| 5.7 | Cartes topologiques du réseau | `parte-5/5.7-mapas-topologicos-de-red.md` |
 | 5.8 | Gestion des incidents / ITSM | `parte-5/5.8-gestion-de-incidencias-itsm.md` |
 | 5.11 | Cartes SIG | `parte-5/5.11-mapas-gis.md` |
 | 5.12 | Application mobile | `parte-5/5.12-aplicacion-movil.md` |
@@ -128,6 +130,7 @@
 | 7.5 | Durcissement | `parte-7/7.5-hardening.md` |
 | 7.6 | FIM | `parte-7/7.6-fim.md` |
 | 7.7 | Supervision de la sécurité | `parte-7/7.7-monitorizacion-de-seguridad.md` |
+| 7.9 | Intégrations dynamiques d'IoC (MISP) et création de règles propres | `parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias.md` |
 | 7.10 | Conformité : NIS2, ISO 27001 et ENS | `parte-7/7.10-compliance-nis2-iso-27001-y-ens.md` |
 | 7.11 | Configuration sécurisée | `parte-7/7.11-configuracion-segura.md` |
 
@@ -302,20 +305,17 @@
 | 3.3 | Distribution automatique de logiciels |
 | 3.4 | Exécution à distance de scripts et de commandes |
 | 3.5 | Mise à jour corrective des systèmes |
-| 3.6 | Gestion de configuration des équipements réseau (NCM) |
 | 3.7 | Gestion des IP (IPAM) |
 | 3.9 | Intégration des actifs avec l'ITSM |
 | 5.1 | Tableaux de bord |
 | 5.2 | Rapports |
 | 5.3 | Supervision métier et de services |
 | 5.6 | Consoles visuelles |
-| 5.7 | Cartes topologiques du réseau |
 | 5.9 | Analyse prédictive et capacity planning |
 | 6.6 | Mécanismes d'auto-approvisionnement |
 | 6.9 | Haute disponibilité (HA) |
 | 7.1 | Architecture de sécurité de Pandora |
 | 7.8 | Audit interne |
-| 7.9 | Intégrations dynamiques d'IoC (MISP) et création de règles propres |
 | 9.8 | Création de plugins locaux |
 | 9.9 | Création de plugins distants |
 | 9.10 | Création d'extensions de console |

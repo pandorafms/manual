@@ -85,6 +85,7 @@
 | --- | --- | --- |
 | 3.1 | Inventario | `parte-3/3.1-inventario.md` |
 | 3.2 | Control remoto con RC | `parte-3/3.2-control-remoto-con-rc.md` |
+| 3.6 | Gestión de configuración de equipos de red (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
 | 3.8 | Paradas planificadas | `parte-3/3.8-paradas-planificadas.md` |
 
 ### Parte 04. Gestión de usuarios y permisos
@@ -102,6 +103,7 @@
 | --- | --- | --- |
 | 5.4 | Consola de eventos centralizada | `parte-5/5.4-consola-de-eventos-centralizada.md` |
 | 5.5 | Alertas y notificaciones | `parte-5/5.5-alertas-y-notificaciones.md` |
+| 5.7 | Mapas topológicos de red | `parte-5/5.7-mapas-topologicos-de-red.md` |
 | 5.8 | Gestión de incidencias / ITSM | `parte-5/5.8-gestion-de-incidencias-itsm.md` |
 | 5.11 | Mapas GIS | `parte-5/5.11-mapas-gis.md` |
 | 5.12 | Aplicación móvil | `parte-5/5.12-aplicacion-movil.md` |
@@ -128,6 +130,7 @@
 | 7.5 | Hardening | `parte-7/7.5-hardening.md` |
 | 7.6 | FIM | `parte-7/7.6-fim.md` |
 | 7.7 | Monitorización de seguridad | `parte-7/7.7-monitorizacion-de-seguridad.md` |
+| 7.9 | Integraciones dinámicas de IoC (MISP) y creación de reglas propias | `parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias.md` |
 | 7.10 | Compliance: NIS2, ISO 27001 y ENS | `parte-7/7.10-compliance-nis2-iso-27001-y-ens.md` |
 | 7.11 | Configuración segura | `parte-7/7.11-configuracion-segura.md` |
 
@@ -302,20 +305,17 @@
 | 3.3 | Distribución automática de software |
 | 3.4 | Ejecución remota de scripts y comandos |
 | 3.5 | Parcheado de sistemas |
-| 3.6 | Gestión de configuración de equipos de red (NCM) |
 | 3.7 | Gestión de IP (IPAM) |
 | 3.9 | Integración de activos con ITSM |
 | 5.1 | Dashboards |
 | 5.2 | Informes |
 | 5.3 | Monitorización de negocio y servicios |
 | 5.6 | Consolas Visuales |
-| 5.7 | Mapas topológicos de red |
 | 5.9 | Análisis predictivo y Capacity Planning |
 | 6.6 | Mecanismos de autoprovisión |
 | 6.9 | Alta Disponibilidad (HA) |
 | 7.1 | Arquitectura de seguridad de Pandora |
 | 7.8 | Auditoría interna |
-| 7.9 | Integraciones dinámicas de IoC (MISP) y creación de reglas propias |
 | 9.8 | Creación de plugins locales |
 | 9.9 | Creación de plugins remotos |
 | 9.10 | Creación de extensiones de consola |
