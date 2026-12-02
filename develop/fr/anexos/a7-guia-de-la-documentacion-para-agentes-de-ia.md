@@ -85,6 +85,7 @@
 | --- | --- | --- |
 | 3.1 | Inventaire | `parte-3/3.1-inventario.md` |
 | 3.2 | Contrôle à distance avec RC | `parte-3/3.2-control-remoto-con-rc.md` |
+| 3.4 | Exécution à distance de scripts et de commandes | `parte-3/3.4-ejecucion-remota-de-scripts-y-comandos.md` |
 | 3.6 | Gestion de configuration des équipements réseau (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
 | 3.8 | Arrêts planifiés | `parte-3/3.8-paradas-planificadas.md` |
 
@@ -155,6 +156,7 @@
 | 9.5 | Chiffrement de la base de données | `parte-9/9.5-cifrado-de-la-base-de-datos.md` |
 | 9.6 | Supervision des clusters | `parte-9/9.6-monitorizacion-de-clusters.md` |
 | 9.7 | Création de plugins de discovery | `parte-9/9.7-creacion-de-plugins-de-discovery.md` |
+| 9.9 | Création de plugins distants | `parte-9/9.9-creacion-de-plugins-remotos.md` |
 | 9.11 | Référence complète du CLI d'administration (pandora_manage) | `parte-9/9.11-referencia-completa-del-cli-de-administracion.md` |
 | 9.12 | Découverte automatique avancée : IPMI et tâches de reconnaissance personnalisées | `parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento.md` |
 
@@ -176,6 +178,7 @@
 | A5 | Configuration de fprobe pour Netflow | `anexos/a5-configuracion-de-fprobe-para-netflow.md` |
 | A6 | Mise à jour de la LTS 777 vers la 800 | `anexos/a6-actualizacion-de-la-lts-777-a-la-800.md` |
 | A7 | Guide de la documentation pour les agents IA | `anexos/a7-guia-de-la-documentacion-para-agentes-de-ia.md` |
+| A10 | Cluster OpenSearch : sécurité, répartition avec HAProxy et migration de données | `anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion.md` |
 
 ### Partie 12. Questions fréquentes (FAQ)
 
@@ -303,7 +306,6 @@
 | N° | Chapitre |
 | --- | --- |
 | 3.3 | Distribution automatique de logiciels |
-| 3.4 | Exécution à distance de scripts et de commandes |
 | 3.5 | Mise à jour corrective des systèmes |
 | 3.7 | Gestion des IP (IPAM) |
 | 3.9 | Intégration des actifs avec l'ITSM |
@@ -317,7 +319,6 @@
 | 7.1 | Architecture de sécurité de Pandora |
 | 7.8 | Audit interne |
 | 9.8 | Création de plugins locaux |
-| 9.9 | Création de plugins distants |
 | 9.10 | Création d'extensions de console |
 | 9.13 | Dépannage avec Pandora |
 | 9.14 | Analyse volumétrique et conceptions pour la haute capacité |

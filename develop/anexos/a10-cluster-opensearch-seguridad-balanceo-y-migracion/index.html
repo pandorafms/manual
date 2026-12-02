@@ -1,0 +1,7631 @@
+<!DOCTYPE html><html lang="es" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentación de producto de Pandora FMS">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/">
+      
+      
+        <link rel="prev" href="../a7-guia-de-la-documentacion-para-agentes-de-ia/">
+      
+      
+        <link rel="next" href="../../parte-12/12.1-que-es-este-faq/">
+      
+      
+        
+          <link rel="alternate" href="./" hreflang="es">
+        
+          <link rel="alternate" href="../../en/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="en">
+        
+          <link rel="alternate" href="../../fr/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="fr">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>10. Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos - Pandora FMS — Documentación de producto</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cluster-de-opensearch-seguridad-balanceo-con-haproxy-y-migracion-de-datos" class="md-skip">
+          Saltar a contenido
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>En construcción.</strong> Esta documentación aún se está
+      escribiendo: el contenido puede estar incompleto o cambiar sin previo
+      aviso.
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    Estás viendo una versión que no es la vigente (una versión anterior a la
+    última publicada).
+    <a href="../../..">
+      <strong>Ir a la última versión publicada.</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabecera">
+    <a href="../.." title="Pandora FMS — Documentación de producto" class="md-header__button md-logo" aria-label="Pandora FMS — Documentación de producto" data-md-component="logo">
+      
+  <img src="../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — Documentación de producto
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              10. Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Cambiar a modo oscuro" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo oscuro" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Cambiar a modo claro" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Cambiar a modo claro" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Seleccionar idioma">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../en/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../fr/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Búsqueda" placeholder="Búsqueda" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Buscar">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpiar" aria-label="Limpiar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando búsqueda
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navegación" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Pandora FMS — Documentación de producto" class="md-nav__button md-logo" aria-label="Pandora FMS — Documentación de producto" data-md-component="logo">
+      
+  <img src="../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — Documentación de producto
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inicio
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 01. Arranque rápido
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 01. Arranque rápido
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Instalación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Introducción y arquitectura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Política de versiones y soporte
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Actualizaciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Licenciamiento
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 02. Monitorización con Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 02. Monitorización con Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Monitorización con EndPoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Gestor de credenciales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Monitorización y descubrimiento automático con Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Descubrimiento de redes con Host y dispositivos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Tareas de consola
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Monitorización de redes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Monitorización de traps SNMP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Monitorización de tráfico con netflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Colecciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Políticas de monitorización
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Operaciones masivas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Monitorización de aplicaciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Monitorización de contenedores y orquestadores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Monitorización de experiencia de usuario (UX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Monitorización entornos Cloud
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Monitorización entornos Virtualizados
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Monitorización IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Monitorización de APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Recolección y monitorización de logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. Configuración común de los módulos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Configuración común de los agentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 03. Gestión de activos y automatización IT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 03. Gestión de activos y automatización IT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Inventario
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Control remoto con RC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Distribución automática de software
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Ejecución remota de scripts y comandos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Parcheado de sistemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Gestión de configuración de equipos de red (NCM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Gestión de IP (IPAM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Paradas planificadas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Integración de activos con ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 04. Gestión de usuarios y permisos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 04. Gestión de usuarios y permisos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Grupos, usuarios, perfiles y tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Autenticación externa y centralización de accesos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Seguridad y visibilidad avanzada (Enterprise ACL)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Buenas prácticas de etiquetado / naming / tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 05. Dando valor a la monitorización
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 05. Dando valor a la monitorización
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Dashboards
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Informes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Monitorización de negocio y servicios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Consola de eventos centralizada
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Alertas y notificaciones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Consolas Visuales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Mapas topológicos de red
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Gestión de incidencias / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Análisis predictivo y Capacity Planning
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Mapas GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Aplicación móvil
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 06. Escalabilidad y entornos complejos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 06. Escalabilidad y entornos complejos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Arquitecturas Distribuidas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Servidores satélite
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Distribución e instalación automática de agentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Base de datos de histórico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Mecanismos de autoprovisión
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Optimización de la Base de Datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Backup y restore
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Alta Disponibilidad (HA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 07. Seguridad y monitorización
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 07. Seguridad y monitorización
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Arquitectura de seguridad de Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Análisis de vulnerabilidades
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Monitorización de seguridad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Auditoría interna
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Integraciones dinámicas de IoC (MISP) y creación de reglas propias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Compliance: NIS2, ISO 27001 y ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Configuración segura
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Introducción e instalación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Uso del chat
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Automatización de tareas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Seguridad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Auditoría
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 09. Otros aspectos avanzados de Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 09. Otros aspectos avanzados de Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Referencia completa de configuración del EndPoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Referencia completa de configuración de la consola
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Referencia completa de configuración del servidor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Referencia completa de Tentacle (servidor y cliente)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Cifrado de la base de datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Monitorización de clusters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Creación de plugins de discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Creación de plugins locales
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Creación de plugins remotos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Creación de extensiones de consola
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Referencia completa del CLI de administración (pandora_manage)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Descubrimiento automático avanzado: IPMI y tareas de reconocimiento personalizadas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Troubleshooting con Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Análisis de volumetría y diseños para alta capacidad
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Referencia de comandos del CLI de administración
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10_15" id="__nav_10_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. Referencia de comandos del CLI de administración
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 10. Base de datos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 10. Base de datos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Esquema de la base de datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Referencia de tablas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 11. Anexos técnicos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 11. Anexos técnicos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Actualización de versiones de PHP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Glosario de términos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Compatibilidad y migración a la nueva arquitectura de servidores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Ampliar los asistentes SNMP y WMI con componentes propios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Configuración de fprobe para Netflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Actualización de la LTS 777 a la 800
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Guía de la documentación para agentes de IA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#cuando-un-cluster-y-cuando-un-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuándo un clúster y cuándo un nodo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#instalacion-del-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instalación del nodo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Instalación del nodo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ajustes-del-sistema-antes-de-arrancar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ajustes del sistema antes de arrancar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#el-heap-y-la-trampa-del-contenedor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El heap, y la trampa del contenedor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#formar-el-cluster-de-tres-nodos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Formar el clúster de tres nodos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Formar el clúster de tres nodos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-instalar-en-los-tres-nodos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Instalar en los tres nodos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-abrir-el-cluster-un-momento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Abrir el clúster un momento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-borrar-los-datos-de-los-nodos-nuevos-y-arrancar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Borrar los datos de los nodos nuevos y arrancar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-abrir-los-puertos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Abrir los puertos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-volver-a-activar-la-seguridad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Volver a activar la seguridad
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#certificados-una-ca-propia-y-un-certificado-por-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificados: una CA propia y un certificado por nodo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Certificados: una CA propia y un certificado por nodo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#un-certificado-por-nodo-no-una-copia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un certificado por nodo, no una copia
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generar-la-clave-y-la-peticion-en-cada-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generar la clave y la petición en cada nodo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#firmar-en-el-nodo-1-y-repartir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Firmar en el nodo 1 y repartir
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limpiar-lo-que-sobra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limpiar lo que sobra
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apuntar-el-opensearchyml-a-los-ficheros-nuevos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apuntar el opensearch.yml a los ficheros nuevos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#migrar-un-cluster-que-ya-usa-el-certificado-compartido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrar un clúster que ya usa el certificado compartido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endurecer-el-acceso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Endurecer el acceso
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Endurecer el acceso">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#la-contrasena-de-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La contraseña de admin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tls-que-negociar-y-que-no" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TLS: qué negociar y qué no
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#superficie-expuesta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Superficie expuesta
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comprobar-el-cluster-y-probar-la-alta-disponibilidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comprobar el clúster y probar la alta disponibilidad
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#balanceo-con-haproxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Balanceo con HAProxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conectar-pandora-fms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conectar Pandora FMS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migracion-de-datos-entre-servidores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migración de datos entre servidores
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Migración de datos entre servidores">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#preparar-origen-y-destino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preparar origen y destino
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fase-1-sacar-la-copia-en-el-origen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fase 1: sacar la copia en el origen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fase-2-restaurar-en-el-destino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fase 2: restaurar en el destino
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fase-3-comprobar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fase 3: comprobar
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#problemas-habituales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problemas habituales
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 12. Preguntas frecuentes (FAQ)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 12. Preguntas frecuentes (FAQ)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Qué es este FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Servidor y base de datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Agentes y sistemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Consola web y licencias
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Módulos y red
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Alertas y eventos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Informes, logs y correo
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Entornos grandes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Automatización y plugins
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Operaciones masivas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14">
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parte 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Parte 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Primeros pasos y autenticación
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Convenciones de la API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Ejemplos de uso
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Referencia de endpoints
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_4" id="__nav_14_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Referencia de endpoints
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. CLI de la API v2 (pandora-cli)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Referencia de comandos del CLI
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_6" id="__nav_14_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Referencia de comandos del CLI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Tabla de contenidos">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Tabla de contenidos
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#cuando-un-cluster-y-cuando-un-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuándo un clúster y cuándo un nodo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#instalacion-del-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Instalación del nodo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Instalación del nodo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ajustes-del-sistema-antes-de-arrancar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ajustes del sistema antes de arrancar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#el-heap-y-la-trampa-del-contenedor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        El heap, y la trampa del contenedor
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#formar-el-cluster-de-tres-nodos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Formar el clúster de tres nodos
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Formar el clúster de tres nodos">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-instalar-en-los-tres-nodos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Instalar en los tres nodos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-abrir-el-cluster-un-momento" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Abrir el clúster un momento
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-borrar-los-datos-de-los-nodos-nuevos-y-arrancar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Borrar los datos de los nodos nuevos y arrancar
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-abrir-los-puertos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Abrir los puertos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-volver-a-activar-la-seguridad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Volver a activar la seguridad
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#certificados-una-ca-propia-y-un-certificado-por-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Certificados: una CA propia y un certificado por nodo
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Certificados: una CA propia y un certificado por nodo">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#un-certificado-por-nodo-no-una-copia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Un certificado por nodo, no una copia
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generar-la-clave-y-la-peticion-en-cada-nodo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generar la clave y la petición en cada nodo
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#firmar-en-el-nodo-1-y-repartir" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Firmar en el nodo 1 y repartir
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limpiar-lo-que-sobra" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limpiar lo que sobra
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#apuntar-el-opensearchyml-a-los-ficheros-nuevos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Apuntar el opensearch.yml a los ficheros nuevos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#migrar-un-cluster-que-ya-usa-el-certificado-compartido" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrar un clúster que ya usa el certificado compartido
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endurecer-el-acceso" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Endurecer el acceso
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Endurecer el acceso">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#la-contrasena-de-admin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        La contraseña de admin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tls-que-negociar-y-que-no" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TLS: qué negociar y qué no
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#superficie-expuesta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Superficie expuesta
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#comprobar-el-cluster-y-probar-la-alta-disponibilidad" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comprobar el clúster y probar la alta disponibilidad
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#balanceo-con-haproxy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Balanceo con HAProxy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#conectar-pandora-fms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Conectar Pandora FMS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#migracion-de-datos-entre-servidores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migración de datos entre servidores
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Migración de datos entre servidores">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#preparar-origen-y-destino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Preparar origen y destino
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fase-1-sacar-la-copia-en-el-origen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fase 1: sacar la copia en el origen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fase-2-restaurar-en-el-destino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fase 2: restaurar en el destino
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fase-3-comprobar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fase 3: comprobar
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#problemas-habituales" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problemas habituales
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="cluster-de-opensearch-seguridad-balanceo-con-haproxy-y-migracion-de-datos">Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos<a class="headerlink" href="#cluster-de-opensearch-seguridad-balanceo-con-haproxy-y-migracion-de-datos" title="Permanent link">¶</a></h1>
+<p>Un solo nodo de OpenSearch aguanta más de lo que parece: con los requisitos de
+<a href="../../parte-1/1.1-instalacion/#requisitos-de-opensearch">Instalación</a> almacena
+1 GB de datos diarios durante 30 días. El problema no llega el primer mes, llega
+el día que ese nodo se para, o el día que los logs dejan de caber. Este anexo
+cuenta cómo pasar de un nodo a un clúster de tres, cómo asegurarlo con
+certificados propios y cómo mover los datos de un servidor a otro sin perder el
+histórico.</p>
+<p>La instalación de un nodo, sus requisitos y la conexión con la consola están en
+<a href="../../parte-1/1.1-instalacion/">Instalación</a>. Aquí solo se añade lo que cambia
+cuando el motor de logs y SIEM tiene que aguantar producción.</p>
+<h2 id="cuando-un-cluster-y-cuando-un-nodo">Cuándo un clúster y cuándo un nodo<a class="headerlink" href="#cuando-un-cluster-y-cuando-un-nodo" title="Permanent link">¶</a></h2>
+<p>Un nodo es suficiente mientras quepa y mientras su caída no duela. Un clúster
+hace falta cuando se cumple alguna de estas tres condiciones: el volumen diario
+de logs ya no cabe en un nodo, la pérdida del nodo deja el SIEM sin datos, o la
+ventana de mantenimiento del servidor no es negociable.</p>
+<p>Con tres nodos se puede perder uno y seguir leyendo y escribiendo. Con dos no:
+el clúster necesita mayoría para elegir quién manda, y dos nodos empatan.
+Ese es el motivo técnico de que el mínimo sean tres, no una preferencia
+comercial.</p>
+<table>
+<thead>
+<tr>
+<th>Requisito</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nodos</td>
+<td>Tres como mínimo para alta disponibilidad. Un clúster de dos nodos no sobrevive a la caída de uno</td>
+</tr>
+<tr>
+<td>RAM por nodo</td>
+<td>8 GB recomendados por instancia. Hay que estimar según el volumen de datos</td>
+</tr>
+<tr>
+<td>CPU por nodo</td>
+<td>4 núcleos</td>
+</tr>
+<tr>
+<td>Disco</td>
+<td>50 GB de sistema y 100 GB para OpenSearch por nodo</td>
+</tr>
+<tr>
+<td>Swap</td>
+<td>Desactivado en todos los nodos</td>
+</tr>
+<tr>
+<td>Puertos</td>
+<td><code>9200/TCP</code> desde el servidor y la consola de Pandora FMS; <code>9300/TCP</code> entre nodos del clúster</td>
+</tr>
+<tr>
+<td>Nombre de nodo</td>
+<td>Único en el clúster. El instalador usa el nombre de la máquina</td>
+</tr>
+<tr>
+<td>Separación</td>
+<td>OpenSearch, HAProxy y el servidor de Pandora FMS van en máquinas distintas</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">El clúster no es un sitio para probar</p>
+<p>Cada nodo del clúster guarda una copia de los datos y participa en las
+votaciones. Un nodo mal dimensionado no se queda quieto: arrastra al resto.</p>
+</div>
+<h2 id="instalacion-del-nodo">Instalación del nodo<a class="headerlink" href="#instalacion-del-nodo" title="Permanent link">¶</a></h2>
+<p>Se usa el mismo instalador que en
+<a href="../../parte-1/1.1-instalacion/#instalacion-de-opensearch">Instalación</a>, una vez
+por nodo y con el mismo <code>CLUSTER_NAME</code> en los tres. El instalador despliega
+OpenSearch 2.19.5, crea los certificados, activa el plugin de seguridad y deja la
+contraseña de <code>admin</code> configurada.</p>
+<div class="highlight"><pre><span></span><code>env<span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span><span class="s1">'pandora_opensearch'</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">OPENSEARCH_PASS</span><span class="o">=</span><span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span><span class="se">\</span>
+bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-SsL<span class="w"> </span>https://pfms.me/pandorafms-opensearch-el<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>Las variables que importan en un clúster:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Valor por defecto</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CLUSTER_NAME</code></td>
+<td><code>pandora_opensearch</code></td>
+<td>Escribe <code>cluster.name</code>. Los tres nodos tienen que compartirlo</td>
+</tr>
+<tr>
+<td><code>OPENSEARCH_PASS</code></td>
+<td><code>P4nd0r4!FMS</code></td>
+<td>Contraseña del usuario <code>admin</code>. La de por defecto es pública y hay que cambiarla</td>
+</tr>
+<tr>
+<td><code>DNSNAME</code></td>
+<td><code>$HOSTNAME</code></td>
+<td>Nombre que usa el script</td>
+</tr>
+<tr>
+<td><code>TZ</code></td>
+<td><code>Europe/Madrid</code></td>
+<td>Zona horaria del nodo</td>
+</tr>
+</tbody>
+</table>
+<p>El instalador comprueba el sistema, instala <code>openssl</code> y <code>curl</code>, descarga el
+paquete, quita la configuración de demostración, fija <code>network.host: 0.0.0.0</code>,
+<code>cluster.name</code>, <code>node.name</code> con el nombre de la máquina y
+<code>discovery.type: single-node</code>, crea los certificados en <code>/etc/opensearch/</code>,
+arranca el servicio, carga la contraseña de <code>admin</code> con <code>securityadmin.sh</code> y
+abre el <code>9200</code> en <code>firewalld</code> si está corriendo.</p>
+<h3 id="ajustes-del-sistema-antes-de-arrancar">Ajustes del sistema antes de arrancar<a class="headerlink" href="#ajustes-del-sistema-antes-de-arrancar" title="Permanent link">¶</a></h3>
+<p>OpenSearch usa memoria mapeada para los índices. Sin estos ajustes arranca y
+funciona hasta que el volumen lo tumba, y entonces el error no dice nada útil.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Mapas de memoria: 262144 es el valor recomendado</span>
+sysctl<span class="w"> </span>-w<span class="w"> </span>vm.max_map_count<span class="o">=</span><span class="m">262144</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s1">'vm.max_map_count=262144'</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/sysctl.d/99-opensearch.conf
+
+<span class="c1"># Sin swap. Si el nodo ya la tiene activa, desactívala mientras decidas</span>
+swapoff<span class="w"> </span>-a
+
+<span class="c1"># Ficheros abiertos</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/security/limits.d/99-opensearch.conf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">opensearch soft nofile 65535</span>
+<span class="s">opensearch hard nofile 65535</span>
+<span class="s">EOF</span>
+</code></pre></div>
+<p>El <em>swap</em> se desactiva en el nodo de OpenSearch porque el motor espera que el
+acceso a disco sea lento y predecible. Si el sistema empieza a paginar, el
+clúster se degrada de una forma que ninguna alerta de CPU detecta.</p>
+<div class="admonition note">
+<p class="admonition-title">En un contenedor, <code>sysctl</code> se toca fuera</p>
+<p>Dentro de un contenedor sin privilegios, <code>sysctl -w vm.max_map_count</code>
+responde «permission denied». El valor se fija en el anfitrión, en su
+<code>/etc/sysctl.d/</code>, y el contenedor lo hereda.</p>
+</div>
+<h3 id="el-heap-y-la-trampa-del-contenedor">El heap, y la trampa del contenedor<a class="headerlink" href="#el-heap-y-la-trampa-del-contenedor" title="Permanent link">¶</a></h3>
+<p>El script comenta las líneas <code>-Xms1g</code> y <code>-Xmx1g</code> de
+<code>/etc/opensearch/jvm.options</code>. Eso deja que la JVM decida el tamaño del heap a
+partir de la memoria que ve. En una máquina física ve la máquina; en un
+contenedor o una máquina virtual con límite de memoria, ve la del anfitrión.</p>
+<p>En las pruebas del clúster, tres contenedores de 3 GiB veían 29,1 GB cada uno.
+Con el heap sin fijar, OpenSearch habría reservado memoria que no existe y el
+nodo habría muerto por falta de memoria. Fija siempre los dos valores, iguales,
+y nunca por encima de la mitad de la RAM del nodo:</p>
+<div class="highlight"><pre><span></span><code>-Xms1g
+-Xmx1g
+</code></pre></div>
+<h2 id="formar-el-cluster-de-tres-nodos">Formar el clúster de tres nodos<a class="headerlink" href="#formar-el-cluster-de-tres-nodos" title="Permanent link">¶</a></h2>
+<p>Cada nodo se instala por separado y queda como un clúster de uno. El proceso que
+sigue los une. Los nombres de ejemplo son <code>node1</code>, <code>node2</code> y <code>node3</code>.</p>
+<h3 id="1-instalar-en-los-tres-nodos">1. Instalar en los tres nodos<a class="headerlink" href="#1-instalar-en-los-tres-nodos" title="Permanent link">¶</a></h3>
+<p>Con el mismo <code>CLUSTER_NAME</code> y la misma contraseña:</p>
+<div class="highlight"><pre><span></span><code>env<span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span><span class="s1">'pandora_opensearch'</span><span class="w"> </span><span class="nv">OPENSEARCH_PASS</span><span class="o">=</span><span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span><span class="se">\</span>
+bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-SsL<span class="w"> </span>https://pfms.me/pandorafms-opensearch-el<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<h3 id="2-abrir-el-cluster-un-momento">2. Abrir el clúster un momento<a class="headerlink" href="#2-abrir-el-cluster-un-momento" title="Permanent link">¶</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">Seguridad desactivada es un clúster abierto</p>
+<p>Este paso deja el clúster sin autenticación: cualquiera que llegue al <code>9200</code>
+puede leer y escribir. Dura minutos, no días. No lo hagas en un servidor
+expuesto a internet.</p>
+</div>
+<p>En <strong>cada</strong> nodo, edita <code>/etc/opensearch/opensearch.yml</code>:</p>
+<ol>
+<li>Comenta la línea de nodo único:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="c1">#discovery.type: single-node</span>
+</code></pre></div>
+<ol>
+<li>Añade estas líneas, con las IP reales y los nombres reales de los nodos:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="nt">plugins.security.disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">discovery.seed_hosts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"&lt;IP_NODE1&gt;"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"&lt;IP_NODE2&gt;"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"&lt;IP_NODE3&gt;"</span><span class="p p-Indicator">]</span>
+<span class="nt">cluster.initial_cluster_manager_nodes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"node1"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"node2"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"node3"</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<p><code>discovery.seed_hosts</code> lleva las <strong>direcciones</strong>; <code>cluster.initial_cluster_manager_nodes</code>,
+los <strong>nombres</strong> de nodo, que son los que ya figuran en <code>node.name</code>.</p>
+<ol>
+<li>Fija el heap en <code>jvm.options</code>, como se explica más arriba. En un nodo de
+   3 GiB, <code>-Xms1g</code> y <code>-Xmx1g</code>.</li>
+</ol>
+<h3 id="3-borrar-los-datos-de-los-nodos-nuevos-y-arrancar">3. Borrar los datos de los nodos nuevos y arrancar<a class="headerlink" href="#3-borrar-los-datos-de-los-nodos-nuevos-y-arrancar" title="Permanent link">¶</a></h3>
+<p>Para el servicio en los tres nodos. En los nodos <strong>2 y 3</strong>, borra el directorio
+de datos. No lo hagas en el nodo 1: ahí vive el índice de seguridad con la
+contraseña de <code>admin</code>.</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>stop<span class="w"> </span>opensearch<span class="w">          </span><span class="c1"># en los tres nodos</span>
+rm<span class="w"> </span>-rf<span class="w"> </span>/var/lib/opensearch/*<span class="w">       </span><span class="c1"># solo en node2 y node3</span>
+systemctl<span class="w"> </span>start<span class="w"> </span>opensearch<span class="w">         </span><span class="c1"># primero node1, después node2 y node3</span>
+</code></pre></div>
+<p>Arranca el nodo 1 y espera a que responda antes de arrancar los otros dos. Como
+la seguridad está desactivada, se consulta por HTTP plano:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s1">'http://127.0.0.1:9200/_cat/nodes?v'</span>
+curl<span class="w"> </span><span class="s1">'http://127.0.0.1:9200/_cluster/health?pretty'</span>
+</code></pre></div>
+<p>Tienen que aparecer tres nodos y un solo <code>*</code> en la columna <code>cluster_manager</code>. El
+estado puede quedarse en <code>yellow</code> mientras se asignan las réplicas; espera a
+<code>green</code> antes de seguir.</p>
+<h3 id="4-abrir-los-puertos">4. Abrir los puertos<a class="headerlink" href="#4-abrir-los-puertos" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code>firewall-cmd<span class="w"> </span>--zone<span class="o">=</span>public<span class="w"> </span>--add-port<span class="o">=</span><span class="m">9300</span>/tcp<span class="w"> </span>--permanent<span class="w">    </span><span class="c1"># entre nodos</span>
+firewall-cmd<span class="w"> </span>--zone<span class="o">=</span>public<span class="w"> </span>--add-port<span class="o">=</span><span class="m">9200</span>/tcp<span class="w"> </span>--permanent<span class="w">    </span><span class="c1"># desde Pandora FMS</span>
+firewall-cmd<span class="w"> </span>--reload
+</code></pre></div>
+<p>Mejor aún, limita por origen en lugar de abrir el puerto a cualquiera:</p>
+<div class="highlight"><pre><span></span><code>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family="ipv4" source address="&lt;IP&gt;" port port="9300" protocol="tcp" accept'</span>
+</code></pre></div>
+<p>El <code>9300</code> no se abre nunca hacia fuera del clúster. Es el puerto de transporte
+entre nodos y no tiene autenticación de usuarios: lo protege el certificado.</p>
+<h3 id="5-volver-a-activar-la-seguridad">5. Volver a activar la seguridad<a class="headerlink" href="#5-volver-a-activar-la-seguridad" title="Permanent link">¶</a></h3>
+<p>En cada nodo, borra <code>plugins.security.disabled: true</code> del <code>opensearch.yml</code> (o
+ponlo a <code>false</code>). Y no añadas nada más todavía: el paso siguiente decide qué
+certificados usa el clúster.</p>
+<h2 id="certificados-una-ca-propia-y-un-certificado-por-nodo">Certificados: una CA propia y un certificado por nodo<a class="headerlink" href="#certificados-una-ca-propia-y-un-certificado-por-nodo" title="Permanent link">¶</a></h2>
+<p>Un clúster de OpenSearch se protege en tres capas, y conviene tenerlas claras
+antes de tocar ficheros:</p>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Qué protege</th>
+<th>Se configura en</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTPS en el <code>9200</code></td>
+<td>La conexión de la consola y del servidor de Pandora FMS</td>
+<td><code>plugins.security.ssl.http.*</code></td>
+</tr>
+<tr>
+<td>TLS mutuo en el <code>9300</code></td>
+<td>El tráfico entre nodos: cada nodo demuestra quién es</td>
+<td><code>plugins.security.ssl.transport.*</code></td>
+</tr>
+<tr>
+<td>Autenticación de usuarios</td>
+<td>Quién consulta y quién administra</td>
+<td><code>internal_users.yml</code> y <code>securityadmin.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p>El instalador deja una CA, un certificado de administración y un certificado de
+nodo en <code>/etc/opensearch/</code>. Todos son ECDSA P-256 con firma SHA-256 y validez de
+730 días. Para un clúster sirven de punto de partida, pero el certificado del
+nodo no lleva el nombre real de la máquina, y eso importa en cuanto los nodos
+empiezan a hablar entre ellos.</p>
+<h3 id="un-certificado-por-nodo-no-una-copia">Un certificado por nodo, no una copia<a class="headerlink" href="#un-certificado-por-nodo-no-una-copia" title="Permanent link">¶</a></h3>
+<p>Hay dos maneras de dar certificados a los tres nodos, y no valen lo mismo.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Certificado compartido</th>
+<th>Un certificado por nodo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clave de la CA y de <code>admin</code></td>
+<td>Copiada a todos los nodos</td>
+<td>Solo en el nodo 1</td>
+</tr>
+<tr>
+<td>Clave del nodo</td>
+<td>Una sola, copiada a todos</td>
+<td>Generada en cada nodo, no sale de él</td>
+</tr>
+<tr>
+<td>Verificación de nombre</td>
+<td>Hay que desactivarla</td>
+<td>Activada</td>
+</tr>
+<tr>
+<td><code>nodes_dn</code></td>
+<td>Un DN, el del nodo 1</td>
+<td>Un DN por nodo</td>
+</tr>
+<tr>
+<td>Nodo comprometido</td>
+<td>Puede firmar certificados, actuar como <code>admin</code> y hacerse pasar por cualquier nodo</td>
+<td>Solo puede usar su propia identidad</td>
+</tr>
+</tbody>
+</table>
+<p>Copiar los PEM del nodo 1 funciona y es rápido: es el método que describe la
+guía LINCE y sirve para un laboratorio. En producción es un problema, porque la
+clave de la CA acaba en tres máquinas y el clúster entero depende de que
+ninguna se vea comprometida.</p>
+<p><strong>El procedimiento estándar de este anexo es el que sigue</strong>: una CA que no sale
+del nodo 1 y un certificado por nodo, firmado por ella. Cuesta más la primera
+vez —una clave, una petición y una firma por máquina—; a partir de ahí, añadir un
+nodo es repetir esos tres pasos.</p>
+<h3 id="generar-la-clave-y-la-peticion-en-cada-nodo">Generar la clave y la petición en cada nodo<a class="headerlink" href="#generar-la-clave-y-la-peticion-en-cada-nodo" title="Permanent link">¶</a></h3>
+<p>En los tres nodos, con <code>root</code>. La clave privada no sale de la máquina:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">H</span><span class="o">=</span><span class="k">$(</span>hostname<span class="k">)</span>
+<span class="nv">IP</span><span class="o">=</span><span class="k">$(</span>hostname<span class="w"> </span>-I<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="k">)</span>
+<span class="nv">FQDN</span><span class="o">=</span><span class="k">$(</span>getent<span class="w"> </span>hosts<span class="w"> </span><span class="s2">"</span><span class="nv">$IP</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="k">)</span>
+<span class="nb">cd</span><span class="w"> </span>/etc/opensearch
+openssl<span class="w"> </span>genpkey<span class="w"> </span>-algorithm<span class="w"> </span>EC<span class="w"> </span>-pkeyopt<span class="w"> </span>ec_paramgen_curve:P-256<span class="w"> </span>-out<span class="w"> </span>node-key.pem
+chown<span class="w"> </span>opensearch:opensearch<span class="w"> </span>node-key.pem<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>node-key.pem
+openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-key<span class="w"> </span>node-key.pem<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/C=ES/ST=MADRID/L=MADRID/O=PANDORA/OU=IT/CN=</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:</span><span class="nv">$H</span><span class="s2">,DNS:</span><span class="nv">$FQDN</span><span class="s2">,IP:</span><span class="nv">$IP</span><span class="s2">"</span><span class="w"> </span>-out<span class="w"> </span>/root/<span class="nv">$H</span>.csr
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">El SAN no es <code>hostname -f</code></p>
+<p>El certificado tiene que listar el nombre que <strong>devuelve el resolver</strong> para
+la IP del nodo, que se obtiene con <code>getent hosts &lt;IP&gt;</code>, no el que devuelve
+<code>hostname -f</code>. En las pruebas, <code>hostname -f</code> decía <code>node3</code> y el resolver
+devolvía <code>node3.incus</code>; con el nombre corto y la IP, el clúster no se
+formaba y el log repetía
+<code>No subject alternative DNS name matching &lt;nombre&gt; found</code>. Si el clúster no
+arranca y el certificado parece correcto, mira primero aquí.</p>
+</div>
+<p>Envía cada petición al nodo 1:</p>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>/root/<span class="nv">$H</span>.csr<span class="w"> </span>root@&lt;IP_NODE1&gt;:/root/
+</code></pre></div>
+<h3 id="firmar-en-el-nodo-1-y-repartir">Firmar en el nodo 1 y repartir<a class="headerlink" href="#firmar-en-el-nodo-1-y-repartir" title="Permanent link">¶</a></h3>
+<p>El nodo 1 es el único que conserva la CA. Firma las tres peticiones, incluida la
+suya:</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/root/node-ext.cnf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">basicConstraints=CA:FALSE</span>
+<span class="s">keyUsage=critical,digitalSignature,keyEncipherment</span>
+<span class="s">extendedKeyUsage=serverAuth,clientAuth</span>
+<span class="s">EOF</span>
+
+<span class="nb">cd</span><span class="w"> </span>/etc/opensearch
+<span class="k">for</span><span class="w"> </span>H<span class="w"> </span><span class="k">in</span><span class="w"> </span>node1<span class="w"> </span>node2<span class="w"> </span>node3<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-req<span class="w"> </span>-in<span class="w"> </span>/root/<span class="nv">$H</span>.csr<span class="w"> </span>-CA<span class="w"> </span>root-ca.pem<span class="w"> </span>-CAkey<span class="w"> </span>root-ca-key.pem<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-CAcreateserial<span class="w"> </span>-sha256<span class="w"> </span>-days<span class="w"> </span><span class="m">730</span><span class="w"> </span>-copy_extensions<span class="w"> </span>copy<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-extfile<span class="w"> </span>/root/node-ext.cnf<span class="w"> </span>-out<span class="w"> </span>/root/<span class="nv">$H</span>.pem
+<span class="k">done</span>
+</code></pre></div>
+<p>Cada nodo recibe su certificado firmado y la parte pública de la CA. Nada más:</p>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>/root/node2.pem<span class="w"> </span>root@&lt;IP_NODE2&gt;:/etc/opensearch/node.pem
+scp<span class="w"> </span>/etc/opensearch/root-ca.pem<span class="w"> </span>root@&lt;IP_NODE2&gt;:/etc/opensearch/
+scp<span class="w"> </span>/root/node3.pem<span class="w"> </span>root@&lt;IP_NODE3&gt;:/etc/opensearch/node.pem
+scp<span class="w"> </span>/etc/opensearch/root-ca.pem<span class="w"> </span>root@&lt;IP_NODE3&gt;:/etc/opensearch/
+cp<span class="w"> </span>/root/node1.pem<span class="w"> </span>/etc/opensearch/node.pem
+</code></pre></div>
+<p>El <code>root-ca.pem</code> que se copia sustituye al que el instalador creó en los nodos 2
+y 3: a partir de aquí la única CA del clúster es la del nodo 1, y por eso el paso
+siguiente borra las claves de las otras.</p>
+<h3 id="limpiar-lo-que-sobra">Limpiar lo que sobra<a class="headerlink" href="#limpiar-lo-que-sobra" title="Permanent link">¶</a></h3>
+<p>Los nodos 2 y 3 no pueden quedarse con la clave de la CA ni con el certificado
+de administración. Si se quedan, el trabajo anterior no ha servido de nada:</p>
+<div class="highlight"><pre><span></span><code>chown<span class="w"> </span>opensearch:opensearch<span class="w"> </span>/etc/opensearch/node.pem<span class="w"> </span>/etc/opensearch/root-ca.pem
+chmod<span class="w"> </span><span class="m">644</span><span class="w"> </span>/etc/opensearch/node.pem<span class="w"> </span>/etc/opensearch/root-ca.pem
+rm<span class="w"> </span>-f<span class="w"> </span>/etc/opensearch/node1.pem<span class="w"> </span>/etc/opensearch/node1-key.pem<span class="w"> </span>/root/*.csr
+
+<span class="c1"># solo en node2 y node3</span>
+rm<span class="w"> </span>-f<span class="w"> </span>/etc/opensearch/root-ca-key.pem<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>/etc/opensearch/admin-key.pem<span class="w"> </span>/etc/opensearch/root-ca.srl
+</code></pre></div>
+<p>En el nodo 1, <code>ls /etc/opensearch/*.pem</code> muestra seis ficheros. En los otros dos,
+tres: <code>node.pem</code>, <code>node-key.pem</code> y <code>root-ca.pem</code>.</p>
+<h3 id="apuntar-el-opensearchyml-a-los-ficheros-nuevos">Apuntar el <code>opensearch.yml</code> a los ficheros nuevos<a class="headerlink" href="#apuntar-el-opensearchyml-a-los-ficheros-nuevos" title="Permanent link">¶</a></h3>
+<p>En cada nodo, sustituye las rutas del certificado del instalador y declara un DN
+por nodo:</p>
+<div class="highlight"><pre><span></span><code>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s|/etc/opensearch/node1.pem|/etc/opensearch/node.pem|; s|/etc/opensearch/node1-key.pem|/etc/opensearch/node-key.pem|'</span><span class="w"> </span>/etc/opensearch/opensearch.yml
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="nt">plugins.security.nodes_dn</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'CN=node1,OU=IT,O=PANDORA,L=MADRID,ST=MADRID,C=ES'</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'CN=node2,OU=IT,O=PANDORA,L=MADRID,ST=MADRID,C=ES'</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'CN=node3,OU=IT,O=PANDORA,L=MADRID,ST=MADRID,C=ES'</span>
+</code></pre></div>
+<p>Deja <code>plugins.security.authcz.admin_dn</code> como está: ese DN es el del certificado
+de administración, que sigue viviendo solo en el nodo 1. Y no añadas
+<code>enforce_hostname_verification: false</code>; con un certificado por nodo, la
+verificación por defecto es justo lo que quieres.</p>
+<p>Reinicia en orden y comprueba:</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>restart<span class="w"> </span>opensearch<span class="w">       </span><span class="c1"># node1, después node2 y node3</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cat/nodes?v'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cluster/health?pretty'</span>
+</code></pre></div>
+<h3 id="migrar-un-cluster-que-ya-usa-el-certificado-compartido">Migrar un clúster que ya usa el certificado compartido<a class="headerlink" href="#migrar-un-cluster-que-ya-usa-el-certificado-compartido" title="Permanent link">¶</a></h3>
+<p>Si el clúster se montó copiando los PEM del nodo 1, se puede pasar al método por
+nodo sin perder datos, con una parada. Antes de nada, copia la configuración de
+cada nodo: <code>cp -a /etc/opensearch /root/opensearch-etc.bak</code>.</p>
+<ol>
+<li>Para OpenSearch en los tres nodos.</li>
+<li>Genera claves y peticiones, firma, reparte y limpia, exactamente como arriba.
+   Aquí la limpieza importa el doble: hay que borrar <code>node1.pem</code> y <code>node1-key.pem</code>
+   de todos, y la CA y el certificado de <code>admin</code> de los nodos 2 y 3.</li>
+<li>Edita el <code>opensearch.yml</code> como arriba y, además, borra la línea que solo
+   existía por el certificado compartido:</li>
+</ol>
+<div class="highlight"><pre><span></span><code>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'/^plugins.security.ssl.transport.enforce_hostname_verification: false/d'</span><span class="w"> </span>/etc/opensearch/opensearch.yml
+</code></pre></div>
+<ol>
+<li>Arranca el nodo 1 y después los otros dos. No borres los datos: el índice de
+   seguridad y la contraseña de <code>admin</code> se quedan donde están.</li>
+<li>Verifica como en el paso anterior.</li>
+</ol>
+<p>Si hay que asumir que el nodo comprometido pudo usar la CA antigua, el camino no
+es este: hay que emitir una CA nueva en el nodo 1, firmar con ella los
+certificados de nodo y rehacer el certificado de <code>admin</code> con <code>securityadmin.sh</code>.
+Esa variante no se ha probado.</p>
+<h2 id="endurecer-el-acceso">Endurecer el acceso<a class="headerlink" href="#endurecer-el-acceso" title="Permanent link">¶</a></h2>
+<p>Lo anterior protege la identidad de los nodos. Falta lo que protege la entrada:
+contraseñas, protocolos y superficie expuesta. Nada de esto hace falta para que
+el clúster arranque, y por eso mismo se olvida.</p>
+<h3 id="la-contrasena-de-admin">La contraseña de <code>admin</code><a class="headerlink" href="#la-contrasena-de-admin" title="Permanent link">¶</a></h3>
+<p>La contraseña por defecto del instalador está publicada en este mismo anexo, así
+que no protege nada. Se cambia desde el nodo 1, que es el único con el
+certificado de administración:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">OPENSEARCH_JAVA_HOME</span><span class="o">=</span>/usr/share/opensearch/jdk
+/usr/share/opensearch/plugins/opensearch-security/tools/hash.sh<span class="w"> </span>-p<span class="w"> </span><span class="s1">'&lt;contraseña_nueva&gt;'</span>
+</code></pre></div>
+<p>El hash se aplica con <code>securityadmin.sh</code> sobre <code>internal_users.yml</code>, y después
+se actualiza la contraseña en las pantallas de la consola de Pandora FMS. No
+reutilices la contraseña de la base de datos de Pandora: si se filtra una, no
+quieres que se filtre la otra.</p>
+<div class="admonition note">
+<p class="admonition-title">La contraseña vive en el índice de seguridad</p>
+<p>Si borras el directorio de datos de <strong>todos</strong> los nodos, el índice de
+seguridad desaparece y con él la contraseña. Vuelve a ejecutar el paso de
+configuración de contraseña del instalador desde el nodo 1.</p>
+</div>
+<h3 id="tls-que-negociar-y-que-no">TLS: qué negociar y qué no<a class="headerlink" href="#tls-que-negociar-y-que-no" title="Permanent link">¶</a></h3>
+<p>OpenSearch acepta TLS 1.2 y 1.3 por defecto con un conjunto amplio de suites.
+Restringirlo es barato y quita de la mesa los cifrados que ya nadie debería
+aceptar. En la instalación recién hecha, sin este bloque, el <code>9200</code> negocia
+suites CBC como <code>ECDHE-ECDSA-AES128-SHA</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Aplícalo después de los certificados, no antes</p>
+<p>Las suites de la lista son <code>ECDHE_ECDSA</code> y solo se negocian con certificados
+ECDSA. Si se aplican en una instalación antigua que todavía usa los
+certificados RSA del instalador, el <code>9200</code> deja de aceptar conexiones al
+reiniciar; en ese caso, usa las <code>ECDHE_RSA</code> equivalentes.</p>
+</div>
+<div class="highlight"><pre><span></span><code><span class="nt">plugins.security.ssl.http.enabled_protocols</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"TLSv1.3"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"TLSv1.2"</span><span class="p p-Indicator">]</span>
+<span class="nt">plugins.security.ssl.http.enabled_ciphers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_128_GCM_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_CHACHA20_POLY1305_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256</span>
+<span class="nt">plugins.security.ssl.transport.enabled_protocols</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"TLSv1.3"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"TLSv1.2"</span><span class="p p-Indicator">]</span>
+<span class="nt">plugins.security.ssl.transport.enabled_ciphers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_128_GCM_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_CHACHA20_POLY1305_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256</span>
+</code></pre></div>
+<p>El bloque se repite para <code>http</code> y para <code>transport</code> porque son dos conexiones
+distintas y se configuran por separado. Las suites de la lista son AEAD: ninguna
+lleva CBC. Y son <code>ECDHE_ECDSA</code> porque los certificados son ECDSA; con un
+certificado RSA habría que usar las <code>ECDHE_RSA</code> equivalentes.</p>
+<p>Este conjunto coincide con el que exige la certificación de Pandora FMS, y ahí
+acaba el parecido: aquí se propone por criterio técnico, no porque haga falta un
+modo especial del instalador. Quien tenga que certificar encontrará el conjunto
+completo, con su justificación, en la documentación de la certificación.</p>
+<h3 id="superficie-expuesta">Superficie expuesta<a class="headerlink" href="#superficie-expuesta" title="Permanent link">¶</a></h3>
+<ul>
+<li>El <code>9300</code> solo entre nodos, nunca desde fuera del clúster.</li>
+<li>El <code>9200</code> solo desde el servidor y la consola de Pandora FMS, y desde el
+  balanceador si lo hay.</li>
+<li>La página de estadísticas de HAProxy (más abajo) lleva credenciales propias,
+  en un puerto distinto del <code>9200</code>, y se apaga si no se va a mirar.</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Nada de esto sustituye a la copia de seguridad</p>
+<p>Un clúster bien asegurado sigue perdiendo datos si alguien borra un índice.
+La copia de seguridad de los logs está en la
+<a href="#migracion-de-datos-entre-servidores">migración de datos</a>, y la del resto
+del sistema, en <a href="../../parte-6/6.8-backup-y-restore/">Backup y restore</a>.</p>
+</div>
+<h2 id="comprobar-el-cluster-y-probar-la-alta-disponibilidad">Comprobar el clúster y probar la alta disponibilidad<a class="headerlink" href="#comprobar-el-cluster-y-probar-la-alta-disponibilidad" title="Permanent link">¶</a></h2>
+<p>Con el clúster formado y la seguridad activa, esta es la batería mínima:</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>is-active<span class="w"> </span>opensearch
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span>https://127.0.0.1:9200
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cat/nodes?v'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>-u<span class="w"> </span>admin:mal<span class="w"> </span>https://127.0.0.1:9200<span class="w">   </span><span class="c1"># 401</span>
+
+<span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="m">127</span>.0.0.1:9200<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'NIST CURVE'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="m">127</span>.0.0.1:9200<span class="w"> </span>-tls1_2<span class="w"> </span>-brief<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'protocol version|ciphersuite'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="m">127</span>.0.0.1:9200<span class="w"> </span>-tls1_3<span class="w"> </span>-brief<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'protocol version|ciphersuite'</span>
+</code></pre></div>
+<p>Espera un <code>401</code> con contraseña incorrecta, <code>TLSv1.2</code> con una suite <code>-GCM-</code> y
+<code>TLSv1.3</code>, y nada con TLS 1.0 o 1.1: esos dos ni siquiera llegan a negociar.
+Repite la comprobación de certificado y suites contra el <code>9300</code>, que es el que
+habla entre nodos.</p>
+<div class="admonition note">
+<p class="admonition-title">No uses <code>grep '^New,'</code> para leer la versión</p>
+<p>Con OpenSSL 3.5 esa línea imprime <code>TLSv1.0</code> en una sesión que en realidad es
+TLS 1.2, porque muestra el campo de versión heredado del registro. La línea
+que manda es <code>Protocol version:</code>, que sale con <code>-brief</code>. Con <code>New,</code> se
+concluye justo lo contrario de lo que está pasando.</p>
+</div>
+<p>Que el clúster esté en <code>green</code> no demuestra que aguante una caída. Esto sí:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Un índice de prueba con una copia en cada nodo</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span>-XPUT<span class="w"> </span>https://127.0.0.1:9200/clustertest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"settings":{"number_of_shards":1,"number_of_replicas":2}}'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span>-XPOST<span class="w"> </span><span class="s1">'https://127.0.0.1:9200/clustertest/_doc?refresh=true'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"msg":"ha-test"}'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;contraseña&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cat/shards/clustertest?v'</span>
+</code></pre></div>
+<p>Para el nodo que es <em>cluster manager</em>. Desde otro nodo: se elige un manager
+nuevo, el estado pasa a <code>yellow</code> con dos nodos y se sigue leyendo y escribiendo.
+Si el <em>shard</em> primario estaba en ese mismo nodo, además una réplica pasa a
+primaria; si estaba en otro, repite la parada con ese nodo para comprobar el
+reparto de <em>shards</em>, porque los dos papeles no tienen por qué coincidir. Al
+arrancar de nuevo el nodo parado, vuelve <code>green</code> con los documentos en los tres.
+Borra el índice de prueba al terminar: <code>curl -sk -u admin:'&lt;contraseña&gt;' -XDELETE https://127.0.0.1:9200/clustertest</code>.</p>
+<h2 id="balanceo-con-haproxy">Balanceo con HAProxy<a class="headerlink" href="#balanceo-con-haproxy" title="Permanent link">¶</a></h2>
+<p>Un clúster de tres nodos ya es redundante, pero la consola solo sabe apuntar a
+una dirección. HAProxy pone esa dirección delante de los tres nodos, reparte las
+peticiones, las aparta si un nodo deja de responder y sirve de punto único para
+el cifrado. Va en su propia máquina: si cae el balanceador, la consola se queda
+sin motor de logs aunque el clúster esté perfecto.</p>
+<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>haproxy
+cp<span class="w"> </span>/etc/haproxy/haproxy.cfg<span class="w"> </span>/etc/haproxy/haproxy.default
+</code></pre></div>
+<p>Configuración mínima, en <code>/etc/haproxy/haproxy.cfg</code>:</p>
+<div class="highlight"><pre><span></span><code>global
+    log /dev/log local1 notice
+    maxconn 4096
+    user haproxy
+    group haproxy
+    daemon
+    tune.ssl.default-dh-param 2048
+
+defaults
+    log     global
+    mode    http
+    option  dontlognull
+    timeout connect 5s
+    timeout client  30s
+    timeout server  30s
+    retries 3
+
+frontend opensearch_frontend
+    bind *:9200 ssl crt /etc/haproxy/certs/haproxy.pem
+    default_backend opensearch_backend
+
+backend opensearch_backend
+    balance roundrobin
+    server node1 &lt;IP_NODE1&gt;:9200 ssl verify none check
+    server node2 &lt;IP_NODE2&gt;:9200 ssl verify none check
+    server node3 &lt;IP_NODE3&gt;:9200 ssl verify none check
+
+listen stats
+    bind *:8404
+    stats enable
+    stats uri /haproxy?stats
+    stats refresh 10s
+    stats auth admin:&lt;contraseña&gt;
+</code></pre></div>
+<p><code>ssl verify none</code> significa que HAProxy cifra hacia los nodos pero no comprueba
+su certificado. Con certificados por nodo se puede activar la verificación
+apuntando a la CA; en un laboratorio no compensa, y por eso queda como está en el
+ejemplo. <code>check</code> es lo que hace útil el balanceo: sin él, HAProxy sigue enviando
+peticiones a un nodo parado.</p>
+<p>El certificado de HAProxy va en un único fichero PEM con la clave y el
+certificado juntos:</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/haproxy/certs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/etc/haproxy/certs
+openssl<span class="w"> </span>req<span class="w"> </span>-x509<span class="w"> </span>-nodes<span class="w"> </span>-days<span class="w"> </span><span class="m">365</span><span class="w"> </span>-newkey<span class="w"> </span>rsa:2048<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-keyout<span class="w"> </span>haproxy.key<span class="w"> </span>-out<span class="w"> </span>haproxy.crt<span class="w"> </span>-subj<span class="w"> </span><span class="s2">"/CN=haproxy.local"</span>
+cat<span class="w"> </span>haproxy.key<span class="w"> </span>haproxy.crt<span class="w"> </span>&gt;<span class="w"> </span>haproxy.pem
+systemctl<span class="w"> </span>restart<span class="w"> </span>haproxy
+</code></pre></div>
+<p>En producción, ese certificado lo emite una CA de confianza: es el que ve la
+consola de Pandora FMS. Comprueba el reparto desde la máquina de HAProxy: dos
+llamadas seguidas a <code>https://127.0.0.1:9200/</code> no tienen por qué devolver el mismo
+nodo. La página de estadísticas queda en <code>http://&lt;IP_DE_HAPROXY&gt;:8404/haproxy?stats</code>
+y muestra el estado de cada nodo; si no se va a consultar, se comenta el bloque
+<code>listen stats</code> y se cierra el puerto.</p>
+<div class="admonition note">
+<p class="admonition-title">HAProxy y Keepalived no son lo mismo</p>
+<p>HAProxy reparte carga. Keepalived da alta disponibilidad al propio
+balanceador, con una IP virtual que salta de una máquina a otra cuando la
+principal falla. Si el balanceador es un punto único, hacen falta los dos.</p>
+</div>
+<h2 id="conectar-pandora-fms">Conectar Pandora FMS<a class="headerlink" href="#conectar-pandora-fms" title="Permanent link">¶</a></h2>
+<p>La conexión se hace desde la consola, y el orden importa:</p>
+<ol>
+<li>Instala la licencia <strong>Pandora SIEM</strong> en <strong>Management → Settings → License</strong>.</li>
+<li><strong>Setup → Log Collector</strong>: actívalo, pon la IP de un nodo o la del
+   balanceador, el puerto <code>9200</code>, <em>Use https</em>, el usuario <code>admin</code> y su
+   contraseña, y pulsa <strong>Update</strong>.</li>
+<li><strong>Setup → SIEM</strong>: actívalo con los mismos datos y pulsa <strong>Update</strong>.</li>
+</ol>
+<p>Esos dos <strong>Update</strong> no son un formulario que guarda ajustes. Crean en OpenSearch
+el <em>pipeline</em> <code>add_queue_timestamp</code> y la plantilla de índice <code>pandorafms</code>. El
+servidor de SIEM localiza los logs por el campo <code>queue_timestamp</code> que añade ese
+<em>pipeline</em>, y no procesa nada si la plantilla no existe.</p>
+<div class="admonition danger">
+<p class="admonition-title">No actives el colector escribiendo los <em>tokens</em> a mano</p>
+<p>Si se saltan las pantallas y se rellenan los <em>tokens</em> en la base de datos,
+los logs se indexan sin <code>queue_timestamp</code> y el SIEM no los procesa nunca.
+OpenSearch crea un índice por día y la plantilla solo afecta a los índices
+nuevos, así que en producción esos logs no se recuperan hasta el día
+siguiente. Haz los dos <strong>Update</strong> antes de enviar el primer log.</p>
+</div>
+<p>Los índices que verás se llaman <code>pandorafms-&lt;identificador&gt;-&lt;fecha&gt;</code> para los
+logs, y <code>siem-pandorafms-decoded-*</code> y <code>siem-pandorafms-events-*</code> para lo que
+procesa el SIEM. En un clúster se apunta a cualquier nodo: todos responden en el
+<code>9200</code>.</p>
+<p>El reparto de <em>shards</em> y réplicas se ajusta en la consola, no creando la
+plantilla a mano. Con tres nodos, lo correcto es tres <em>shards</em> y dos réplicas:
+una copia de cada <em>shard</em> en cada nodo.</p>
+<h2 id="migracion-de-datos-entre-servidores">Migración de datos entre servidores<a class="headerlink" href="#migracion-de-datos-entre-servidores" title="Permanent link">¶</a></h2>
+<p>Mover el histórico de un OpenSearch a otro se hace con un <em>snapshot</em> del sistema
+de ficheros. Sirve para cambiar de servidor, para rehacer el clúster o para
+llevarse los logs a un entorno nuevo.</p>
+<h3 id="preparar-origen-y-destino">Preparar origen y destino<a class="headerlink" href="#preparar-origen-y-destino" title="Permanent link">¶</a></h3>
+<p>En los dos servidores, declara la carpeta de <em>backups</em> en
+<code>/etc/opensearch/opensearch.yml</code> y reinicia:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">path.repo</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"/var/backups/opensearch"</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>restart<span class="w"> </span>opensearch
+</code></pre></div>
+<h3 id="fase-1-sacar-la-copia-en-el-origen">Fase 1: sacar la copia en el origen<a class="headerlink" href="#fase-1-sacar-la-copia-en-el-origen" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/var/backups/opensearch
+rm<span class="w"> </span>-rf<span class="w"> </span>/var/backups/opensearch/*
+chown<span class="w"> </span>-R<span class="w"> </span>opensearch:opensearch<span class="w"> </span>/var/backups/opensearch/
+chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">775</span><span class="w"> </span>/var/backups/opensearch/
+</code></pre></div>
+<p>Registra el repositorio y lanza el <em>snapshot</em> de todo:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration"</span><span class="w"> </span>-u<span class="w"> </span><span class="s1">'admin:&lt;contraseña&gt;'</span><span class="w"> </span>-k
+curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-u<span class="w"> </span><span class="s1">'admin:&lt;contraseña&gt;'</span><span class="w"> </span>-k<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"type":"fs","settings":{"location":"/var/backups/opensearch","compress":true}}'</span>
+
+curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration/migration?wait_for_completion=true"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-u<span class="w"> </span><span class="s1">'admin:&lt;contraseña&gt;'</span><span class="w"> </span>-k<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"indices":"*","include_global_state":true}'</span>
+</code></pre></div>
+<p>Con <code>wait_for_completion=true</code> la terminal se queda esperando hasta que termina.
+Después, empaqueta y envía:</p>
+<div class="highlight"><pre><span></span><code>du<span class="w"> </span>-sh<span class="w"> </span>/var/backups/opensearch/
+tar<span class="w"> </span>-czvf<span class="w"> </span>/tmp/opensearch_migration.tar.gz<span class="w"> </span>-C<span class="w"> </span>/var/backups/opensearch<span class="w"> </span>.
+scp<span class="w"> </span>/tmp/opensearch_migration.tar.gz<span class="w"> </span>root@&lt;IP_DESTINO&gt;:/tmp/
+</code></pre></div>
+<h3 id="fase-2-restaurar-en-el-destino">Fase 2: restaurar en el destino<a class="headerlink" href="#fase-2-restaurar-en-el-destino" title="Permanent link">¶</a></h3>
+<p>Para el servidor de Pandora FMS antes de tocar el motor de logs, o la consola
+seguirá consultando un OpenSearch que se está quedando sin índices:</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>stop<span class="w"> </span>pandora_server
+
+mkdir<span class="w"> </span>-p<span class="w"> </span>/var/backups/opensearch
+rm<span class="w"> </span>-rf<span class="w"> </span>/var/backups/opensearch/*
+tar<span class="w"> </span>-xzvf<span class="w"> </span>/tmp/opensearch_migration.tar.gz<span class="w"> </span>-C<span class="w"> </span>/var/backups/opensearch/
+chown<span class="w"> </span>-R<span class="w"> </span>opensearch:opensearch<span class="w"> </span>/var/backups/opensearch/
+chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">755</span><span class="w"> </span>/var/backups/opensearch/
+</code></pre></div>
+<p>Registra el mismo repositorio, borra los índices por defecto y restaura:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-u<span class="w"> </span><span class="s1">'admin:&lt;contraseña&gt;'</span><span class="w"> </span>-k<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"type":"fs","settings":{"location":"/var/backups/opensearch","compress":true}}'</span>
+
+curl<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"https://localhost:9200/pandorafms-*,.opensearch-observability,.plugins-ml-config,security-auditlog-*,top_queries-*,.opensearch-sap-*"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span>--key<span class="w"> </span>/etc/opensearch/admin-key.pem<span class="w"> </span>-k
+
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration/migration/_restore"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span>--key<span class="w"> </span>/etc/opensearch/admin-key.pem<span class="w"> </span>-k<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"indices":"*,-.opendistro_security","include_global_state":true,"partial":false}'</span>
+</code></pre></div>
+<p>La restauración tiene que responder <code>{"accepted":true}</code>. El <code>-</code> de
+<code>-.opendistro_security</code> no es un detalle: si se restaura ese índice, el plugin de
+seguridad se bloquea a sí mismo y el nodo deja de responder a <code>securityadmin.sh</code>.
+Los comandos usan el certificado de administración porque en este anexo el clúster
+va con certificados por nodo, y ese certificado solo existe en el nodo 1.</p>
+<h3 id="fase-3-comprobar">Fase 3: comprobar<a class="headerlink" href="#fase-3-comprobar" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://localhost:9200/_cat/indices?v"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span>--key<span class="w"> </span>/etc/opensearch/admin-key.pem<span class="w"> </span>-k
+systemctl<span class="w"> </span>start<span class="w"> </span>pandora_server
+</code></pre></div>
+<p>Los índices tienen que aparecer con sus documentos y la consola tiene que volver
+a mostrar los logs.</p>
+<h2 id="problemas-habituales">Problemas habituales<a class="headerlink" href="#problemas-habituales" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa habitual</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El clúster no se forma</td>
+<td>El <code>9300</code> no llega, <code>cluster.name</code> distinto, nombre de nodo repetido o <code>initial_cluster_manager_nodes</code> mal escrito</td>
+<td>Conectividad entre nodos, los tres valores en cada <code>opensearch.yml</code> y <code>/var/log/opensearch/&lt;CLUSTER_NAME&gt;.log</code></td>
+</tr>
+<tr>
+<td>El clúster está en <code>yellow</code> y no pasa a <code>green</code></td>
+<td>Disco por encima del 85 %: OpenSearch no asigna réplicas. En un contenedor puede estar leyendo el disco del anfitrión</td>
+<td><code>_cluster/allocation/explain</code> dice <code>disk_threshold</code>; mira <code>df -h</code> y el watermark de asignación</td>
+</tr>
+<tr>
+<td><code>No subject alternative DNS name matching</code></td>
+<td>El SAN no lleva el nombre que devuelve <code>getent hosts &lt;IP&gt;</code></td>
+<td>Regenera el certificado con <code>DNS:$H,DNS:$FQDN,IP:$IP</code></td>
+</tr>
+<tr>
+<td>Un nodo no se une y tiene datos de un clúster anterior</td>
+<td>Su directorio de datos pertenece a otro clúster</td>
+<td>Páralo y vacía <code>/var/lib/opensearch/*</code></td>
+</tr>
+<tr>
+<td>Se perdió la contraseña de <code>admin</code></td>
+<td>Se borró el directorio de datos de todos los nodos</td>
+<td>Vuelve a ejecutar el paso de contraseña con <code>securityadmin.sh</code> desde el nodo 1</td>
+</tr>
+<tr>
+<td>OpenSearch muere sin decir por qué</td>
+<td>Heap sin fijar dentro de un contenedor, o por encima de la mitad de la RAM</td>
+<td><code>-Xms</code> y <code>-Xmx</code> en <code>jvm.options</code></td>
+</tr>
+<tr>
+<td>El servicio está activo pero la consola no muestra logs</td>
+<td>Faltó uno de los dos <strong>Update</strong>, o se activó el colector por <em>tokens</em></td>
+<td>Repite <strong>Log Collector</strong> y <strong>SIEM</strong>, y comprueba la plantilla <code>pandorafms</code></td>
+</tr>
+<tr>
+<td>HAProxy sigue enviando a un nodo parado</td>
+<td>Falta <code>check</code> en la línea del <code>server</code></td>
+<td>Bloque <code>backend</code> y página de estadísticas</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Volver al principio
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado al portapapeles", "clipboard.copy": "Copiar al portapapeles", "search.result.more.one": "1 m\u00e1s en esta p\u00e1gina", "search.result.more.other": "# m\u00e1s en esta p\u00e1gina", "search.result.none": "No se encontraron documentos", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Teclee para comenzar b\u00fasqueda", "search.result.term.missing": "Falta", "select.version": "Seleccionar versi\u00f3n"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

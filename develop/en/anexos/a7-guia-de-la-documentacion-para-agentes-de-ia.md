@@ -85,6 +85,7 @@
 | --- | --- | --- |
 | 3.1 | Inventory | `parte-3/3.1-inventario.md` |
 | 3.2 | Remote control with RC | `parte-3/3.2-control-remoto-con-rc.md` |
+| 3.4 | Remote script and command execution | `parte-3/3.4-ejecucion-remota-de-scripts-y-comandos.md` |
 | 3.6 | Network configuration management (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
 | 3.8 | Planned downtime | `parte-3/3.8-paradas-planificadas.md` |
 
@@ -155,6 +156,7 @@
 | 9.5 | Database encryption | `parte-9/9.5-cifrado-de-la-base-de-datos.md` |
 | 9.6 | Cluster monitoring | `parte-9/9.6-monitorizacion-de-clusters.md` |
 | 9.7 | Creating discovery plugins | `parte-9/9.7-creacion-de-plugins-de-discovery.md` |
+| 9.9 | Creating remote plugins | `parte-9/9.9-creacion-de-plugins-remotos.md` |
 | 9.11 | Full reference of the administration CLI (pandora_manage) | `parte-9/9.11-referencia-completa-del-cli-de-administracion.md` |
 | 9.12 | Advanced automatic discovery: IPMI and custom recon tasks | `parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento.md` |
 
@@ -176,6 +178,7 @@
 | A5 | Configuring fprobe for Netflow | `anexos/a5-configuracion-de-fprobe-para-netflow.md` |
 | A6 | Upgrading from LTS 777 to 800 | `anexos/a6-actualizacion-de-la-lts-777-a-la-800.md` |
 | A7 | Documentation guide for AI agents | `anexos/a7-guia-de-la-documentacion-para-agentes-de-ia.md` |
+| A10 | OpenSearch cluster: security, HAProxy load balancing and data migration | `anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion.md` |
 
 ### Part 12. Frequently asked questions (FAQ)
 
@@ -303,7 +306,6 @@
 | No. | Chapter |
 | --- | --- |
 | 3.3 | Automatic software distribution |
-| 3.4 | Remote script and command execution |
 | 3.5 | System patching |
 | 3.7 | IP address management (IPAM) |
 | 3.9 | Asset integration with ITSM |
@@ -317,7 +319,6 @@
 | 7.1 | Pandora security architecture |
 | 7.8 | Internal audit |
 | 9.8 | Creating local plugins |
-| 9.9 | Creating remote plugins |
 | 9.10 | Creating console extensions |
 | 9.13 | Troubleshooting with Pandora |
 | 9.14 | Volume analysis and high-capacity design |

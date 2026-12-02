@@ -5520,6 +5520,8 @@
       
         
       
+        
+      
     
     
     
@@ -5743,6 +5745,34 @@
     
   
     7. Guide de la documentation pour les agents IA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Cluster OpenSearch : sécurité, répartition avec HAProxy et migration de données
   
 
     
@@ -6714,29 +6744,199 @@ comportement :</p>
 </tbody>
 </table>
 <h3 id="seuils-dynamiques">Seuils dynamiques<a class="headerlink" href="#seuils-dynamiques" title="Permanent link">¶</a></h3>
-<p>Au lieu de fixer les valeurs à la main, le module peut calculer ses seuils à
-partir de son propre historique. Cela s'active en choisissant un <strong>Intervalle de
-seuil dynamique</strong> (<em>Dynamic threshold interval</em>) dans l'onglet <strong>Seuils</strong> : le
-système prend les données de cette période, calcule la moyenne et l'écart type et
-établit les seuils avec elles.</p>
+<p>Les seuils fixes obligent à savoir d'avance ce qui est normal. Pour un
+processeur, c'est difficile : le lundi matin le serveur tourne à 40 % et le
+dimanche à 2 %, et le seuil qui avertit le lundi passe tout le dimanche sans rien
+dire. Les seuils dynamiques inversent le problème : au lieu de fixer le nombre,
+on indique au module combien d'historique consulter et le serveur place les
+limites à partir de ce qu'il a mesuré.</p>
+<p>Ils fonctionnent là où la donnée a son propre rythme : un disque qui grossit peu
+à peu, le trafic d'un bureau, la charge d'une machine qui change selon les
+heures. Ils ne servent à rien là où la limite est fixée par le constructeur ou la
+norme et non par la statistique : la température d'une armoire a un maximum de
+40 degrés parce que l'équipement le dit, pas parce que c'est la moyenne de la
+semaine, et un seuil dynamique peut relever la barre précisément le jour où la
+climatisation tombe en panne.</p>
+<p>Il s'active dans l'onglet <strong>Seuils</strong>, dans <strong>Intervalle de seuil dynamique</strong>
+(<em>Dynamic threshold interval</em>). La liste propose des périodes fermées, de
+5 minutes à 3 ans, et une option <strong>Personnalisé</strong> (<em>custom</em>) pour saisir la
+quantité et l'unité. Cette période est la <strong>fenêtre</strong> : le serveur ne regarde que
+les données des <em>N</em> dernières minutes, heures ou jours. Une fenêtre courte réagit
+plus tôt et se laisse polluer par un pic ; une fenêtre longue stabilise le seuil
+et met du temps à s'apercevoir d'un changement de régime. Le module doit
+conserver son historique : avec <strong>Historique des données</strong> désactivé, la série n'est
+pas enregistrée et le calcul n'a rien pour prendre la moyenne.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/modulo-umbrales-dinamicos-configuracion.png" data-desc-position="bottom"><img alt="Onglet Seuils avec un intervalle de seuil dynamique de 30 minutes" src="../../../assets/img/parte-02/modulo-umbrales-dinamicos-configuracion.png"></a></p>
+<p><strong>Ce qu'il calcule.</strong> Le serveur prend les données de la fenêtre, calcule la
+moyenne (μ) et l'écart type (σ), et place le seuil critique à <strong>trois écarts de
+la moyenne</strong> : μ + 3σ en mode à une queue, μ ± 3σ en mode à deux queues. Si σ
+vaut zéro (une donnée qui ne bouge pas de toute la fenêtre), le serveur utilise
+<code>dynamic_constant</code> pour cent de la moyenne à la place, <code>0,1</code> par défaut, pour que
+le seuil ne reste pas exactement sur la moyenne.</p>
+<div class="admonition note">
+<p class="admonition-title">Ce qu'est un sigma</p>
+<p>σ est l'écart type des données de la fenêtre : de combien, en moyenne, chaque donnée s'écarte de la moyenne. Ce n'est pas une unité fixe, c'est la dispersion de ce module précis. <strong>3σ</strong> est trois fois cette dispersion, et le seuil est placé à moyenne + 3σ parce que, si les données suivent une distribution normale, 99,7 % tombent dans ±3σ ; ce qui dépasse est rare pour ce module. Sur une série à pics ou bimodale, la barrière reste raisonnable, mais n'a pas cette interprétation exacte.</p>
+</div>
+<p>Avec une moyenne de 60 et un écart de 2 :</p>
 <table>
 <thead>
 <tr>
-<th>Champ</th>
-<th>Ce qu'il fait</th>
+<th>Mode</th>
+<th>État critique</th>
+<th>État d'avertissement</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Limite supérieure dynamique</strong> / <strong>Limite inférieure dynamique</strong></td>
-<td>Ajustent, en pourcentage, la limite calculée. Si la moyenne tourne autour de 60 et que le seuil critique supérieur est à 80, une limite supérieure dynamique de <code>10</code> le porte à 88.</td>
+<td>Une queue (par défaut)</td>
+<td>66 et plus</td>
+<td>de 65,93 à 66</td>
 </tr>
 <tr>
-<td><strong>Dynamique à deux queues</strong> (<em>Dynamic two tailed</em>)</td>
-<td>Ajoute un seuil inférieur au seuil supérieur, de sorte que les valeurs très hautes comme les très basses changent l'état.</td>
+<td>Deux queues</td>
+<td>54 ou moins ; 66 ou plus</td>
+<td>de 54,01 à 65,99</td>
 </tr>
 </tbody>
 </table>
+<p>La bande d'avertissement est si étroite parce que, par défaut, elle vaut 0,1 % de
+la valeur critique ; elle s'élargit avec <code>dynamic_warning</code>, comme expliqué plus
+bas.</p>
+<p><strong>Une queue ou deux.</strong> Par défaut il n'y a qu'un plafond : la valeur haute
+compte et la basse est indifférente (trafic, processeur, occupation disque). En
+activant <strong>Dynamique à deux queues</strong> (<em>Dynamic two tailed</em>), le serveur pose
+aussi un plancher, et les deux extrémités changent l'état ; c'est ce qu'il faut
+pour une température ou un débit qui ne doivent pas descendre sous un point. En
+deux queues, il inverse en plus les intervalles : l'état critique consiste à
+sortir de la plage.</p>
+<p><strong>Les deux champs de marge déplacent les bords d'une plage, pas deux seuils
+séparés.</strong> Le serveur stocke dans le module une plage à deux extrémités, et ces
+champs étirent ou resserrent chaque extrémité. Le nom du champ indique quel bord
+il déplace, pas si le seuil est haut ou bas.</p>
+<table>
+<thead>
+<tr>
+<th>Notion</th>
+<th>Une queue (par défaut)</th>
+<th>Deux queues</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Plage stockée par le module</strong></td>
+<td>de 66 à l'infini</td>
+<td>de 54 à 66</td>
+</tr>
+<tr>
+<td><strong>Quand l'état est critique</strong></td>
+<td>quand la valeur tombe dedans, c'est-à-dire au-dessus de 66</td>
+<td>quand la valeur tombe dehors : au-dessus de 66 ou en dessous de 54</td>
+</tr>
+<tr>
+<td><strong>Limite supérieure dynamique</strong></td>
+<td>ne fait rien : ce bord est l'infini</td>
+<td>relève le plafond</td>
+</tr>
+<tr>
+<td><strong>Limite inférieure dynamique</strong></td>
+<td>relève le seul bord qui existe</td>
+<td>abaisse le plancher</td>
+</tr>
+<tr>
+<td><strong>Base du pourcentage</strong></td>
+<td>la valeur du bord elle-même</td>
+<td>la largeur de la plage</td>
+</tr>
+</tbody>
+</table>
+<p>En une queue, il n'y a qu'un bord à déplacer, et c'est le bord inférieur de la
+plage : la valeur à partir de laquelle le module passe en critique. C'est
+pourquoi le champ utile est <strong>Limite inférieure dynamique</strong>, même s'il sonne
+comme « le seuil du bas », et <strong>Limite supérieure dynamique</strong> reste dans le
+formulaire sans effet. Une marge de 10 % relève ce bord de 66 à 72,6, et
+l'avertissement monte avec lui jusqu'à 72,53 parce qu'il se calcule à partir du
+critique.</p>
+<p>En deux queues, la plage a ses deux extrémités et les deux champs travaillent :
+<strong>Limite supérieure</strong> relève le plafond et <strong>Limite inférieure</strong> abaisse le
+plancher. La base du pourcentage n'est pas la même non plus : ce n'est pas 10 %
+de 66, mais 10 % de la <strong>largeur totale</strong> de la plage. Dans l'exemple la largeur
+est 12 (les 6σ), donc 10 % sur les deux laisse la plage à 52,8–67,2.</p>
+<p><strong>La bande d'avertissement.</strong> Ce n'est pas un autre sigma, et il vaut la peine de
+la comprendre avant de toucher à quoi que ce soit. En une queue, l'avertissement
+est un pourcentage de la <strong>valeur critique</strong> ; en deux queues, un pourcentage de
+l'<strong>amplitude</strong> de la plage. Le pourcentage se trouve dans <code>dynamic_warning</code> et
+vaut <code>0,1</code> par défaut : l'avertissement reste pratiquement collé au critique,
+comme le montre le tableau. Si vous l'augmentez, la bande s'élargit : avec <code>25</code>,
+en une queue l'avertissement descend à 75 % de la valeur critique (49,5 dans
+l'exemple) et en deux queues il se place à 1,5σ du centre (57–63). Sur des séries
+stables, 25 % laisse l'avertissement sous la moyenne et le module reste en
+avertissement.</p>
+<div class="admonition warning">
+<p class="admonition-title">Avant d'élargir la bande d'avertissement</p>
+<p>En une queue, la bande se mesure sur la valeur du seuil, pas sur la dispersion. Dans l'exemple, avec 25 %, l'avertissement tombe à 49,5 et la moyenne (60) est déjà au-dessus : le module apparaîtrait en avertissement de façon permanente. Si vous avez besoin d'une bande large, montez la <strong>limite inférieure dynamique</strong> jusqu'à ce que l'avertissement passe au-dessus de la moyenne (avec 25 % sur 66, il monte à 61,9), passez en <strong>deux queues</strong> ou laissez ce module avec des seuils fixes. <code>dynamic_warning</code> est global au serveur et ne se règle pas par module ; sa valeur se change dans la configuration du serveur, comme les deux autres paramètres du calcul.</p>
+</div>
+<p><strong>Quand il est recalculé.</strong> Le calcul n'accompagne pas chaque donnée : il est fait
+par la maintenance de la base de données (<code>pandora_db</code>), qui, dans une
+installation standard, s'exécute une fois par heure. À chaque passage, le serveur
+examine les modules à seuils dynamiques et recalcule ceux qui sont arrivés à
+échéance. <code>dynamic_updates</code> (5 par défaut) décide combien de recalculs tiennent
+dans une fenêtre : le prochain rendez-vous est fixé à intervalle/5. Une fenêtre
+d'un jour est recalculée toutes les 4 heures 48 minutes ; une fenêtre de
+30 minutes, toutes les 6, mais comme la maintenance ne passe qu'une fois par
+heure, c'est elle qui commande. Si la fenêtre n'a pas de données (module créé à
+l'instant ou historique purgé), le passage ne touche à rien et réessaie plus
+tard.</p>
+<p><strong>Les trois réglages du serveur.</strong> Le calcul se fait module par module, mais trois
+paramètres globaux du serveur le gouvernent, dans <code>pandora_server.conf</code> (voir
+<a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#6-alertes-et-evenements">9.3</a>) :</p>
+<table>
+<thead>
+<tr>
+<th>Paramètre</th>
+<th>Ce qu'il contrôle</th>
+<th>Par défaut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dynamic_updates</code></td>
+<td>Recalculs qui tiennent dans une fenêtre : le prochain rendez-vous est fixé à intervalle/N.</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>dynamic_warning</code></td>
+<td>Bande d'avertissement, en pourcentage : de la valeur critique en une queue et de l'amplitude de la plage en deux queues.</td>
+<td><code>0,1</code></td>
+</tr>
+<tr>
+<td><code>dynamic_constant</code></td>
+<td>Écart de secours, en pourcentage de la moyenne, quand l'écart calculé est nul.</td>
+<td><code>0,1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Les deux derniers arrivent commentés dans le modèle et la maintenance applique
+<code>0,1</code> ; ils ne se règlent pas par module. Ce sont des pourcentages : <code>0,1</code> vaut
+0,1 %.</p>
+<p>L'écriture n'est pas délicate : le passage remplace les quatre seuils (minimum et
+maximum d'avertissement et de critique) et leurs modes d'intervalle. Ce qui avait
+été saisi à la main dans l'onglet <strong>Basique</strong> se perd au recalcul suivant ; si
+vous voulez conserver une limite manuelle, n'activez pas le seuil dynamique sur
+ce module.</p>
+<p><strong>Un exemple dans la console.</strong> Dans une console 8.0NG.805, l'intervalle
+dynamique de 30 minutes a été activé sur un module <strong>CPU Load</strong> d'intervalle une
+minute. Au passage suivant de la maintenance, le serveur a écrit les seuils dans
+l'onglet <strong>Basique</strong> : critique à partir de <code>11.1532045085951</code> et avertissement à
+partir de <code>11.1420513040865</code>. Le calcul est parti de 29 données de la fenêtre,
+avec une moyenne de 1,88 % et un écart de 3,09 % : 1,88 + 3 × 3,09 = 11,15. La
+bande d'avertissement est tombée à 0,1 % du critique, la valeur par défaut, et
+c'est pourquoi les deux nombres coïncident presque.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/modulo-umbrales-dinamicos-resultado.png" data-desc-position="bottom"><img alt="Onglet Basique avec les seuils calculés : avertissement depuis 11,14 et critique depuis 11,15" src="../../../assets/img/parte-02/modulo-umbrales-dinamicos-resultado.png"></a></p>
+<p>Ce module donne des valeurs entre 0 et 13 % d'une minute à l'autre, et le
+graphique sur 24 heures les regroupe en moyennes de cinq minutes : le graphique
+ne montre pas l'oscillation qui a produit le seuil. Le calcul utilise les données
+telles qu'elles arrivent, pas le graphique. Les seuils sont stockés avec toute la
+précision du calcul et la console les affiche sans arrondi, d'où les décimales.</p>
 <h3 id="protection-flip-flop">Protection <em>flip-flop</em><a class="headerlink" href="#protection-flip-flop" title="Permanent link">¶</a></h3>
 <p>Une valeur qui oscille entre le bien et le mal à chaque cycle est un problème
 d'interprétation : le module change de couleur en permanence et les alertes ne
@@ -6980,6 +7180,21 @@ incohérents. Changez l'échelle à la création du module, pas après.</p>
 <td>Le module ne s'exécute pas à l'heure prévue.</td>
 <td>Programmation cron restrictive, ou intervalle long.</td>
 <td>Revoyez <strong>Cron depuis</strong> et <strong>Cron jusqu'à</strong> et l'intervalle.</td>
+</tr>
+<tr>
+<td>Le module reste en avertissement depuis que vous avez activé les seuils dynamiques.</td>
+<td>La bande d'avertissement est un pourcentage de la valeur critique et elle est passée sous la moyenne.</td>
+<td>Regardez les seuils calculés ; montez la limite inférieure dynamique, passez en deux queues ou revenez à des seuils fixes.</td>
+</tr>
+<tr>
+<td>Les seuils dynamiques ne changent jamais.</td>
+<td>La maintenance de la base de données ne s'exécute pas, ou la fenêtre n'a pas de données.</td>
+<td>Vérifiez l'heure de la dernière donnée et que le module conserve son historique.</td>
+</tr>
+<tr>
+<td>Les seuils saisis à la main ont disparu.</td>
+<td>Le recalcul dynamique écrase les quatre seuils.</td>
+<td>C'est son comportement normal : désactivez l'intervalle dynamique si vous voulez les conserver.</td>
 </tr>
 </tbody>
 </table>

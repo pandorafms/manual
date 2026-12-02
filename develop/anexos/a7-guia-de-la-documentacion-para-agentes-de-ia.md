@@ -85,6 +85,7 @@
 | --- | --- | --- |
 | 3.1 | Inventario | `parte-3/3.1-inventario.md` |
 | 3.2 | Control remoto con RC | `parte-3/3.2-control-remoto-con-rc.md` |
+| 3.4 | Ejecución remota de scripts y comandos | `parte-3/3.4-ejecucion-remota-de-scripts-y-comandos.md` |
 | 3.6 | Gestión de configuración de equipos de red (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
 | 3.8 | Paradas planificadas | `parte-3/3.8-paradas-planificadas.md` |
 
@@ -155,6 +156,7 @@
 | 9.5 | Cifrado de la base de datos | `parte-9/9.5-cifrado-de-la-base-de-datos.md` |
 | 9.6 | Monitorización de clusters | `parte-9/9.6-monitorizacion-de-clusters.md` |
 | 9.7 | Creación de plugins de discovery | `parte-9/9.7-creacion-de-plugins-de-discovery.md` |
+| 9.9 | Creación de plugins remotos | `parte-9/9.9-creacion-de-plugins-remotos.md` |
 | 9.11 | Referencia completa del CLI de administración (pandora_manage) | `parte-9/9.11-referencia-completa-del-cli-de-administracion.md` |
 | 9.12 | Descubrimiento automático avanzado: IPMI y tareas de reconocimiento personalizadas | `parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento.md` |
 
@@ -176,6 +178,7 @@
 | A5 | Configuración de fprobe para Netflow | `anexos/a5-configuracion-de-fprobe-para-netflow.md` |
 | A6 | Actualización de la LTS 777 a la 800 | `anexos/a6-actualizacion-de-la-lts-777-a-la-800.md` |
 | A7 | Guía de la documentación para agentes de IA | `anexos/a7-guia-de-la-documentacion-para-agentes-de-ia.md` |
+| A10 | Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos | `anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion.md` |
 
 ### Parte 12. Preguntas frecuentes (FAQ)
 
@@ -303,7 +306,6 @@
 | N.º | Capítulo |
 | --- | --- |
 | 3.3 | Distribución automática de software |
-| 3.4 | Ejecución remota de scripts y comandos |
 | 3.5 | Parcheado de sistemas |
 | 3.7 | Gestión de IP (IPAM) |
 | 3.9 | Integración de activos con ITSM |
@@ -317,7 +319,6 @@
 | 7.1 | Arquitectura de seguridad de Pandora |
 | 7.8 | Auditoría interna |
 | 9.8 | Creación de plugins locales |
-| 9.9 | Creación de plugins remotos |
 | 9.10 | Creación de extensiones de consola |
 | 9.13 | Troubleshooting con Pandora |
 | 9.14 | Análisis de volumetría y diseños para alta capacidad |

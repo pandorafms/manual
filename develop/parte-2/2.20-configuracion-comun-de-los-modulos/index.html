@@ -4365,6 +4365,8 @@
       
         
       
+        
+      
     
     
     
@@ -4588,6 +4590,34 @@
     
   
     7. Guía de la documentación para agentes de IA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos
   
 
     
@@ -6479,25 +6509,116 @@
 </tbody>
 </table>
 <h3 id="umbrales-dinamicos">Umbrales dinámicos<a class="headerlink" href="#umbrales-dinamicos" title="Permanent link">¶</a></h3>
-<p>En vez de fijar los valores a mano, el módulo puede calcular sus umbrales a partir de su propio histórico. Se activa eligiendo un <strong>Intervalo de umbral dinámico</strong> (<em>Dynamic threshold interval</em>) en la pestaña <strong>Umbrales</strong>: el sistema toma los datos de ese periodo, calcula la media y la desviación estándar y establece los umbrales con ellos.</p>
+<p>Los umbrales fijos obligan a saber de antemano qué es normal. En una CPU eso se lleva mal: el lunes por la mañana el servidor va al 40 % y el domingo al 2 %, y el umbral que avisa el lunes se pasa el domingo entero sin decir nada. Los umbrales dinámicos invierten el problema: en lugar de fijar el número, se le dice al módulo cuánto historial mirar y el servidor coloca los límites a partir de lo que ha medido.</p>
+<p>Funcionan donde el dato tiene su propio ritmo: un disco que crece poco a poco, el tráfico de una oficina, la carga de una máquina que cambia por horas. No sirven donde el límite lo pone el fabricante o la norma y no la estadística: la temperatura de un armario tiene un máximo de 40 grados porque lo dice el equipo, no porque sea la media de la semana, y un umbral dinámico puede subir el listón justo el día que falla el aire acondicionado.</p>
+<p>Se activa en la pestaña <strong>Umbrales</strong>, en <strong>Intervalo de umbral dinámico</strong> (<em>Dynamic threshold interval</em>). El desplegable trae periodos cerrados, de 5 minutos a 3 años, y una opción <strong>Personalizado</strong> (<em>custom</em>) para escribir cantidad y unidad. Ese periodo es la <strong>ventana</strong>: el servidor mira solo los datos de los últimos <em>N</em> minutos, horas o días. Una ventana corta reacciona antes y se contamina con un pico; una ventana larga estabiliza el umbral y tarda en enterarse de un cambio de régimen. El módulo necesita conservar histórico: con <strong>Histórico de datos</strong> desactivado no se guarda la serie y el cálculo no tiene de dónde sacar la media.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-02/modulo-umbrales-dinamicos-configuracion.png" data-desc-position="bottom"><img alt="Pestaña Umbrales con un intervalo de umbral dinámico de 30 minutos" src="../../assets/img/parte-02/modulo-umbrales-dinamicos-configuracion.png"></a></p>
+<p><strong>Qué calcula.</strong> El servidor toma los datos de la ventana, calcula la media (μ) y la desviación estándar (σ), y pone el umbral crítico a <strong>tres desviaciones de la media</strong>: μ + 3σ en el modo de una cola, μ ± 3σ en el de dos. Si σ sale cero (un dato que no se mueve en toda la ventana), el servidor usa <code>dynamic_constant</code> por ciento de la media en su lugar, <code>0,1</code> de serie, para que el umbral no se quede exactamente en la media.</p>
+<div class="admonition note">
+<p class="admonition-title">Qué es una sigma</p>
+<p>σ es la desviación estándar de los datos de la ventana: cuánto se separa, de media, cada dato de la media. No es una unidad fija, es la dispersión de ese módulo concreto. <strong>3σ</strong> son tres veces esa dispersión, y el umbral se coloca a media + 3σ porque, si los datos se distribuyen de forma normal, el 99,7 % cae dentro de ±3σ; lo que pase de ahí es raro para ese módulo. En una serie con picos o bimodal la valla sigue siendo razonable, pero no tiene esa interpretación exacta.</p>
+</div>
+<p>Con una media de 60 y una desviación de 2:</p>
 <table>
 <thead>
 <tr>
-<th>Campo</th>
-<th>Qué hace</th>
+<th>Modo</th>
+<th>Estado crítico</th>
+<th>Estado de advertencia</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Límite superior dinámico</strong> / <strong>Límite inferior dinámico</strong></td>
-<td>Ajustan, en porcentaje, el límite calculado. Si la media ronda 60 y el umbral crítico superior está en 80, un límite superior dinámico de <code>10</code> lo sube a 88.</td>
+<td>Una cola (por defecto)</td>
+<td>66 y superiores</td>
+<td>de 65,93 a 66</td>
 </tr>
 <tr>
-<td><strong>Dinámico de dos colas</strong> (<em>Dynamic two tailed</em>)</td>
-<td>Añade un umbral inferior al superior, de modo que tanto los valores muy altos como los muy bajos cambian el estado.</td>
+<td>Dos colas</td>
+<td>54 o menos; 66 o más</td>
+<td>de 54,01 a 65,99</td>
 </tr>
 </tbody>
 </table>
+<p>La banda de advertencia sale tan estrecha porque de serie vale un 0,1 % del valor crítico; se ensancha con <code>dynamic_warning</code>, como se explica más abajo.</p>
+<p><strong>Una cola o dos.</strong> Por defecto solo hay techo: interesa el valor alto y el bajo da igual (tráfico, CPU, uso de disco). Al activar <strong>Dinámico de dos colas</strong> (<em>Dynamic two tailed</em>) el servidor pone también suelo, y los dos extremos cambian el estado; es lo que hace falta en una temperatura o un caudal que no deben bajar de cierto punto. En dos colas, además, invierte los intervalos: el estado crítico es salirse del rango.</p>
+<p><strong>Los dos campos de margen mueven los bordes de un rango, no dos umbrales separados.</strong> El servidor guarda en el módulo un rango con dos extremos, y estos campos estiran o encogen cada extremo. El nombre del campo dice qué borde mueve, no si el umbral es alto o bajo.</p>
+<table>
+<thead>
+<tr>
+<th>Concepto</th>
+<th>Una cola (por defecto)</th>
+<th>Dos colas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rango que guarda el módulo</strong></td>
+<td>de 66 a infinito</td>
+<td>de 54 a 66</td>
+</tr>
+<tr>
+<td><strong>Cuándo está crítico</strong></td>
+<td>cuando el valor cae dentro, es decir, por encima de 66</td>
+<td>cuando el valor cae fuera: por encima de 66 o por debajo de 54</td>
+</tr>
+<tr>
+<td><strong>Límite superior dinámico</strong></td>
+<td>no hace nada: ese borde es el infinito</td>
+<td>sube el techo</td>
+</tr>
+<tr>
+<td><strong>Límite inferior dinámico</strong></td>
+<td>sube el único borde que existe</td>
+<td>baja el suelo</td>
+</tr>
+<tr>
+<td><strong>Base del porcentaje</strong></td>
+<td>el propio valor del borde</td>
+<td>la anchura del rango</td>
+</tr>
+</tbody>
+</table>
+<p>Con una cola solo hay un borde que mover, y es el de abajo del rango: el valor a partir del cual el módulo se pone crítico. Por eso el campo útil es <strong>Límite inferior dinámico</strong>, aunque suene a «el umbral de abajo», y <strong>Límite superior dinámico</strong> se queda en el formulario sin efecto. Un margen del 10 % sube ese borde de 66 a 72,6, y la advertencia sube con él hasta 72,53 porque se calcula a partir del crítico.</p>
+<p>Con dos colas el rango tiene los dos extremos y ahí sí trabajan los dos campos: <strong>Límite superior</strong> sube el techo y <strong>Límite inferior</strong> baja el suelo. La base del porcentaje tampoco es la misma: no es un 10 % de 66, sino un 10 % de la <strong>anchura total</strong> del rango. En el ejemplo la anchura es 12 (los 6σ), así que un 10 % en ambos deja el rango en 52,8–67,2.</p>
+<p><strong>La banda de advertencia.</strong> No es otra sigma, y conviene entenderla antes de tocar nada. En una cola, la advertencia es un porcentaje del <strong>valor crítico</strong>; en dos colas, un porcentaje de la <strong>amplitud</strong> del rango. El porcentaje está en <code>dynamic_warning</code> y de serie vale <code>0,1</code>: la advertencia queda prácticamente pegada al crítico, como se ve en la tabla. Al subirlo, la banda crece: con <code>25</code>, en una cola el aviso baja al 75 % del crítico (49,5 en el ejemplo) y en dos colas se queda a 1,5σ del centro (57–63). En series estables, un 25 % deja la advertencia por debajo de la media y el módulo pasa a aviso permanente.</p>
+<div class="admonition warning">
+<p class="admonition-title">Antes de ensanchar la banda de aviso</p>
+<p>En una cola, la banda se mide sobre el valor del umbral, no sobre la dispersión. En el ejemplo, con un 25 %, el aviso queda en 49,5 y la media (60) ya está por encima: el módulo aparecería en advertencia permanente. Si necesitas una banda ancha, sube el <strong>límite inferior dinámico</strong> hasta que la advertencia quede por encima de la media (con un 25 % sobre 66, el aviso sube a 61,9), pasa a <strong>dos colas</strong> o deja ese módulo con umbrales fijos. <code>dynamic_warning</code> es global del servidor y no se ajusta por módulo; su valor se cambia en la configuración del servidor, como los otros dos parámetros del cálculo.</p>
+</div>
+<p><strong>Cuándo se recalcula.</strong> El cálculo no acompaña a cada dato: lo hace el mantenimiento de la base de datos (<code>pandora_db</code>), que en la instalación estándar se ejecuta una vez por hora. En cada pasada, el servidor revisa los módulos con umbrales dinámicos y recalcula los que ya tocan. <code>dynamic_updates</code> (5 por defecto) decide cuántos recálculos caben en una ventana: la próxima cita se apunta a intervalo/5. Una ventana de un día se recalcula cada 4 horas y 48 minutos; una de 30 minutos, cada 6, pero como el mantenimiento solo pasa cada hora, manda el mantenimiento. Si la ventana no tiene datos (el módulo acaba de crearse o el histórico se purgó), la pasada no toca nada y lo reintenta después.</p>
+<p><strong>Los tres ajustes del servidor.</strong> El cálculo se hace módulo a módulo, pero lo gobiernan tres parámetros globales del servidor, en <code>pandora_server.conf</code> (ver <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#6-alertas-y-eventos">9.3</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Qué controla</th>
+<th>De serie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dynamic_updates</code></td>
+<td>Recálculos que caben dentro de una ventana: la próxima cita se fija a intervalo/N.</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td><code>dynamic_warning</code></td>
+<td>Banda de advertencia, en porcentaje: del valor crítico en una cola y de la amplitud del rango en dos.</td>
+<td><code>0,1</code></td>
+</tr>
+<tr>
+<td><code>dynamic_constant</code></td>
+<td>Desviación de reserva, en porcentaje de la media, cuando la desviación calculada sale cero.</td>
+<td><code>0,1</code></td>
+</tr>
+</tbody>
+</table>
+<p>Los dos últimos llegan comentados en la plantilla y el mantenimiento aplica <code>0,1</code>; no se configuran por módulo. Los dos son porcentajes, así que <code>0,1</code> es el 0,1 %.</p>
+<p>La escritura no es delicada: la pasada sustituye los cuatro umbrales (mínimo y máximo de aviso y de crítico) y sus modos de intervalo. Lo que hubiera a mano en la pestaña <strong>Básico</strong> se pierde en el siguiente recálculo; si quieres conservar un límite manual, no actives el umbral dinámico en ese módulo.</p>
+<p><strong>Un ejemplo en la consola.</strong> En una consola 8.0NG.805 se activó el intervalo dinámico de 30 minutos en un módulo <strong>CPU Load</strong> con intervalo de un minuto. En la siguiente pasada del mantenimiento, el servidor escribió los umbrales en la pestaña <strong>Básico</strong>: crítico desde <code>11.1532045085951</code> y aviso desde <code>11.1420513040865</code>. El cálculo salió de 29 datos de la ventana, con media 1,88 % y desviación 3,09 %: 1,88 + 3 × 3,09 = 11,15. La banda de aviso quedó a un 0,1 % del crítico, que es el valor de serie, y por eso los dos números casi coinciden.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-02/modulo-umbrales-dinamicos-resultado.png" data-desc-position="bottom"><img alt="Pestaña Básico con los umbrales calculados: aviso desde 11,14 y crítico desde 11,15" src="../../assets/img/parte-02/modulo-umbrales-dinamicos-resultado.png"></a></p>
+<p>Ese módulo da valores de entre 0 y 13 % de un minuto a otro, y la gráfica de 24 horas los agrupa en medias de cinco minutos: en la gráfica no se ve la oscilación que ha producido el umbral. El cálculo usa los datos tal como llegan, no la gráfica. Los umbrales se guardan con toda la precisión del cálculo y la consola los muestra sin redondear, de ahí los decimales.</p>
 <h3 id="proteccion-flip-flop">Protección <em>flip-flop</em><a class="headerlink" href="#proteccion-flip-flop" title="Permanent link">¶</a></h3>
 <p>Un valor que oscila entre bien y mal a cada ciclo es un problema de interpretación: el módulo cambia de color constantemente y las alertas no paran. El <strong>umbral FF</strong> (<em>FF threshold</em>) exige que el nuevo estado se repita varias veces seguidas antes de dar el cambio por bueno. Con <code>0</code> (el valor por defecto) el módulo cambia de estado en cuanto recibe un dato fuera de rango; con <code>2</code> hacen falta dos datos críticos más, consecutivos, antes de pasar a crítico.</p>
 <ul>
@@ -6688,6 +6809,21 @@
 <td>El módulo no se ejecuta a la hora esperada.</td>
 <td>Programación cron restrictiva, o intervalo largo.</td>
 <td>Revisa <strong>Cron desde</strong> y <strong>Cron hasta</strong> y el intervalo.</td>
+</tr>
+<tr>
+<td>El módulo vive en advertencia desde que activaste los umbrales dinámicos.</td>
+<td>La banda de aviso es un porcentaje del valor crítico y ha quedado por debajo de la media.</td>
+<td>Mira los umbrales calculados; sube el límite inferior dinámico, pasa a dos colas o vuelve a umbrales fijos.</td>
+</tr>
+<tr>
+<td>Los umbrales dinámicos no cambian nunca.</td>
+<td>El mantenimiento de la base de datos no se ejecuta, o la ventana no tiene datos.</td>
+<td>Comprueba la hora del último dato y que el módulo conserva histórico.</td>
+</tr>
+<tr>
+<td>Los umbrales que habías puesto a mano han desaparecido.</td>
+<td>El recálculo dinámico sobrescribe los cuatro umbrales.</td>
+<td>Es su comportamiento normal: desactiva el intervalo dinámico si quieres conservarlos.</td>
 </tr>
 </tbody>
 </table>
