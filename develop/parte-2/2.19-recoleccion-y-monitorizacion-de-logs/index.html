@@ -624,6 +624,8 @@
       
         
       
+        
+      
     
     
     
@@ -1268,6 +1270,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cuando-opensearch-no-responde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuando OpenSearch no responde
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recoger-logs-con-los-endpoints" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1552,6 +1565,34 @@
     
   
     21. Configuración común de los agentes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Monitorización web
   
 
     
@@ -4517,6 +4558,8 @@
       
         
       
+        
+      
     
     
     
@@ -4768,6 +4811,34 @@
     
   
     10. Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Formato XML de datos
   
 
     
@@ -6394,6 +6465,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cuando-opensearch-no-responde" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuando OpenSearch no responde
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#recoger-logs-con-los-endpoints" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6802,6 +6884,35 @@ partir del índice siguiente</strong>: no reescriben lo ya indexado.</p>
   colocar todas las réplicas, el clúster puede quedarse en estado <code>YELLOW</code>.</li>
 </ul>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-02/logs-log-collector.png" data-desc-position="bottom"><img alt="Log collector activado y conectado a OpenSearch, con el indicador «OpenSearch is running.» y los datos de conexión al motor" src="../../assets/img/parte-02/logs-log-collector.png"></a></p>
+<h2 id="cuando-opensearch-no-responde">Cuando OpenSearch no responde<a class="headerlink" href="#cuando-opensearch-no-responde" title="Permanent link">¶</a></h2>
+<p>El colector de logs puede quedarse esperando la conexión con OpenSearch en cada
+módulo de log. Para evitarlo, el servidor incorpora una pausa automática
+configurable:</p>
+<ul>
+<li><strong><code>log_collector_cooldown</code></strong>: segundos que dura la pausa. <code>0</code> (valor por
+  defecto) la desactiva; el fichero de ejemplo de <code>pandora_server.conf</code> lo trae
+  comentado con <code>300</code>.</li>
+</ul>
+<p>Cuando la conexión falla o OpenSearch devuelve un error 500 o superior, el servidor pausa
+el colector durante ese tiempo. Durante la pausa, los módulos de log que llegan
+<strong>se descartan</strong>, no se encolan. Pasado el tiempo, vuelve a intentar la
+conexión; si sigue fallando, espera de nuevo. Cuando OpenSearch responde, el
+colector se reanuda automáticamente.</p>
+<p>El cambio de estado genera dos eventos, visibles en la consola de eventos con
+origen <code>log_collector</code>:</p>
+<ul>
+<li><strong>Aviso</strong> al pausarse: «OpenSearch is unreachable. Log collector paused; the
+  connection will be retried every N seconds.».</li>
+<li><strong>Informativo</strong> al recuperarse: «OpenSearch is reachable again. Log collector
+  resumed.».</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-02/logs-cooldown-eventos.png" data-desc-position="bottom"><img alt="Eventos de OpenSearch inaccesible y recuperado en la consola de eventos" src="../../assets/img/parte-02/logs-cooldown-eventos.png"></a></p>
+<p>El servidor deja además trazas en su log con verbosidad 3.</p>
+<p>La pausa es interna: <strong>no cambia</strong> el interruptor <strong>Activate Log Collector</strong> de
+la consola y no requiere que el servidor sea el maestro de <code>pandora_ha</code>. No hay
+un campo en la pantalla del colector para este valor; se configura en el
+servidor (ver <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3 · Referencia completa de configuración del
+servidor</a>).</p>
 <h2 id="recoger-logs-con-los-endpoints">Recoger logs con los EndPoints<a class="headerlink" href="#recoger-logs-con-los-endpoints" title="Permanent link">¶</a></h2>
 <p>La recolección real la hacen los <strong>EndPoints</strong>, tanto en Windows como en Unix
 (Linux, macOS, Solaris, HPUX, AIX, BSD…). Para dar de alta los módulos desde el

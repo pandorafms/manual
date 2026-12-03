@@ -623,6 +623,8 @@
       
         
       
+        
+      
     
     
     
@@ -1267,6 +1269,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#when-opensearch-does-not-respond" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When OpenSearch does not respond
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#collecting-logs-with-endpoints" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1551,6 +1564,34 @@
     
   
     21. Common agent configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Web monitoring
   
 
     
@@ -4024,6 +4065,8 @@
       
         
       
+        
+      
     
     
     
@@ -4275,6 +4318,34 @@
     
   
     10. OpenSearch cluster: security, HAProxy load balancing and data migration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. XML data file format
   
 
     
@@ -6595,6 +6666,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#when-opensearch-does-not-respond" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When OpenSearch does not respond
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#collecting-logs-with-endpoints" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7004,6 +7086,34 @@ index on</strong>: they do not rewrite what is already indexed.</p>
   state.</li>
 </ul>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-collector.png" data-desc-position="bottom"><img alt="Log collector enabled and connected to OpenSearch, with the indicator &quot;OpenSearch is running.&quot; and the connection data to the engine" src="../../../assets/img/parte-02/logs-log-collector.png"></a></p>
+<h2 id="when-opensearch-does-not-respond">When OpenSearch does not respond<a class="headerlink" href="#when-opensearch-does-not-respond" title="Permanent link">¶</a></h2>
+<p>The log collector can end up waiting for the OpenSearch connection on every log
+module. To avoid it, the server includes a configurable automatic pause:</p>
+<ul>
+<li><strong><code>log_collector_cooldown</code></strong>: seconds the pause lasts. <code>0</code> (the default)
+  disables it; the example <code>pandora_server.conf</code> ships it commented out with
+  <code>300</code>.</li>
+</ul>
+<p>When the connection fails or OpenSearch returns a 500 error or higher, the server pauses
+the collector for that time. During the pause, incoming log modules are
+<strong>discarded</strong>, not queued. After that time it tries the connection again; if it
+still fails, it waits again. When OpenSearch responds, the collector resumes
+automatically.</p>
+<p>The state change generates two events, visible in the event console with source
+<code>log_collector</code>:</p>
+<ul>
+<li><strong>Warning</strong> when pausing: «OpenSearch is unreachable. Log collector paused;
+  the connection will be retried every N seconds.».</li>
+<li><strong>Informational</strong> when recovering: «OpenSearch is reachable again. Log
+  collector resumed.».</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-cooldown-eventos.png" data-desc-position="bottom"><img alt="OpenSearch unreachable and recovered events in the event console" src="../../../assets/img/parte-02/logs-cooldown-eventos.png"></a></p>
+<p>The server also writes traces to its log at verbosity 3.</p>
+<p>The pause is internal: it <strong>does not change</strong> the <strong>Activate Log Collector</strong>
+switch in the console and does not require the server to be the <code>pandora_ha</code>
+master. There is no field for this value on the collector screen; it is
+configured on the server (see <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3 · Complete server configuration
+reference</a>).</p>
 <h2 id="collecting-logs-with-endpoints">Collecting logs with EndPoints<a class="headerlink" href="#collecting-logs-with-endpoints" title="Permanent link">¶</a></h2>
 <p>The real collection is done by the <strong>EndPoints</strong>, both on Windows and on Unix
 (Linux, macOS, Solaris, HPUX, AIX, BSD…). To register the modules from the

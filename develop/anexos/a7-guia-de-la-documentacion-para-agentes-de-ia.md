@@ -78,6 +78,7 @@
 | 2.19 | Recolección y monitorización de logs | `parte-2/2.19-recoleccion-y-monitorizacion-de-logs.md` |
 | 2.20 | Configuración común de los módulos | `parte-2/2.20-configuracion-comun-de-los-modulos.md` |
 | 2.21 | Configuración común de los agentes | `parte-2/2.21-configuracion-comun-de-los-agentes.md` |
+| 2.22 | Monitorización web | `parte-2/2.22-monitorizacion-web.md` |
 
 ### Parte 03. Gestión de activos y automatización IT
 
@@ -179,6 +180,7 @@
 | A6 | Actualización de la LTS 777 a la 800 | `anexos/a6-actualizacion-de-la-lts-777-a-la-800.md` |
 | A7 | Guía de la documentación para agentes de IA | `anexos/a7-guia-de-la-documentacion-para-agentes-de-ia.md` |
 | A10 | Clúster de OpenSearch: seguridad, balanceo con HAProxy y migración de datos | `anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion.md` |
+| A11 | Formato XML de datos | `anexos/a11-formato-xml-de-datos.md` |
 
 ### Parte 12. Preguntas frecuentes (FAQ)
 
@@ -288,6 +290,7 @@
 | Pandora AI |
 | el asistente |
 | pandora-cli |
+| trap SNMP |
 
 ## Cómo buscar
 
