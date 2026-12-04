@@ -861,6 +861,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#monitorizacion-especifica-de-macos-endpoint-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitorización específica de macOS (EndPoint Go)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -6700,6 +6711,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#monitorizacion-especifica-de-macos-endpoint-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Monitorización específica de macOS (EndPoint Go)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -7054,6 +7076,13 @@ y sus variantes offline. Aquí se parte de que ya está instalado y en marcha.</
 <td><code>/etc/pandora/pandora_agent.conf</code></td>
 </tr>
 <tr>
+<td>Go (macOS)</td>
+<td>Go</td>
+<td>macOS con Apple Silicon (arm64)</td>
+<td><code>launchd</code> (<code>com.pandorafms.pandorafms</code>)</td>
+<td><code>/etc/pandora/pandora_agent.conf</code></td>
+</tr>
+<tr>
 <td>Unix (Perl)</td>
 <td>Perl</td>
 <td>Otros Unix: AIX, HP-UX, Solaris, BSD, macOS; y Linux en arquitecturas sin binario Go</td>
@@ -7080,12 +7109,17 @@ es compatible: se copia, se arranca y funciona, sin sorpresas de dependencias
 de una máquina a otra. Y como Go compila de forma cruzada para muchos
 sistemas operativos y arquitecturas, el mismo código puede generar binarios
 para otras plataformas sin reescribir nada; hoy el paquete oficial se
-distribuye para Linux x86_64.</p>
+distribuye para Linux x86_64 y para macOS con Apple Silicon (arm64).</p>
 <div class="admonition tip">
 <p class="admonition-title">Un binario, cero dependencias</p>
 <p>Para desplegar EndPoints en muchas máquinas Linux x86_64, el EndPoint Go es
 la opción más cómoda: no hay que preparar el sistema antes de instalarlo.</p>
 </div>
+<p>En un Mac con Apple Silicon, el EndPoint Go se instala con su paquete <code>.pkg</code> y se
+ejecuta como servicio de <code>launchd</code> (ver
+<a href="../../parte-1/1.1-instalacion/#macos">Instalación del EndPoint en macOS</a>); lo que
+trae de serie está en
+<a href="#monitorizacion-especifica-de-macos-endpoint-go">Monitorización específica de macOS</a>.</p>
 <p>El EndPoint Perl entra en juego en dos
 situaciones: sistemas Unix que no son Linux (AIX, HP-UX, Solaris, los BSD,
 macOS) y arquitecturas Linux para las que no hay binario Go, que hoy son
@@ -7503,6 +7537,129 @@ module_end
 <code>module_occupiedpercentdisk</code>: para el uso de CPU o memoria de un proceso
 concreto en Windows hay que recurrir a <code>module_perfcounter</code> o a
 <code>module_wmiquery</code> (ver más abajo).</p>
+<h3 id="monitorizacion-especifica-de-macos-endpoint-go">Monitorización específica de macOS (EndPoint Go)<a class="headerlink" href="#monitorizacion-especifica-de-macos-endpoint-go" title="Permanent link">¶</a></h3>
+<p>El EndPoint Go en macOS (Apple Silicon) usa el mismo formato de configuración que
+en Linux y trae de serie unos pocos módulos, el inventario de hardware, el agente
+RMM (apagado) y un icono en la barra de menús. La instalación está en
+<a href="../../parte-1/1.1-instalacion/#macos">Instalación del EndPoint en macOS</a>.</p>
+<p><strong>Módulos por defecto.</strong> La configuración del paquete define cinco módulos, todos
+<code>generic_data</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Qué mide</th>
+<th>Umbrales</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CPU Usage</code></td>
+<td>Uso global de CPU (%).</td>
+<td>Aviso entre 70 y 90; crítico a partir de 91.</td>
+</tr>
+<tr>
+<td><code>Free Memory</code></td>
+<td>Memoria disponible (MB).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Free Memory Percent</code></td>
+<td>Memoria disponible (%).</td>
+<td>Crítico entre 0 y 5.</td>
+</tr>
+<tr>
+<td><code>Free Disk /</code></td>
+<td>Espacio libre en <code>/</code> (MB).</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Free Disk Percent /</code></td>
+<td>Espacio libre en <code>/</code> (%).</td>
+<td>Crítico entre 0 y 5.</td>
+</tr>
+</tbody>
+</table>
+<p>El intervalo por defecto es de 300 segundos y el nombre del agente es aleatorio
+(<code>agent_name_cmd __rand__</code>) mientras no se fije <code>agent_name</code>. También vienen
+activos <code>xml_buffer 1</code> y <code>remote_config 1</code>: con este último, la consola puede
+sobrescribir los cambios locales del fichero (ver
+<a href="#configuracion-remota-desde-la-consola-web">Configuración remota desde la consola web</a>).</p>
+<p><strong>RMM.</strong> El paquete incluye el agente RMM (<code>plugins/pandora_rmm_agent</code>), que
+permite gestionar el equipo de forma remota desde la consola. Viene <strong>desactivado</strong>
+(<code>rmm_enabled 0</code>). Para activarlo, se marca la opción en la ventana de instalación
+o se pone <code>rmm_enabled 1</code> en <code>/etc/pandora/pandora_agent.conf</code> y se reinicia el
+servicio; el resto de opciones <code>rmm_*</code> están documentadas en el propio fichero. El
+EndPoint arranca entonces <code>pandora_rmm_agent -c /etc/pandora/pandora_agent.conf</code> y
+lo detiene al parar el servicio. Qué se puede hacer con él se explica en
+<a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/">Ejecución remota de scripts y comandos</a>.</p>
+<p><strong>Inventario de hardware.</strong> El módulo con el plugin <code>hardware_info</code> viene activo y
+se ejecuta una vez al día (<code>module_absoluteinterval 1d</code>), así que el inventario
+puede tardar hasta 24 horas en aparecer. Para no esperar, se puede ejecutar a mano
+<code>/usr/local/share/pandora_agent/plugins/hardware_info</code>. En macOS recoge
+dispositivo, CPU, RAM, almacenamiento, chasis y red, y <strong>no</strong> recoge el número de
+serie, la GPU, los monitores, los dispositivos USB ni las impresoras. El equipo se
+identifica por la dirección física de <code>en0</code> y el almacenamiento se lista por
+contenedor APFS: el de <code>/</code> y los volúmenes de <code>/Volumes</code>. Los datos aparecen como
+inventario del agente (ver <a href="../../parte-3/3.1-inventario/">Inventario</a>).</p>
+<p><strong>Icono de la barra de menús.</strong> Si se instaló, el icono de Pandora FMS aparece en
+la barra de menús al iniciar sesión y se atenúa cuando el servicio está parado. Si
+no puede leer su imagen, muestra el texto <code>PFMS</code>. El menú ofrece:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Versión y <code>Service: running</code> / <code>stopped</code> / <code>not installed</code></td>
+<td>Informa. Leer el estado no pide contraseña.</td>
+</tr>
+<tr>
+<td><code>Start service</code> y <code>Stop service</code></td>
+<td>Inicia o detiene el servicio. Pide la contraseña de administrador.</td>
+</tr>
+<tr>
+<td><code>Restart service</code></td>
+<td>Reinicia el servicio <strong>con el fichero de configuración que está instalado</strong>. Pide la contraseña de administrador.</td>
+</tr>
+<tr>
+<td><code>Edit configuration…</code></td>
+<td>Abre una copia de trabajo de la configuración en el editor de texto predeterminado.</td>
+</tr>
+<tr>
+<td><code>Apply configuration and restart</code></td>
+<td>Instala la copia editada y reinicia el servicio. Solo está activa si la copia tiene cambios.</td>
+</tr>
+<tr>
+<td><code>Quit</code></td>
+<td>Cierra solo el icono: el agente sigue funcionando.</td>
+</tr>
+</tbody>
+</table>
+<p>Para cambiar la configuración desde el menú:</p>
+<ol>
+<li>Elige <code>Edit configuration…</code>. Copia <code>/etc/pandora/pandora_agent.conf</code> a una copia
+   de trabajo en la carpeta temporal y la abre. El original es de root, así que
+   pide la contraseña de administrador si no puede leerlo.</li>
+<li>Edita y <strong>guarda</strong> la copia. La configuración instalada aún no ha cambiado.</li>
+<li>Elige <code>Apply configuration and restart</code>. Tras pedir la contraseña una vez,
+   guarda <code>pandora_agent.conf.bak</code>, sobrescribe el original (conservando
+   propietario y modo) y reinicia el servicio. Si un paso falla, no se ejecuta
+   ninguno de los siguientes.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">Reiniciar no aplica lo editado</p>
+<p><code>Restart service</code> reinicia con el fichero instalado, no con la copia. Para que
+los cambios surtan efecto hay que usar <code>Apply configuration and restart</code>.
+Además, el fichero no se valida antes de aplicarlo, y con <code>remote_config 1</code> la
+consola puede reemplazarlo: unos cambios hechos sobre una versión antigua
+sobrescribirían los remotos al aplicarse.</p>
+</div>
+<p>Las ediciones sin aplicar se conservan: volver a elegir <code>Edit configuration…</code> las
+reabre, hasta que se cierra el icono.</p>
 <h2 id="crear-modulos-propios">Crear módulos propios<a class="headerlink" href="#crear-modulos-propios" title="Permanent link">¶</a></h2>
 <p>Lo primero que se decide al crear un módulo es su tipo (<code>module_type</code>): le
 dice al servidor qué clase de dato recibe y cómo calcular su estado. Estos son
@@ -8484,21 +8641,34 @@ comprobaciones, en el orden en que conviene hacerlas.</p>
    junto a él si el modo debug está activo.</li>
 <li><strong>Reiniciar el servicio</strong> después de cualquier cambio manual en el
    fichero de configuración: <code>systemctl restart pandora_agent_daemon</code> en Linux
-   y Unix, <code>NET STOP</code> / <code>NET START PandoraFMSAgent</code> en Windows (ver
+   y Unix, <code>sudo launchctl kickstart -k system/com.pandorafms.pandorafms</code> en
+   macOS, <code>NET STOP</code> / <code>NET START PandoraFMSAgent</code> en Windows (ver
    <a href="#primeros-pasos-con-un-endpoint-recien-instalado">Primeros pasos con un EndPoint recién instalado</a>).</li>
-<li><strong>Ejecutar el EndPoint a mano, sin el servicio.</strong> Cada EndPoint tiene su
+<li>
+<p><strong>Ejecutar el EndPoint a mano, sin el servicio.</strong> Cada EndPoint tiene su
    propia forma de correr fuera del servicio, útil para ver los mensajes
    según se producen: el EndPoint Go admite <code>pandora_agent --once /etc/pandora</code>
    para un único ciclo de recogida y envío; el EndPoint Windows
    admite <code>PandoraAgent.exe --process</code> para correr como proceso de usuario en
    vez de como servicio, y <code>--test-ssh</code> / <code>--test-ftp</code> para probar por
-   separado esos dos modos de transferencia con la configuración actual.</li>
+   separado esos dos modos de transferencia con la configuración actual.</p>
+</li>
+<li>
+<p><strong>En macOS.</strong> El registro es <code>/var/log/pandora/pandora_agent.log</code> y el estado
+   del servicio se ve con <code>sudo launchctl print system/com.pandorafms.pandorafms | head</code>.
+   Si el icono de la barra de menús muestra el texto <code>PFMS</code>, no ha podido leer su
+   imagen: el servicio no tiene por qué estar mal. Si al instalar no apareció la
+   ventana de configuración, es lo normal en una actualización, por SSH, con
+   <code>installer -pkg</code> o con un MDM, y cuando no hay ningún usuario conectado a la
+   consola: el servidor se fija entonces con <code>install.conf</code> o a mano (ver
+   <a href="../../parte-1/1.1-instalacion/#macos-desatendida-mdm-y-scripts">Instalación del EndPoint en macOS</a>).</p>
+</li>
 </ol>
 <div class="admonition tip">
 <p class="admonition-title">Permisos del EndPoint, no solo del plugin</p>
 <p>En Linux, el servicio <code>pandora_agent_daemon</code> corre como <code>root</code> salvo que
-se fije <code>pandora_user</code> en la configuración; en Windows, el servicio
-corre como <code>SYSTEM</code>. Un comando que funciona en una terminal interactiva
+se fije <code>pandora_user</code> en la configuración; en macOS, como daemon de
+<code>launchd</code> de <code>root</code>; en Windows, el servicio corre como <code>SYSTEM</code>. Un comando que funciona en una terminal interactiva
 puede fallar dentro del EndPoint si depende de variables de entorno o
 permisos que solo tiene el usuario que abrió esa terminal.</p>
 </div>
