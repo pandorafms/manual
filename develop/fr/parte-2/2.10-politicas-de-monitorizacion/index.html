@@ -7381,6 +7381,58 @@ entrées de journal arrivent après le cycle d'exécution. La prise en charge de
 canaux d'événements est propre aux EndPoints Windows. Définir ce module depuis une
 politique ne remplace pas non plus la préparation du système qui reçoit et
 stocke les journaux. L'explication générale se trouve au chapitre <a href="../2.19-recoleccion-y-monitorizacion-de-logs/">2.19</a>.</p>
+<p>L'éditeur de modules de log de la politique inclut le champ <strong>Options
+supplémentaires</strong>. Le comportement général — les directives conservées, le calcul
+de l'état et le traitement des commentaires — est expliqué dans
+<a href="../2.19-recoleccion-y-monitorizacion-de-logs/#options-supplementaires-de-lediteur-de-modules-de-log">2.19</a>.
+Dans l'éditeur de politiques, contrairement à celui des agents, les commentaires
+du bloc sont conservés.</p>
+<p>Le commutateur <strong>Activé</strong> de la fenêtre modale est calculé à partir de la
+première ligne non vide du bloc. Dans la <strong>liste</strong> des politiques, en revanche,
+toute ligne commençant par <code>#</code> marque le module comme désactivé : un commentaire
+interne peut donc l'afficher comme désactivé alors que la fenêtre modale l'ouvre
+comme activé.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-module-additional-options-policy.png" data-desc-position="bottom"><img alt="Éditeur de modules de log d'une politique, avec Options supplémentaires et la liste des modules derrière" src="../../../assets/img/parte-02/logs-log-module-additional-options-policy.png"></a></p>
+<p>L'API des politiques (<code>Policies/LogModules</code>) expose la même configuration sous
+forme de champs structurés :</p>
+<table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Équivaut à</th>
+<th>Valeurs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logCharset</code></td>
+<td><code>module_log_charset</code></td>
+<td><code>utf-8</code>, <code>auto</code> ou un encodage sur un seul octet.</td>
+</tr>
+<tr>
+<td><code>logCharsetFallback</code></td>
+<td><code>module_log_charset_fallback</code></td>
+<td>Liste séparée par des virgules ; l'agent ne l'applique qu'avec <code>auto</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Ces deux champs sont des chaînes d'une seule ligne et ne sont acceptés que dans
+les modules de fichier (<code>collectorMode</code> <code>log_file</code>) ; dans ceux de canal
+d'événements (<code>windows_event</code>), ils sont rejetés. <strong>L'API ne valide ni le nom de
+l'encodage ni le fait que le fallback soit utilisé avec <code>auto</code></strong> : ces contrôles
+sont effectués par l'agent à l'exécution du module ; s'ils ne sont pas valides, il
+avertit et utilise <code>utf-8</code>. Les modifications partielles conservent les
+directives inconnues du bloc précédent.</p>
+<p>Exemple :</p>
+<div class="highlight"><pre><span></span><code><span class="err">POST</span><span class="w"> </span><span class="err">/api/v</span><span class="mi">2</span><span class="err">/policy/</span><span class="p">{</span><span class="err">idPolicy</span><span class="p">}</span><span class="err">/logModule</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">"collectorMode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"log_file"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"moduleName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app_log"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var/log/app.log"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"logCharset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auto"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"logCharsetFallback"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cp1252"</span>
+<span class="p">}</span>
+</code></pre></div>
 <h2 id="21011-fim-depuis-une-politique">2.10.11 FIM depuis une politique<a class="headerlink" href="#21011-fim-depuis-une-politique" title="Permanent link">¶</a></h2>
 <p>Dans <strong>Surveillance de l'intégrité des fichiers</strong> de la console web, deux
 contrôles ne doivent pas être confondus. <strong>Appliquer FIM à partir de cette

@@ -7330,6 +7330,55 @@ that log entries arrive after the execution cycle. Event channel support is
 specific to Windows EndPoints. Defining this module from a policy also does not
 replace preparing the system that receives and stores logs. The general
 explanation is in chapter <a href="../2.19-recoleccion-y-monitorizacion-de-logs/">2.19</a>.</p>
+<p>The policy log module editor includes the <strong>Additional options</strong> field. The
+general behaviour — which directives are kept, how the state is calculated and
+what happens with comments — is explained in
+<a href="../2.19-recoleccion-y-monitorizacion-de-logs/#additional-options-in-the-log-module-editor">2.19</a>.
+In the policy editor, unlike the agent editor, comments in the block are kept.</p>
+<p>The <strong>Enabled</strong> switch in the modal is calculated from the first non-empty line
+of the block. In the <strong>policy list</strong>, however, any line starting with <code>#</code> marks
+the module as disabled, so an inline comment can show it as disabled even though
+the modal opens it as enabled.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-module-additional-options-policy.png" data-desc-position="bottom"><img alt="Policy log module editor, with Additional options and the module list behind" src="../../../assets/img/parte-02/logs-log-module-additional-options-policy.png"></a></p>
+<p>The policy API (<code>Policies/LogModules</code>) exposes the same configuration as
+structured fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Equivalent to</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logCharset</code></td>
+<td><code>module_log_charset</code></td>
+<td><code>utf-8</code>, <code>auto</code> or a single-byte encoding.</td>
+</tr>
+<tr>
+<td><code>logCharsetFallback</code></td>
+<td><code>module_log_charset_fallback</code></td>
+<td>Comma-separated list; the agent only applies it with <code>auto</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Both are single-line strings and are only accepted in file modules
+(<code>collectorMode</code> <code>log_file</code>); in event channel ones (<code>windows_event</code>) they are
+rejected. <strong>The API does not validate the charset name or require the fallback
+to be used with <code>auto</code></strong>: the agent performs those checks when the module runs;
+if they are not valid, it warns and uses <code>utf-8</code>. Partial edits keep the unknown
+directives of the previous block.</p>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code><span class="err">POST</span><span class="w"> </span><span class="err">/api/v</span><span class="mi">2</span><span class="err">/policy/</span><span class="p">{</span><span class="err">idPolicy</span><span class="p">}</span><span class="err">/logModule</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">"collectorMode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"log_file"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"moduleName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app_log"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var/log/app.log"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"logCharset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auto"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"logCharsetFallback"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cp1252"</span>
+<span class="p">}</span>
+</code></pre></div>
 <h2 id="21011-fim-from-a-policy">2.10.11 FIM from a policy<a class="headerlink" href="#21011-fim-from-a-policy" title="Permanent link">¶</a></h2>
 <p>In <strong>File Integrity Monitoring</strong> of the web console there are two controls that
 must not be confused. <strong>Apply FIM from this policy</strong> lets this policy take part

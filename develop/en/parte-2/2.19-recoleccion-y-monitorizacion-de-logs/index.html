@@ -1303,6 +1303,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#log-file-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log file encoding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#additional-options-in-the-log-module-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Additional options in the log module editor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ms-windows-events-with-module_logchannel" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6700,6 +6722,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#log-file-encoding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log file encoding
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#additional-options-in-the-log-module-editor" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Additional options in the log module editor
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#ms-windows-events-with-module_logchannel" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7190,6 +7234,158 @@ I see nothing".</p>
 </div>
 <p>Log collection on Linux used to be done with <em>plugins</em>. Since version 781 this
 is the recommended method; the plugins were left as legacy.</p>
+<h3 id="log-file-encoding">Log file encoding<a class="headerlink" href="#log-file-encoding" title="Permanent link">¶</a></h3>
+<p>A log written in a single-byte encoding (CP1251, for example) is not valid
+UTF-8. The collector drops the lines it cannot index and, because sending goes
+by blocks, the whole block is lost. There is no visible error: those lines
+simply do not appear in the viewer.</p>
+<p>Since version 806, log file modules can declare the encoding of the file. The
+EndPoint converts each line to UTF-8 <strong>before</strong> applying <code>module_pattern</code> and
+<code>module_pattern_exclude</code>, and before encoding the content that travels in the
+XML. The server needs no changes: it always receives valid UTF-8. The
+<code>&lt;log_module&gt;</code> block does not declare the file charset either;
+<code>&lt;encoding&gt;base64&lt;/encoding&gt;</code> is the transport encoding, not the file one.</p>
+<p>Both directives go inside the block and only affect log file modules
+(<code>module_type log</code> + <code>module_regexp</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>Values</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module_log_charset</code></td>
+<td><code>utf-8</code>, <code>auto</code> or a single-byte encoding (<code>cp1251</code>, <code>cp1252</code>, <code>iso-8859-1</code>, <code>koi8-r</code>…)</td>
+<td><code>utf-8</code></td>
+<td>Tells how to interpret the bytes of the file.</td>
+</tr>
+<tr>
+<td><code>module_log_charset_fallback</code></td>
+<td>Comma-separated list of single-byte encodings</td>
+<td><code>cp1251,cp1252</code></td>
+<td>Only with <code>auto</code>: the order in which they are tried.</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>module_log_charset</code>:</p>
+<ul>
+<li><code>utf-8</code> converts nothing. It is the previous behaviour and the default in
+  both agents.</li>
+<li><code>auto</code> decides <strong>line by line</strong>. If the line is already valid UTF-8, it is
+  left as is; if not, the <code>module_log_charset_fallback</code> list is tried and the
+  first encoding that defines <strong>every</strong> byte of the line wins. If none works,
+  the last one is used and undefined bytes are replaced with <code>U+FFFD</code>.</li>
+<li>An explicit encoding <strong>always</strong> converts from that encoding, without looking
+  at the content.</li>
+<li><code>module_log_charset_fallback</code> is only valid with <code>auto</code>. If it appears
+  without <code>auto</code>, the agent warns and uses <code>utf-8</code>.</li>
+<li>An unknown encoding does not stop the agent: it warns and uses <code>utf-8</code>.</li>
+</ul>
+<p>Single-byte encodings are accepted: <code>cp437</code>, <code>cp850</code>, <code>cp852</code>, <code>cp855</code>, <code>cp858</code>,
+<code>cp860</code>, <code>cp862</code>, <code>cp863</code>, <code>cp865</code>, <code>cp866</code>, <code>cp1250</code>–<code>cp1258</code>,
+<code>iso-8859-1</code>–<code>iso-8859-10</code>, <code>iso-8859-13</code>–<code>iso-8859-16</code>, <code>koi8-r</code>, <code>koi8-u</code>,
+<code>macintosh</code> and <code>macintosh-cyrillic</code>. Their usual aliases are accepted too
+(<code>windows-1251</code>, <code>latin1</code>, <code>koi8r</code>, <code>mac</code>, <code>windows-cyrillic</code>…).</p>
+<p><strong>Linux EndPoint (Go agent).</strong> The directives work in <code>pandora_agent.conf</code> and
+in <code>include</code> files. They only apply to <code>module_type log</code>; other modules that use
+<code>module_regexp</code> (<code>generic_data</code>, <code>generic_data_string</code>…) still read the bytes as
+they are. If a byte has no mapping in the chosen encoding, it is replaced with
+<code>U+FFFD</code>, the line is still sent and the agent writes <strong>one warning per file
+and run</strong> to its log. With <code>debug 1</code>, the log adds a summary:</p>
+<div class="highlight"><pre><span></span><code>log charset auto in /var/log/app.log: 0 utf-8, 1 converted from cp1251
+</code></pre></div>
+<p>Example module:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp /var/log/app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1252
+module_end
+</code></pre></div>
+<p>The Unix Perl EndPoint does not read these directives; conversion is only in
+the Go agent.</p>
+<p><strong>Windows EndPoint (<code>PandoraAgent.exe</code>).</strong> The directives are the same and
+behave the same. They only apply to <code>module_regexp</code>, not to <code>module_logchannel</code>
+or <code>module_logevent</code>: those channels already convert the message from UTF-16 to
+UTF-8. Four details of its own:</p>
+<ul>
+<li>The <code>.conf</code> keys are case-sensitive: write them in lowercase.</li>
+<li>If a directive is repeated, the <strong>first</strong> occurrence is used (the Go agent
+  uses the last one).</li>
+<li>Warnings go to <code>pandora_agent.log</code>; the <code>debug 1</code> summary goes to
+  <code>pandora_debug.log</code>.</li>
+<li>The XML prologue still declares <code>ISO-8859-1</code>, but the base64 content is
+  already UTF-8 and is indexed correctly.</li>
+</ul>
+<p>The console writes the <code>.conf</code> in UTF-8; if you edit it by hand in ANSI, a
+pattern with non-ASCII characters may stop matching. Example with a Windows
+path:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp C:\logs\app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1251,cp1252
+module_end
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">The default does not fix the problem</p>
+<p><code>module_log_charset</code> defaults to <code>utf-8</code>. A CP1251 log keeps losing lines
+until you configure the module with <code>auto</code> or the right encoding.</p>
+</div>
+<p>Limits to keep in mind:</p>
+<ul>
+<li>Only single-byte encodings are supported. UTF-16 and multibyte encodings are
+  not decoded.</li>
+<li>The default list (<code>cp1251,cp1252</code>) assumes Cyrillic. A <code>café</code> in Latin-1 is
+  read as <code>cafй</code> if you do not put <code>cp1252</code> first.</li>
+<li>Non-ASCII patterns are written in UTF-8. Conversion happens before the
+  filter, so a UTF-8 pattern also matches the converted text.</li>
+</ul>
+<p>The Advanced Log Parser <em>plugin</em> is configured separately: its keys are
+<code>charset</code> and <code>charset_fallback</code>, with <code>auto</code> as the default. The
+<a href="https://pandorafms.com/docs/integrations/latest/plugins/advanced-log-parser/">plugin guide</a>
+describes its options. The agent keys are <code>module_log_charset</code> and
+<code>module_log_charset_fallback</code>; do not mix them.</p>
+<h3 id="additional-options-in-the-log-module-editor">Additional options in the log module editor<a class="headerlink" href="#additional-options-in-the-log-module-editor" title="Permanent link">¶</a></h3>
+<p>The console has no specific field for the encoding. The directives are written
+in <strong>Additional options</strong>, a free-text field at the end of the log module form:</p>
+<ul>
+<li>On an EndPoint, on the <strong>Module log collection</strong> tab.</li>
+<li>In a policy, on the same tab of the policy editor.</li>
+</ul>
+<p>The field holds the whole block <strong>except</strong> what already has a field in the form.
+On save, the console adds those lines before <code>module_end</code>; empty lines and the
+<code>module_begin</code>/<code>module_end</code> delimiters are discarded. If the field is empty and
+the previous block had no extra directives, the block comes out unchanged; if it
+had them, clearing the field removes them.</p>
+<p>On edit, the first occurrence of each directive with its own field is loaded into
+that field and the rest of the directives (<code>module_interval</code>,
+<code>module_description</code>, <code>module_log_charset</code>…) are kept in <strong>Additional options</strong>.</p>
+<p><strong>Comments.</strong> In the policy editor, comments in the block are kept. In the agent
+editor, saving an enabled module uncomments lines starting with <code>#</code>, so a comment
+in this field becomes an active line; do not use comments there.</p>
+<p><strong>State.</strong> The <strong>Enabled</strong> switch in the modal is calculated from the first
+non-empty line of the block. The policy list behaviour is detailed in
+<a href="../2.10-politicas-de-monitorizacion/#21010-log-collection-modules">2.10.10</a>.</p>
+<p>It works in both editor modes, file and Windows event channel. The encoding only
+makes sense in file mode.</p>
+<p>For a CP1251 log, just write this in <strong>Additional options</strong>:</p>
+<div class="highlight"><pre><span></span><code>module_log_charset auto
+module_log_charset_fallback cp1252
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-module-additional-options-agent.png" data-desc-position="bottom"><img alt="Additional options field in the agent Log collection editor, with module_log_charset auto and module_log_charset_fallback cp1252" src="../../../assets/img/parte-02/logs-log-module-additional-options-agent.png"></a></p>
+<p>The policy API offers the same values as structured fields; they are explained
+in <a href="../2.10-politicas-de-monitorizacion/#21010-log-collection-modules">2.10.10</a>.</p>
 <h3 id="ms-windows-events-with-module_logchannel">MS Windows events with <code>module_logchannel</code><a class="headerlink" href="#ms-windows-events-with-module_logchannel" title="Permanent link">¶</a></h3>
 <p>On Windows, besides files, the <strong>event log</strong> can be read. For that there is
 <code>module_logchannel</code>, which displaces the old <code>module_logevent</code>. The latter

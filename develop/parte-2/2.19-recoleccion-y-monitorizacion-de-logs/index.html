@@ -1304,6 +1304,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#codificacion-de-los-logs-de-fichero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Codificación de los logs de fichero
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opciones-adicionales-del-editor-de-modulos-de-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opciones adicionales del editor de módulos de log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#eventos-de-ms-windows-con-module_logchannel" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6499,6 +6521,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#codificacion-de-los-logs-de-fichero" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Codificación de los logs de fichero
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opciones-adicionales-del-editor-de-modulos-de-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Opciones adicionales del editor de módulos de log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#eventos-de-ms-windows-con-module_logchannel" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6987,6 +7031,162 @@ descarta</strong>. Es la causa número uno de «he puesto el módulo y no veo na
 </div>
 <p>Hace tiempo la recogida en Linux se hacía con <em>plugins</em>. Desde la versión 781
 este es el método recomendado; los <em>plugins</em> quedaron como legado.</p>
+<h3 id="codificacion-de-los-logs-de-fichero">Codificación de los logs de fichero<a class="headerlink" href="#codificacion-de-los-logs-de-fichero" title="Permanent link">¶</a></h3>
+<p>Un log escrito en una codificación de un solo byte (CP1251, por ejemplo) no es
+UTF-8 válido. El colector descarta las líneas que no puede indexar y, como el
+envío va por bloques, se pierde el bloque completo. No hay un error visible: esas
+líneas simplemente no aparecen en el visor.</p>
+<p>Desde la versión 806, los módulos de log de fichero pueden declarar la
+codificación del fichero. El EndPoint convierte cada línea a UTF-8 <strong>antes</strong> de
+aplicarle <code>module_pattern</code> y <code>module_pattern_exclude</code>, y antes de codificar el
+contenido que viaja en el XML. El servidor no necesita cambios: recibe siempre
+UTF-8 válido. El bloque <code>&lt;log_module&gt;</code> tampoco declara el charset del fichero;
+<code>&lt;encoding&gt;base64&lt;/encoding&gt;</code> es el encoding de transporte, no el del fichero.</p>
+<p>Las dos directivas van dentro del bloque y solo afectan a los módulos de log de
+fichero (<code>module_type log</code> + <code>module_regexp</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Directiva</th>
+<th>Valores</th>
+<th>Por defecto</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module_log_charset</code></td>
+<td><code>utf-8</code>, <code>auto</code> o una codificación de un byte (<code>cp1251</code>, <code>cp1252</code>, <code>iso-8859-1</code>, <code>koi8-r</code>…)</td>
+<td><code>utf-8</code></td>
+<td>Indica cómo interpretar los bytes del fichero.</td>
+</tr>
+<tr>
+<td><code>module_log_charset_fallback</code></td>
+<td>Lista de codificaciones de un byte separada por comas</td>
+<td><code>cp1251,cp1252</code></td>
+<td>Solo con <code>auto</code>: orden en el que se prueban.</td>
+</tr>
+</tbody>
+</table>
+<p>Con <code>module_log_charset</code>:</p>
+<ul>
+<li><code>utf-8</code> no convierte nada. Es el comportamiento anterior y el valor por
+  defecto en los dos agentes.</li>
+<li><code>auto</code> decide <strong>línea a línea</strong>. Si la línea ya es UTF-8 válido, se deja igual;
+  si no, se prueba la lista de <code>module_log_charset_fallback</code> y gana la primera
+  codificación que define <strong>todos</strong> los bytes de la línea. Si ninguna sirve, se
+  usa la última y los bytes sin definir se sustituyen por <code>U+FFFD</code>.</li>
+<li>Una codificación explícita convierte <strong>siempre</strong> desde esa codificación, sin
+  mirar el contenido.</li>
+<li><code>module_log_charset_fallback</code> solo vale con <code>auto</code>. Si aparece sin <code>auto</code>, el
+  agente avisa y usa <code>utf-8</code>.</li>
+<li>Una codificación desconocida no detiene al agente: avisa y usa <code>utf-8</code>.</li>
+</ul>
+<p>Se aceptan codificaciones de un solo byte: <code>cp437</code>, <code>cp850</code>, <code>cp852</code>, <code>cp855</code>,
+<code>cp858</code>, <code>cp860</code>, <code>cp862</code>, <code>cp863</code>, <code>cp865</code>, <code>cp866</code>, <code>cp1250</code>–<code>cp1258</code>,
+<code>iso-8859-1</code>–<code>iso-8859-10</code>, <code>iso-8859-13</code>–<code>iso-8859-16</code>, <code>koi8-r</code>, <code>koi8-u</code>,
+<code>macintosh</code> y <code>macintosh-cyrillic</code>. También sus alias habituales
+(<code>windows-1251</code>, <code>latin1</code>, <code>koi8r</code>, <code>mac</code>, <code>windows-cyrillic</code>…).</p>
+<p><strong>EndPoint Linux (agente Go).</strong> Las directivas valen en <code>pandora_agent.conf</code> y
+en los ficheros <code>include</code>. Solo se aplican a <code>module_type log</code>; otros módulos que
+usan <code>module_regexp</code> (<code>generic_data</code>, <code>generic_data_string</code>…) siguen leyendo los
+bytes tal cual. Si un byte no tiene correspondencia en la codificación elegida,
+se sustituye por <code>U+FFFD</code>, la línea se envía igual y el agente escribe <strong>un aviso
+por fichero y ejecución</strong> en su log. Con <code>debug 1</code>, el log añade un resumen:</p>
+<div class="highlight"><pre><span></span><code>log charset auto in /var/log/app.log: 0 utf-8, 1 converted from cp1251
+</code></pre></div>
+<p>Ejemplo de módulo:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp /var/log/app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1252
+module_end
+</code></pre></div>
+<p>El EndPoint Perl de Unix no lee estas directivas; la conversión está solo en el
+agente Go.</p>
+<p><strong>EndPoint Windows (<code>PandoraAgent.exe</code>).</strong> Las directivas son las mismas y se
+comportan igual. Solo se aplican a <code>module_regexp</code>, no a <code>module_logchannel</code> ni a
+<code>module_logevent</code>: esos canales ya convierten el mensaje de UTF-16 a UTF-8.
+Cuatro detalles propios:</p>
+<ul>
+<li>Las claves del <code>.conf</code> distinguen mayúsculas: se escriben en minúsculas.</li>
+<li>Si una directiva se repite, se usa la <strong>primera</strong> aparición (en el agente Go
+  se usa la última).</li>
+<li>Los avisos van a <code>pandora_agent.log</code>; el resumen de <code>debug 1</code>, a
+  <code>pandora_debug.log</code>.</li>
+<li>El prólogo del XML sigue declarando <code>ISO-8859-1</code>, pero el contenido base64 ya
+  es UTF-8 y se indexa bien.</li>
+</ul>
+<p>La consola escribe el <code>.conf</code> en UTF-8; si lo editas a mano en ANSI, un patrón
+con caracteres no ASCII puede dejar de coincidir. Ejemplo con una ruta de
+Windows:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp C:\logs\app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1251,cp1252
+module_end
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">El valor por defecto no arregla el problema</p>
+<p><code>module_log_charset</code> vale <code>utf-8</code> por defecto. Un log CP1251 sigue perdiendo
+las líneas hasta que configures el módulo con <code>auto</code> o con la codificación
+correcta.</p>
+</div>
+<p>Límites que conviene tener presentes:</p>
+<ul>
+<li>Solo se admiten codificaciones de un byte. UTF-16 y las multibyte no se
+  decodifican.</li>
+<li>La lista por defecto (<code>cp1251,cp1252</code>) asume cirílico. Un <code>café</code> en Latin-1 se
+  lee como <code>cafй</code> si no pones <code>cp1252</code> primero.</li>
+<li>Los patrones no ASCII se escriben en UTF-8. La conversión ocurre antes del
+  filtro, así que un patrón UTF-8 también coincide con el texto convertido.</li>
+</ul>
+<p>El <em>plugin</em> Advanced Log Parser se configura aparte: sus claves son <code>charset</code> y
+<code>charset_fallback</code>, con <code>auto</code> por defecto. La
+<a href="https://pandorafms.com/docs/integrations/latest/es/plugins/advanced-log-parser/">guía del plugin</a>
+describe sus opciones. Las claves del agente son <code>module_log_charset</code> y
+<code>module_log_charset_fallback</code>; no mezcles unas con otras.</p>
+<h3 id="opciones-adicionales-del-editor-de-modulos-de-log">Opciones adicionales del editor de módulos de log<a class="headerlink" href="#opciones-adicionales-del-editor-de-modulos-de-log" title="Permanent link">¶</a></h3>
+<p>La consola no tiene un campo específico para la codificación. Las directivas se
+escriben en <strong>Opciones adicionales</strong> (<em>Additional options</em>), un campo de texto
+libre al final del formulario de los módulos de log:</p>
+<ul>
+<li>En un EndPoint, en la pestaña <strong>Colección de registros del módulo</strong> (<em>Module
+  log collection</em>).</li>
+<li>En una política, en la misma pestaña del editor de la política.</li>
+</ul>
+<p>El campo contiene todo el bloque <strong>excepto</strong> lo que ya tiene un campo en el
+formulario. Al guardar, la consola añade esas líneas antes de <code>module_end</code>; las
+líneas vacías y los delimitadores <code>module_begin</code>/<code>module_end</code> se descartan. Si el
+campo está vacío y el bloque anterior no tenía directivas extra, el bloque sale
+igual que antes; si las tenía, al vaciar el campo se eliminan.</p>
+<p>Al editar, la primera aparición de cada directiva con campo propio se carga en su
+campo y el resto de directivas (<code>module_interval</code>, <code>module_description</code>,
+<code>module_log_charset</code>…) se conserva en <strong>Opciones adicionales</strong>.</p>
+<p><strong>Comentarios.</strong> En el editor de políticas, los comentarios del bloque se
+conservan. En el editor de agentes, al guardar un módulo habilitado se
+descomentan las líneas que empiezan por <code>#</code>, así que un comentario en este campo
+pasa a ser una línea activa; no los uses ahí.</p>
+<p><strong>Estado.</strong> El interruptor <strong>Habilitado</strong> del modal se calcula por la primera
+línea no vacía del bloque. El comportamiento del listado de políticas se detalla
+en <a href="../2.10-politicas-de-monitorizacion/#21010-modulos-de-recoleccion-de-logs">2.10.10</a>.</p>
+<p>Vale para los dos modos del editor, fichero y canal de eventos de Windows. La
+codificación solo tiene sentido en el modo fichero.</p>
+<p>Para un log CP1251, basta con escribir en <strong>Opciones adicionales</strong>:</p>
+<div class="highlight"><pre><span></span><code>module_log_charset auto
+module_log_charset_fallback cp1252
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-02/logs-log-module-additional-options-agent.png" data-desc-position="bottom"><img alt="Campo Additional options en el editor de Log collection del agente, con module_log_charset auto y module_log_charset_fallback cp1252" src="../../assets/img/parte-02/logs-log-module-additional-options-agent.png"></a></p>
+<p>La API de políticas ofrece los mismos valores como campos estructurados; se
+explican en <a href="../2.10-politicas-de-monitorizacion/#21010-modulos-de-recoleccion-de-logs">2.10.10</a>.</p>
 <h3 id="eventos-de-ms-windows-con-module_logchannel">Eventos de MS Windows con <code>module_logchannel</code><a class="headerlink" href="#eventos-de-ms-windows-con-module_logchannel" title="Permanent link">¶</a></h3>
 <p>En Windows, además de ficheros, se puede leer el <strong>registro de eventos</strong>. Para
 eso está <code>module_logchannel</code>, que desplaza al antiguo <code>module_logevent</code>. Este

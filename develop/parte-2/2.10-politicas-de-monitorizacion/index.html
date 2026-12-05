@@ -7154,6 +7154,57 @@ indicada y que lleguen entradas de log tras el ciclo de ejecución. El soporte
 de canales de eventos es propio de los EndPoints Windows. Definir este módulo
 desde una política tampoco sustituye la preparación del sistema que recibe y
 almacena logs. La explicación general está en el capítulo <a href="../2.19-recoleccion-y-monitorizacion-de-logs/">2.19</a>.</p>
+<p>El editor de módulos de log de la política incorpora el campo <strong>Opciones
+adicionales</strong> (<em>Additional options</em>). El comportamiento general del campo —qué
+directivas se conservan, cómo se calcula el estado y qué ocurre con los
+comentarios— está en
+<a href="../2.19-recoleccion-y-monitorizacion-de-logs/#opciones-adicionales-del-editor-de-modulos-de-log">2.19</a>.
+En el editor de políticas, a diferencia del de agentes, los comentarios del
+bloque se conservan.</p>
+<p>El interruptor <strong>Habilitado</strong> del modal se calcula por la primera línea no vacía
+del bloque. En el <strong>listado</strong> de políticas, en cambio, cualquier línea que empiece
+por <code>#</code> marca el módulo como deshabilitado, así que un comentario interno puede
+mostrarlo como deshabilitado aunque el modal lo abra habilitado.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../assets/img/parte-02/logs-log-module-additional-options-policy.png" data-desc-position="bottom"><img alt="Editor de módulos de log de una política, con Additional options y el listado de módulos detrás" src="../../assets/img/parte-02/logs-log-module-additional-options-policy.png"></a></p>
+<p>La API de políticas (<code>Policies/LogModules</code>) expone la misma configuración como
+campos estructurados:</p>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Equivale a</th>
+<th>Valores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>logCharset</code></td>
+<td><code>module_log_charset</code></td>
+<td><code>utf-8</code>, <code>auto</code> o una codificación de un byte.</td>
+</tr>
+<tr>
+<td><code>logCharsetFallback</code></td>
+<td><code>module_log_charset_fallback</code></td>
+<td>Lista separada por comas; el agente solo la aplica con <code>auto</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Ambos son cadenas de una línea y solo se aceptan en módulos de fichero
+(<code>collectorMode</code> <code>log_file</code>); en <code>windows_event</code> se rechazan. <strong>La API no valida
+el nombre del charset ni que el fallback vaya acompañado de <code>auto</code></strong>: esas
+comprobaciones las hace el agente al ejecutar el módulo; si no son válidas, avisa
+y usa <code>utf-8</code>. Las ediciones parciales conservan las directivas desconocidas del
+bloque anterior.</p>
+<p>Ejemplo de alta:</p>
+<div class="highlight"><pre><span></span><code><span class="err">POST</span><span class="w"> </span><span class="err">/api/v</span><span class="mi">2</span><span class="err">/policy/</span><span class="p">{</span><span class="err">idPolicy</span><span class="p">}</span><span class="err">/logModule</span>
+<span class="p">{</span>
+<span class="w">  </span><span class="nt">"collectorMode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"log_file"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"moduleName"</span><span class="p">:</span><span class="w"> </span><span class="s2">"app_log"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/var/log/app.log"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"logCharset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auto"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"logCharsetFallback"</span><span class="p">:</span><span class="w"> </span><span class="s2">"cp1252"</span>
+<span class="p">}</span>
+</code></pre></div>
 <h2 id="21011-fim-desde-una-politica">2.10.11 FIM desde una política<a class="headerlink" href="#21011-fim-desde-una-politica" title="Permanent link">¶</a></h2>
 <p>En <strong>Monitoreo de integridad de archivos</strong> de la consola web hay dos controles que no
 se deben confundir. <strong>Aplicar FIM de esta política</strong> permite que esta política

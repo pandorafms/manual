@@ -2951,6 +2951,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#encodage-des-fichiers-de-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encodage des fichiers de log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-supplementaires-de-lediteur-de-modules-de-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options supplémentaires de l'éditeur de modules de log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#evenements-ms-windows-avec-module_logchannel" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6700,6 +6722,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#encodage-des-fichiers-de-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Encodage des fichiers de log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options-supplementaires-de-lediteur-de-modules-de-log" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options supplémentaires de l'éditeur de modules de log
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#evenements-ms-windows-avec-module_logchannel" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7201,6 +7245,172 @@ module et je ne vois rien ».</p>
 <p>Autrefois, la collecte sous Linux se faisait avec des <em>plugins</em>. Depuis la
 version 781, c'est la méthode recommandée ; les <em>plugins</em> ont été relégués au
 rang d'héritage.</p>
+<h3 id="encodage-des-fichiers-de-log">Encodage des fichiers de log<a class="headerlink" href="#encodage-des-fichiers-de-log" title="Permanent link">¶</a></h3>
+<p>Un log écrit dans un encodage sur un seul octet — CP1251, par exemple — n'est
+pas de l'UTF-8 valide. Le collecteur écarte les lignes qu'il ne peut pas indexer
+et, comme l'envoi se fait par blocs, le bloc entier est perdu. Il n'y a pas
+d'erreur visible : ces lignes n'apparaissent tout simplement pas dans le
+visionneur.</p>
+<p>Depuis la version 806, les modules de log de fichier peuvent déclarer l'encodage
+du fichier. L'EndPoint convertit chaque ligne en UTF-8 <strong>avant</strong> d'appliquer
+<code>module_pattern</code> et <code>module_pattern_exclude</code>, et avant de coder le contenu qui
+voyage dans le XML. Le serveur n'a besoin d'aucun changement : il reçoit toujours
+de l'UTF-8 valide. Le bloc <code>&lt;log_module&gt;</code> ne déclare pas non plus le charset du
+fichier ; <code>&lt;encoding&gt;base64&lt;/encoding&gt;</code> est l'encodage de transport, pas celui du
+fichier.</p>
+<p>Les deux directives vont dans le bloc et n'affectent que les modules de log de
+fichier (<code>module_type log</code> + <code>module_regexp</code>) :</p>
+<table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>Valeurs</th>
+<th>Par défaut</th>
+<th>Ce qu'elle fait</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module_log_charset</code></td>
+<td><code>utf-8</code>, <code>auto</code> ou un encodage sur un seul octet (<code>cp1251</code>, <code>cp1252</code>, <code>iso-8859-1</code>, <code>koi8-r</code>…)</td>
+<td><code>utf-8</code></td>
+<td>Indique comment interpréter les octets du fichier.</td>
+</tr>
+<tr>
+<td><code>module_log_charset_fallback</code></td>
+<td>Liste d'encodages sur un seul octet séparés par des virgules</td>
+<td><code>cp1251,cp1252</code></td>
+<td>Uniquement avec <code>auto</code> : l'ordre dans lequel ils sont essayés.</td>
+</tr>
+</tbody>
+</table>
+<p>Avec <code>module_log_charset</code> :</p>
+<ul>
+<li><code>utf-8</code> ne convertit rien. C'est le comportement précédent et la valeur par
+  défaut des deux agents.</li>
+<li><code>auto</code> décide <strong>ligne par ligne</strong>. Si la ligne est déjà de l'UTF-8 valide,
+  elle est laissée telle quelle ; sinon, la liste de
+  <code>module_log_charset_fallback</code> est essayée et le premier encodage qui définit
+  <strong>tous</strong> les octets de la ligne l'emporte. Si aucun ne convient, le dernier
+  est utilisé et les octets non définis sont remplacés par <code>U+FFFD</code>.</li>
+<li>Un encodage explicite convertit <strong>toujours</strong> depuis cet encodage, sans
+  regarder le contenu.</li>
+<li><code>module_log_charset_fallback</code> n'est valide qu'avec <code>auto</code>. S'il apparaît sans
+  <code>auto</code>, l'agent avertit et utilise <code>utf-8</code>.</li>
+<li>Un encodage inconnu n'arrête pas l'agent : il avertit et utilise <code>utf-8</code>.</li>
+</ul>
+<p>Les encodages sur un seul octet acceptés sont <code>cp437</code>, <code>cp850</code>, <code>cp852</code>,
+<code>cp855</code>, <code>cp858</code>, <code>cp860</code>, <code>cp862</code>, <code>cp863</code>, <code>cp865</code>, <code>cp866</code>,
+<code>cp1250</code>–<code>cp1258</code>, <code>iso-8859-1</code>–<code>iso-8859-10</code>, <code>iso-8859-13</code>–<code>iso-8859-16</code>,
+<code>koi8-r</code>, <code>koi8-u</code>, <code>macintosh</code> et <code>macintosh-cyrillic</code>. Leurs alias habituels
+sont aussi acceptés (<code>windows-1251</code>, <code>latin1</code>, <code>koi8r</code>, <code>mac</code>,
+<code>windows-cyrillic</code>…).</p>
+<p><strong>EndPoint Linux (agent Go).</strong> Les directives fonctionnent dans
+<code>pandora_agent.conf</code> et dans les fichiers <code>include</code>. Elles ne s'appliquent qu'à
+<code>module_type log</code> ; les autres modules qui utilisent <code>module_regexp</code>
+(<code>generic_data</code>, <code>generic_data_string</code>…) lisent toujours les octets tels quels.
+Si un octet n'a pas de correspondance dans l'encodage choisi, il est remplacé
+par <code>U+FFFD</code>, la ligne est quand même envoyée et l'agent écrit <strong>un
+avertissement par fichier et par exécution</strong> dans son log. Avec <code>debug 1</code>, le
+log ajoute un résumé :</p>
+<div class="highlight"><pre><span></span><code>log charset auto in /var/log/app.log: 0 utf-8, 1 converted from cp1251
+</code></pre></div>
+<p>Exemple de module :</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp /var/log/app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1252
+module_end
+</code></pre></div>
+<p>L'EndPoint Perl d'Unix ne lit pas ces directives ; la conversion n'est présente
+que dans l'agent Go.</p>
+<p><strong>EndPoint Windows (<code>PandoraAgent.exe</code>).</strong> Les directives sont les mêmes et se
+comportent de la même manière. Elles ne s'appliquent qu'à <code>module_regexp</code>, pas à
+<code>module_logchannel</code> ni à <code>module_logevent</code> : ces canaux convertissent déjà le
+message de l'UTF-16 en UTF-8. Quatre détails propres :</p>
+<ul>
+<li>Les clés du <code>.conf</code> sont sensibles à la casse : elles s'écrivent en
+  minuscules.</li>
+<li>Si une directive est répétée, la <strong>première</strong> occurrence est utilisée (l'agent
+  Go utilise la dernière).</li>
+<li>Les avertissements vont dans <code>pandora_agent.log</code> ; le résumé de <code>debug 1</code>,
+  dans <code>pandora_debug.log</code>.</li>
+<li>Le prologue XML déclare toujours <code>ISO-8859-1</code>, mais le contenu base64 est
+  déjà de l'UTF-8 et s'indexe correctement.</li>
+</ul>
+<p>La console écrit le <code>.conf</code> en UTF-8 ; si vous l'éditez à la main en ANSI, un
+motif avec des caractères non ASCII peut cesser de correspondre. Exemple avec
+un chemin Windows :</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp C:\logs\app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1251,cp1252
+module_end
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">La valeur par défaut ne corrige pas le problème</p>
+<p><code>module_log_charset</code> vaut <code>utf-8</code> par défaut. Un log CP1251 continue de
+perdre des lignes tant que vous ne configurez pas le module avec <code>auto</code> ou
+avec l'encodage correct.</p>
+</div>
+<p>Limites à garder en tête :</p>
+<ul>
+<li>Seuls les encodages sur un seul octet sont acceptés. L'UTF-16 et les encodages
+  multioctets ne sont pas décodés.</li>
+<li>La liste par défaut (<code>cp1251,cp1252</code>) suppose du cyrillique. Un <code>café</code> en
+  Latin-1 se lit comme <code>cafй</code> si vous ne mettez pas <code>cp1252</code> en premier.</li>
+<li>Les motifs non ASCII s'écrivent en UTF-8. La conversion a lieu avant le
+  filtre, donc un motif UTF-8 correspond aussi au texte converti.</li>
+</ul>
+<p>Le <em>plugin</em> Advanced Log Parser se configure à part : ses clés sont <code>charset</code> et
+<code>charset_fallback</code>, avec <code>auto</code> par défaut. Le
+<a href="https://pandorafms.com/docs/integrations/latest/plugins/advanced-log-parser/">guide du plugin</a>
+décrit ses options. Les clés de l'agent sont <code>module_log_charset</code> et
+<code>module_log_charset_fallback</code> ; ne les mélangez pas.</p>
+<h3 id="options-supplementaires-de-lediteur-de-modules-de-log">Options supplémentaires de l'éditeur de modules de log<a class="headerlink" href="#options-supplementaires-de-lediteur-de-modules-de-log" title="Permanent link">¶</a></h3>
+<p>La console n'a pas de champ spécifique pour l'encodage. Les directives
+s'écrivent dans <strong>Options supplémentaires</strong>, un champ de texte libre à la fin du
+formulaire des modules de log :</p>
+<ul>
+<li>Sur un EndPoint, dans l'onglet <strong>Collecte de journaux de modules</strong>.</li>
+<li>Dans une politique, dans le même onglet de l'éditeur de politique.</li>
+</ul>
+<p>Le champ contient tout le bloc <strong>sauf</strong> ce qui a déjà un champ dans le
+formulaire. À l'enregistrement, la console ajoute ces lignes avant <code>module_end</code> ;
+les lignes vides et les délimiteurs <code>module_begin</code>/<code>module_end</code> sont écartés. Si
+le champ est vide et que le bloc précédent n'avait pas de directives
+supplémentaires, le bloc reste identique ; s'il en avait, vider le champ les
+supprime.</p>
+<p>À la modification, la première occurrence de chaque directive ayant son propre
+champ est chargée dans ce champ et le reste des directives (<code>module_interval</code>,
+<code>module_description</code>, <code>module_log_charset</code>…) est conservé dans <strong>Options
+supplémentaires</strong>.</p>
+<p><strong>Commentaires.</strong> Dans l'éditeur de politiques, les commentaires du bloc sont
+conservés. Dans l'éditeur d'agents, l'enregistrement d'un module activé retire le
+dièse des lignes commençant par <code>#</code> : un commentaire dans ce champ devient donc
+une ligne active ; ne les utilisez pas ici.</p>
+<p><strong>État.</strong> Le commutateur <strong>Activé</strong> de la fenêtre modale est calculé à partir de
+la première ligne non vide du bloc. Le comportement de la liste des politiques
+est détaillé dans
+<a href="../2.10-politicas-de-monitorizacion/#21010-modules-de-collecte-de-journaux">2.10.10</a>.</p>
+<p>Cela vaut pour les deux modes de l'éditeur, fichier et canal d'événements de
+Windows. L'encodage n'a de sens qu'en mode fichier.</p>
+<p>Pour un log CP1251, il suffit d'écrire dans <strong>Options supplémentaires</strong> :</p>
+<div class="highlight"><pre><span></span><code>module_log_charset auto
+module_log_charset_fallback cp1252
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-module-additional-options-agent.png" data-desc-position="bottom"><img alt="Champ Options supplémentaires dans l'éditeur Log collection de l'agent, avec module_log_charset auto et module_log_charset_fallback cp1252" src="../../../assets/img/parte-02/logs-log-module-additional-options-agent.png"></a></p>
+<p>L'API des politiques propose les mêmes valeurs sous forme de champs structurés ;
+elles sont expliquées dans
+<a href="../2.10-politicas-de-monitorizacion/#21010-modules-de-collecte-de-journaux">2.10.10</a>.</p>
 <h3 id="evenements-ms-windows-avec-module_logchannel">Événements MS Windows avec <code>module_logchannel</code><a class="headerlink" href="#evenements-ms-windows-avec-module_logchannel" title="Permanent link">¶</a></h3>
 <p>Sous Windows, outre les fichiers, on peut lire le <strong>journal d'événements</strong>. C'est
 à cela que sert <code>module_logchannel</code>, qui remplace l'ancien <code>module_logevent</code>. Ce
