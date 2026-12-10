@@ -1115,6 +1115,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#where-the-endpoint-lives-on-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the EndPoint lives on Linux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#migrating-to-optpandorafmsendpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrating to /opt/pandorafms/endpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#unattended-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7728,6 +7750,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#where-the-endpoint-lives-on-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where the EndPoint lives on Linux
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#migrating-to-optpandorafmsendpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Migrating to /opt/pandorafms/endpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#unattended-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7955,6 +7999,18 @@ further down, in
 mandatory (remote monitoring exists), but it is the only way to obtain maximum
 detail: processes, inventory, local logs.</p>
 <h3 id="linux">Linux<a class="headerlink" href="#linux" title="Permanent link">¶</a></h3>
+<div class="admonition info">
+<p class="admonition-title">New paths from version 2612</p>
+<p>From version 2612, a new installation of the Go EndPoint on Linux lives
+entirely in <code>/opt/pandorafms/endpoint</code>. Updating moves nothing: installed
+EndPoints stay in <code>/etc/pandora</code> and the rest of the system paths. The Perl
+EndPoint, Windows and macOS do not change.</p>
+<p>To move an existing one to the new directory, the installer has the
+<code>--migrate_path</code> option. Run it from the tarball package, because the online
+installation does not support it. See
+<a href="#where-the-endpoint-lives-on-linux">Where the EndPoint lives on Linux</a> and
+<a href="#migrating-to-optpandorafmsendpoint">Migrating to /opt/pandorafms/endpoint</a>.</p>
+</div>
 <p>The online installer works with Red Hat distributions (RHEL, Fedora, Rocky),
 SUSE/OpenSUSE and Debian/Ubuntu. It <strong>always installs from a TAR</strong>, never from an
 RPM, and it verifies that the downloaded package is an authentic EndPoint before
@@ -8191,6 +8247,7 @@ environments, in addition:</p>
 </tr>
 </tbody>
 </table>
+<p>The Go EndPoint on Linux needs neither <code>perl-Sys-Syslog</code> nor <code>libnsl</code>. Its installer does require Perl.</p>
 <div class="highlight"><pre><span></span><code>cat&gt;<span class="w"> </span>/etc/logrotate.d/pandora_agent<span class="w"> </span><span class="s">&lt;&lt;EO_LRA</span>
 <span class="s">/var/log/pandora/pandora_agent.log {</span>
 <span class="s">        su root apache</span>
@@ -8206,6 +8263,12 @@ environments, in addition:</p>
 <span class="s">EO_LRA</span>
 chmod<span class="w"> </span><span class="m">0644</span><span class="w"> </span>/etc/logrotate.d/pandora_agent
 </code></pre></div>
+<p>In a new installation of the Go EndPoint on Linux, the log is at
+<code>/opt/pandorafms/endpoint/var/log/pandora/pandora_agent.log</code>. There is no need
+to create the block above: the installer creates the <code>logrotate</code> entry with that
+path. If SELinux is active, it also labels that directory as <code>var_log_t</code> so that
+<code>logrotate</code> can write to it. Without <code>semanage</code> it falls back to <code>chcon</code>, and
+the label is lost if the whole file system is relabelled.</p>
 <p>On Linux, the EndPoint runs as <strong>root</strong> to have all the features, and on Windows it
 runs with administrator permissions.</p>
 <p>On macOS the EndPoint is the Go one and has its own requirements. The "MacOS X 10.6"
@@ -8379,6 +8442,9 @@ explanation. Hand this list to the EDR administrator, exactly as it is.</p>
 /usr/bin/tentacle_server
 /usr/bin/tentacle_client
 /usr/bin/clean_pandora_agent_daemon
+</code></pre></div>
+<p>If the Go EndPoint is a new installation on Linux, add its directory too:</p>
+<div class="highlight"><pre><span></span><code>/opt/pandorafms/endpoint/
 </code></pre></div>
 <p>For the <strong>Satellite Server</strong>:</p>
 <div class="highlight"><pre><span></span><code>/usr/bin/satellite_server
@@ -8949,6 +9015,11 @@ The full output is left in <code>/tmp/pandora-agent-deploy-YYYY-MM-DD.log</code>
 configuration, binaries and <code>man</code> pages are left there.</p>
 <div class="highlight"><pre><span></span><code>./pandora_agent_installer<span class="w"> </span>--install<span class="w"> </span>/opt/pandora
 </code></pre></div>
+<p>Without a destination path, the Go EndPoint installer for Linux puts new
+installations in <code>/opt/pandorafms/endpoint</code> and leaves existing ones where they
+are. With a destination path, or with <code>--fakeroot</code>, the layout inside that
+directory is the usual one. The three cases are summed up in <a href="#where-the-endpoint-lives-on-linux">Where the EndPoint
+lives on Linux</a>.</p>
 <h4 id="installation-with-an-unprivileged-user_1">Installation with an unprivileged user<a class="headerlink" href="#installation-with-an-unprivileged-user_1" title="Permanent link">¶</a></h4>
 <p>It can also run with a user other than <code>root</code>, for example with the <code>pandora</code>
 user:</p>
@@ -9410,18 +9481,146 @@ Unix/Linux/macOS, and it does not require compilation.</p>
 ./pandora_agent_installer<span class="w"> </span>--install
 systemctl<span class="w"> </span>start<span class="w"> </span>pandora_agent_daemon
 </code></pre></div>
-<p><code>libnsl</code> may have to be installed manually, and if the sources are used
+<p>With the Perl EndPoint, <code>libnsl</code> may have to be installed manually, and if the sources are used
 (<code>.src.tar.gz</code>), there are additional Perl dependencies, among them <code>YAML::Tiny</code>
 and <code>Thread::Semaphore</code>. On FreeBSD and NetBSD the file location and the start-up
 script change: the EndPoint stays in <code>/usr/local/bin/pandora_agent</code>, its script in
 <code>/usr/local/etc/rc.d/pandora_agent</code>, the configuration in
 <code>/usr/local/etc/pandora/pandora_agent.conf</code>, and <code>pandora_agent_enable="YES"</code> has
 to be added to <code>/etc/rc.conf</code>.</p>
-<p>After the installation, <code>/etc/pandora/pandora_agent.conf</code> has to be edited to point
-to the server and, as a recommendation, to activate remote configuration:</p>
-<div class="highlight"><pre><span></span><code>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s/^remote_config.*</span>$<span class="s2">/remote_config 1/g"</span><span class="w"> </span>/etc/pandora/pandora_agent.conf
+<p>After the installation, <code>pandora_agent.conf</code> has to be edited to point to the
+server and, as a recommendation, to activate remote configuration. The file is
+in <code>/etc/pandora/</code>, except in a new installation of the Go EndPoint on Linux,
+which has it in <code>/opt/pandorafms/endpoint/etc/pandora/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># /etc/pandora</span>
+sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s/^remote_config.*</span>$<span class="s2">/remote_config 1/g"</span><span class="w"> </span>/etc/pandora/pandora_agent.conf
+<span class="c1"># Go EndPoint, new installation on Linux</span>
+sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">"s/^remote_config.*</span>$<span class="s2">/remote_config 1/g"</span><span class="w"> </span>/opt/pandorafms/endpoint/etc/pandora/pandora_agent.conf
+
 systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>pandora_agent_daemon
 </code></pre></div>
+<h4 id="where-the-endpoint-lives-on-linux">Where the EndPoint lives on Linux<a class="headerlink" href="#where-the-endpoint-lives-on-linux" title="Permanent link">¶</a></h4>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Binaries</th>
+<th>Configuration</th>
+<th>Plugins and collections</th>
+<th>Log</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go EndPoint from 2612, new installation without a destination path</td>
+<td><code>/opt/pandorafms/endpoint/bin</code></td>
+<td><code>/opt/pandorafms/endpoint/etc/pandora</code></td>
+<td><code>/opt/pandorafms/endpoint/share/pandora_agent</code></td>
+<td><code>/opt/pandorafms/endpoint/var/log/pandora</code></td>
+</tr>
+<tr>
+<td>Earlier installation in system paths (even after updating) and Perl EndPoint</td>
+<td><code>/usr/bin</code></td>
+<td><code>/etc/pandora</code></td>
+<td><code>/usr/share/pandora_agent</code></td>
+<td><code>/var/log/pandora</code></td>
+</tr>
+<tr>
+<td>Installation in a custom path</td>
+<td><code>&lt;path&gt;/usr/bin</code></td>
+<td><code>&lt;path&gt;/etc/pandora</code></td>
+<td><code>&lt;path&gt;/usr/share/pandora_agent</code></td>
+<td><code>&lt;path&gt;/var/log/pandora</code></td>
+</tr>
+</tbody>
+</table>
+<p>In the new installation, temporary files go to <code>/opt/pandorafms/endpoint/tmp</code>. The <code>systemd</code> unit, the
+<code>init.d</code> script and the <code>logrotate</code> entry stay in the system paths.</p>
+<p>The installer also creates the <code>pandora_agent</code> and <code>tentacle_client</code> links in
+<code>/usr/bin</code>, so both run without typing the path. <code>tentacle_server</code> is not
+linked. If something with one of those names already exists (the
+<code>tentacle_client</code> of a server or a satellite, for example), it is kept and the
+installer says so. No links are created in a custom path or with <code>--fakeroot</code>.</p>
+<p>To find out which one you have, look at the binary the service starts:</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>cat<span class="w"> </span>pandora_agent_daemon<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>ExecStart
+<span class="c1"># Without systemd</span>
+grep<span class="w"> </span><span class="s1">'^DAEMON='</span><span class="w"> </span>/etc/init.d/pandora_agent_daemon
+</code></pre></div>
+<p>Updating moves nothing. On an installed EndPoint, <code>--install</code> stops, and
+<code>--force-install</code> updates it where it is, keeping configuration, service and run
+user. It only moves if you ask for it with <code>--migrate_path</code>, explained next.</p>
+<h4 id="migrating-to-optpandorafmsendpoint">Migrating to /opt/pandorafms/endpoint<a class="headerlink" href="#migrating-to-optpandorafmsendpoint" title="Permanent link">¶</a></h4>
+<p>To move a Go EndPoint installed in the system paths to the new directory, run from
+the <code>unix</code> directory of the package:</p>
+<div class="highlight"><pre><span></span><code>./pandora_agent_installer<span class="w"> </span>--force-install<span class="w"> </span>--migrate_path
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source installation</td>
+<td>EndPoint in system paths, installed from the tarball or from an RPM package. A custom path installation is rejected, and so is one made from a DEB package.</td>
+</tr>
+<tr>
+<td>Options</td>
+<td>Use it with <code>--force-install</code>, without a destination path, without <code>--fakeroot</code> and without <code>--no-start</code>.</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td><code>/opt/pandorafms/endpoint</code> does not exist or is empty.</td>
+</tr>
+</tbody>
+</table>
+<p>The installer follows these steps:</p>
+<ol>
+<li>It stops the agent.</li>
+<li>It copies the configuration, plugins, collections, FIM data, logs and data
+   pending delivery to the new tree.</li>
+<li>It rewrites the known agent paths in the <code>.conf</code>. Server paths
+   (<code>server_path</code>) and your own paths are left alone.</li>
+<li>It generates the <code>systemd</code> unit (or start-up script) and the <code>logrotate</code>
+   entry again, with the same run user. Note down first any change you made to
+   them.</li>
+<li>It starts the agent. If it does not start from the new location, the previous
+   installation is restored.</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">If the agent starts, the old files are deleted</p>
+<p>The agent files in the old paths are removed. Anything not belonging to the
+agent stays, and Tentacle is kept if the machine also has a server, a
+satellite or a <code>tentacle_serverd</code>. The links to the new directory are left
+in <code>/usr/bin</code>.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">With remote configuration, one manual step is left</p>
+<p>If the EndPoint has <code>remote_config 1</code>, the server owns the configuration. The
+installer leaves an adapted copy in
+<code>/opt/pandorafms/endpoint/etc/pandora/pandora_agent.conf.migrate</code>: paste its content into the agent
+configuration in the console. Until then, the server may restore the old paths
+and some plugins will fail. Also check any policy lines that mention those
+paths.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">If the EndPoint came from an RPM package</p>
+<p>The same command works. Before touching anything, the installer checks that
+the package can be removed from the RPM database. If another package depends
+on it, it stops without changing anything. Only once the new agent is running
+does it remove that record (without running the package scripts), delete the
+old files and mark the package dependencies as user-installed, so that
+<code>dnf autoremove</code> does not take Perl away.</p>
+<p>The rest is up to you: remove the package from any repository or automation
+that could install it again.</p>
+<p>If the migration is interrupted right at that step, the package may remain
+registered. Do not uninstall it with <code>dnf</code>, because that would stop the new
+agent. Remove only the record:</p>
+<div class="highlight"><pre><span></span><code>rpm<span class="w"> </span>-e<span class="w"> </span>--justdb<span class="w"> </span>--noscripts<span class="w"> </span>--notriggers<span class="w"> </span>&lt;package&gt;
+</code></pre></div>
+</div>
 <p>On macOS with Apple Silicon the tarball is not used: the Go EndPoint <code>.pkg</code> package
 is, described in the next two subsections.</p>
 <h4 id="unattended-windows">Unattended Windows<a class="headerlink" href="#unattended-windows" title="Permanent link">¶</a></h4>
@@ -9750,7 +9949,7 @@ where the initial user is <code>admin</code> with the <code>pandora</code> passw
 <tr>
 <td>EndPoint (Linux)</td>
 <td><code>pandora_agent_daemon</code></td>
-<td><code>/var/log/pandora/pandora_agent.log</code></td>
+<td><code>/var/log/pandora/pandora_agent.log</code> (Go EndPoint, new installation: <code>/opt/pandorafms/endpoint/var/log/pandora/pandora_agent.log</code>)</td>
 </tr>
 <tr>
 <td>EndPoint (macOS)</td>
@@ -9772,7 +9971,8 @@ fault that is not reviewed today turns into an incident on Monday.</p>
 </div>
 <h2 id="uninstallation">Uninstallation<a class="headerlink" href="#uninstallation" title="Permanent link">¶</a></h2>
 <p>The installers are <strong>not copied</strong> during the installation, so their <code>--uninstall</code>
-cannot be used afterwards. Uninstallation has to be done by hand: these are the
+cannot be used afterwards unless you keep or download the package again. Without
+it, uninstallation has to be done by hand: these are the
 files and folders each component leaves behind and the commands to remove them (as
 <strong>root</strong>). If several components live together on the same machine, do not delete
 the shared directories until they have all been removed.</p>
@@ -9861,7 +10061,7 @@ rm<span class="w"> </span>-f<span class="w"> </span>/etc/logrotate.d/pandora_sat
 <p>The <code>/opt/pandorafms/perl5</code> directory of the satellite is shared with other
 components, so delete it only if none remains installed.</p>
 <h3 id="endpoint_1">EndPoint<a class="headerlink" href="#endpoint_1" title="Permanent link">¶</a></h3>
-<p>On Linux and Unix it leaves:</p>
+<p>On Linux and Unix, an installation in system paths leaves:</p>
 <ul>
 <li>Binaries in <code>/usr/bin</code>: <code>pandora_agent</code>, <code>pandora_agent_exec</code>,
   <code>pandora_revent</code>, <code>tentacle_client</code> and <code>clean_pandora_agent_daemon</code>.</li>
@@ -9886,6 +10086,30 @@ rm<span class="w"> </span>-f<span class="w"> </span>/usr/share/man/man1/pandora_
 </code></pre></div>
 <p>If there is a server or satellite on the same machine, do not delete
 <code>/etc/pandora</code> or <code>/var/spool/pandora</code> entirely.</p>
+<p><strong>With the Go EndPoint installer on Linux.</strong> If you keep the tarball package, or
+download it again, uninstall from its <code>unix</code> directory:</p>
+<div class="highlight"><pre><span></span><code>./pandora_agent_installer<span class="w"> </span>--uninstall
+</code></pre></div>
+<p>It works for a new installation and for one in system paths. If it was installed in
+a custom path, add that path at the end of the command.</p>
+<p>Before deleting anything, the installer says where it found the agent
+(<code>Pandora FMS agent found in ...</code>) and asks <code>Remove it? [y/N]</code>. Any answer other
+than yes stops it without deleting anything, with exit code <code>1</code>. The question only
+appears if there is a terminal: without one, or with the output redirected, it
+uninstalls straight away. To skip the question, add <code>--yes</code>:</p>
+<div class="highlight"><pre><span></span><code>./pandora_agent_installer<span class="w"> </span>--uninstall<span class="w"> </span>--yes
+</code></pre></div>
+<p>If it finds no agent, it replies
+<code>No Pandora FMS agent found. Nothing to uninstall.</code> and ends with code <code>0</code>. If
+there is one in <code>/opt/pandorafms/endpoint</code> and another in the system paths, it
+warns you and removes only the active one. Run it again for the second.</p>
+<p>The Perl EndPoint installer, macOS and <code>--fakeroot</code> do not change.</p>
+<p>In an installation in <code>/opt/pandorafms/endpoint</code>, it stops and disables the
+service, removes the unit or start-up script and the <code>logrotate</code> entry, and deletes
+that directory. <code>/opt/pandorafms</code> is shared with other components: it is only
+removed if it is left empty. From <code>/usr/bin</code> it only removes the links that pointed
+to the deleted directory. If the machine has a server or a satellite,
+<code>tentacle_client</code> is left as a regular file.</p>
 <p><strong>MS Windows</strong> does include an uninstaller, which in unattended mode runs like
 this:</p>
 <div class="highlight"><pre><span></span><code>"%ProgramFiles%\pandora_agent\uninst.exe" /S

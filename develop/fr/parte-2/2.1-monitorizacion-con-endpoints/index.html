@@ -7277,7 +7277,7 @@ en marche.</p>
 <td>Go</td>
 <td>Linux x86_64</td>
 <td><code>systemd</code> (<code>pandora_agent_daemon</code>)</td>
-<td><code>/etc/pandora/pandora_agent.conf</code></td>
+<td><code>/etc/pandora/pandora_agent.conf</code> (nouvelle installation : <code>/opt/pandorafms/endpoint/etc/pandora/pandora_agent.conf</code>)</td>
 </tr>
 <tr>
 <td>Go (macOS)</td>
@@ -7373,14 +7373,18 @@ de procédures à son sujet.</p>
 <div class="highlight"><pre><span></span><code><span class="n">NET</span> <span class="nb">START </span><span class="n">PandoraFMSAgent</span>
 <span class="n">NET</span> <span class="n">STOP</span> <span class="n">PandoraFMSAgent</span>
 </code></pre></div>
-<p>La configuration réside dans <code>/etc/pandora/pandora_agent.conf</code> sous Linux et Unix
-— le même fichier pour l'EndPoint Go et l'EndPoint Perl ; dans une installation
-avec son propre chemin, dans <code>&lt;préfixe&gt;/etc/pandora/</code> — et dans
-<code>pandora_agent.conf</code> à l'intérieur du dossier d'installation sous Windows (par
-défaut, <code>C:\Program Files\pandora_agent</code>). Tout changement manuel dans ce fichier
-exige de redémarrer le service pour être appliqué ; si la configuration distante
-est active, il faut en outre tenir compte de ce qui est expliqué plus bas, car un
-changement local peut finir écrasé.</p>
+<p>Sous Linux et Unix, la configuration réside dans
+<code>/etc/pandora/pandora_agent.conf</code>, le même fichier pour l'EndPoint Go et
+l'EndPoint Perl. Il y a deux exceptions : une nouvelle installation de
+l'EndPoint Go sous Linux l'a dans <code>/opt/pandorafms/endpoint/etc/pandora/</code>, et
+une installation avec son propre chemin, dans <code>&lt;préfixe&gt;/etc/pandora/</code> (voir
+<a href="../../parte-1/1.1-instalacion/#emplacement-de-lendpoint-sous-linux">Emplacement de l'EndPoint sous
+Linux</a>). Sous
+Windows, il s'agit du <code>pandora_agent.conf</code> du dossier d'installation (par
+défaut, <code>C:\Program Files\pandora_agent</code>). Tout changement manuel dans ce
+fichier exige de redémarrer le service pour être appliqué. Si la configuration
+distante est active, il faut en outre tenir compte de ce qui est expliqué plus
+bas, car un changement local peut finir écrasé.</p>
 <h3 id="parametres-essentiels-de-pandora_agentconf">Paramètres essentiels de pandora_agent.conf<a class="headerlink" href="#parametres-essentiels-de-pandora_agentconf" title="Permanent link">¶</a></h3>
 <p>Parmi les nombreux jetons que <code>pandora_agent.conf</code> accepte, voici ceux que l'on
 touche le premier jour. Le reste — les modules à part — se trouve dans la
@@ -7540,6 +7544,9 @@ l'essentiel.</p>
 </tr>
 </tbody>
 </table>
+<p>Dans une nouvelle installation de l'EndPoint Go sous Linux, le plugin
+<code>hardware_info</code> écrit son log de diagnostic dans <code>/opt/pandorafms/endpoint/var/log/pandora/hardware_info.log</code>. Les
+installations antérieures conservent leur configuration telle quelle.</p>
 <div class="admonition note">
 <p class="admonition-title">Ce que l'EndPoint Go laisse hors du modèle d'usine</p>
 <p>Le modèle de l'EndPoint Go, celui installé par défaut sous Linux, ne crée pas
@@ -8436,6 +8443,9 @@ proxy_mode 1
 proxy_address 0.0.0.0
 proxy_port 41121
 </code></pre></div>
+<p>Sous Linux, le binaire <code>tentacle_server</code> est dans <code>/opt/pandorafms/endpoint/bin</code> dans une nouvelle
+installation de l'EndPoint Go, et dans <code>/usr/bin</code> dans celles installées dans les
+chemins système.</p>
 <h3 id="serveur-secondaire">Serveur secondaire<a class="headerlink" href="#serveur-secondaire" title="Permanent link">¶</a></h3>
 <p><code>secondary_mode</code> décide si l'EndPoint envoie aussi ses données à un second
 serveur, en plus du principal (<code>server_ip</code>), dans quelles circonstances et,
@@ -8869,8 +8879,11 @@ vérifications, dans l'ordre où il convient de les faire.</p>
 </li>
 <li><strong>Le log de l'EndPoint.</strong> Sous Linux et Unix,
    <code>/var/log/pandora/pandora_agent.log</code> par défaut (<code>logfile</code> dans
-   <code>pandora_agent.conf</code>) ; sous Windows, <code>pandora_agent.log</code> dans le dossier
-   d'installation, et <code>pandora_debug.log</code> à côté si le mode debug est actif.</li>
+   <code>pandora_agent.conf</code>), ou
+   <code>/opt/pandorafms/endpoint/var/log/pandora/pandora_agent.log</code> dans une
+   nouvelle installation de l'EndPoint Go. Sous Windows, <code>pandora_agent.log</code>
+   dans le dossier d'installation, et <code>pandora_debug.log</code> à côté si le mode
+   debug est actif.</li>
 <li><strong>Redémarrer le service</strong> après tout changement manuel dans le fichier de
    configuration : <code>systemctl restart pandora_agent_daemon</code> sous Linux et Unix,
    <code>sudo launchctl kickstart -k system/com.pandorafms.pandorafms</code> sous macOS,
@@ -8879,12 +8892,13 @@ vérifications, dans l'ordre où il convient de les faire.</p>
 <li>
 <p><strong>Exécuter l'EndPoint à la main, sans le service.</strong> Chaque EndPoint a sa
    propre façon de tourner hors du service, utile pour voir les messages au fur
-   et à mesure qu'ils se produisent : l'EndPoint Go admet
-   <code>pandora_agent --once /etc/pandora</code> pour un seul cycle de collecte et d'envoi ;
-   l'EndPoint Windows admet <code>PandoraAgent.exe --process</code> pour tourner comme
-   processus d'utilisateur au lieu de comme service, et <code>--test-ssh</code> /
-   <code>--test-ftp</code> pour essayer séparément ces deux modes de transfert avec la
-   configuration actuelle.</p>
+   et à mesure qu'ils se produisent : l'EndPoint Go admet <code>pandora_agent --once
+   /etc/pandora</code> (dans une nouvelle installation sous Linux, <code>pandora_agent
+   --once /opt/pandorafms/endpoint/etc/pandora</code>) pour un seul cycle de collecte
+   et d'envoi ; l'EndPoint Windows admet <code>PandoraAgent.exe --process</code> pour
+   tourner comme processus d'utilisateur au lieu de comme service, et
+   <code>--test-ssh</code> / <code>--test-ftp</code> pour essayer séparément ces deux modes de
+   transfert avec la configuration actuelle.</p>
 </li>
 <li>
 <p><strong>Sous macOS.</strong> Le journal est <code>/var/log/pandora/pandora_agent.log</code> et l'état du
