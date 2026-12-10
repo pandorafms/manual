@@ -7165,7 +7165,7 @@ El formato del XML de datos que generan los EndPoints está en el
 </tr>
 <tr>
 <td><code>agent_threads</code></td>
-<td>Número de hilos usados para ejecutar módulos en paralelo.</td>
+<td>Número de hilos usados para ejecutar módulos en paralelo. Se aplica por agente: el principal y cada broker tienen su propio grupo de hilos y solo reparten entre ellos sus módulos, así que un valor por encima del número de módulos del agente no acelera nada. Cada broker lo lee de su propio <code>&lt;nombre&gt;.conf</code>.</td>
 <td>Entero. Por defecto <code>1</code>.</td>
 <td>Sí</td>
 <td>Sí</td>
@@ -7409,11 +7409,19 @@ El formato del XML de datos que generan los EndPoints está en el
 <tbody>
 <tr>
 <td><code>broker_agent</code></td>
-<td>Da de alta un agente broker: una identidad de agente adicional, con su propio <code>&lt;nombre&gt;.conf</code> derivado del principal, ejecutada desde el mismo EndPoint.</td>
+<td>Da de alta un agente broker: una identidad de agente adicional, con su propio <code>&lt;nombre&gt;.conf</code> derivado del principal, ejecutada desde el mismo EndPoint. El <code>&lt;nombre&gt;.conf</code> se copia del principal solo la primera vez, cuando no existe; después no se vuelve a escribir, así que los cambios posteriores en el principal no llegan a los brokers ya creados.</td>
 <td>Nombre del agente broker. Puede repetirse; una por línea.</td>
 <td>Sí</td>
 <td>Sí</td>
 <td>Sí</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel</code></td>
+<td>Cómo se ejecutan los brokers: <code>0</code> o <code>1</code>, uno detrás de otro dentro del propio EndPoint; <code>N</code> ≥ 2, hasta N brokers a la vez, cada uno en su propio proceso.</td>
+<td>Entero ≥ 0. Por defecto <code>0</code>. Un valor no válido se ignora y se mantiene el valor por defecto. Solo Go: el EndPoint Perl lo ignora.</td>
+<td>Sí</td>
+<td>No</td>
+<td>No</td>
 </tr>
 <tr>
 <td><code>proxy_mode</code></td>

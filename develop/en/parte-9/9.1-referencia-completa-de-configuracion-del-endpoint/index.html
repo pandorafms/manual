@@ -7365,7 +7365,7 @@ The format of the data XML the EndPoints generate is in
 </tr>
 <tr>
 <td><code>agent_threads</code></td>
-<td>Number of threads used to run modules in parallel.</td>
+<td>Number of threads used to run modules in parallel. It applies per agent: the main agent and each broker have their own thread pool and only distribute their own modules among them, so a value above the agent's number of modules does not speed anything up. Each broker reads it from its own <code>&lt;name&gt;.conf</code>.</td>
 <td>Integer. <code>1</code> by default.</td>
 <td>Yes</td>
 <td>Yes</td>
@@ -7609,11 +7609,19 @@ The format of the data XML the EndPoints generate is in
 <tbody>
 <tr>
 <td><code>broker_agent</code></td>
-<td>Registers a broker agent: an additional agent identity, with its own <code>&lt;name&gt;.conf</code> derived from the main one, run from the same EndPoint.</td>
+<td>Registers a broker agent: an additional agent identity, with its own <code>&lt;name&gt;.conf</code> derived from the main one, run from the same EndPoint. The <code>&lt;name&gt;.conf</code> is copied from the main one only the first time, when it does not exist; it is never written again afterwards, so later changes to the main conf do not reach brokers that already exist.</td>
 <td>Name of the broker agent. It can be repeated; one per line.</td>
 <td>Yes</td>
 <td>Yes</td>
 <td>Yes</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel</code></td>
+<td>How brokers are run: <code>0</code> or <code>1</code>, one after another inside the EndPoint itself; <code>N</code> ≥ 2, up to N brokers at a time, each in its own process.</td>
+<td>Integer ≥ 0. <code>0</code> by default. An invalid value is ignored and the default is kept. Go only: the Perl EndPoint ignores it.</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
 </tr>
 <tr>
 <td><code>proxy_mode</code></td>

@@ -158,6 +158,7 @@
 | 9.6 | Monitorización de clusters | `parte-9/9.6-monitorizacion-de-clusters.md` |
 | 9.7 | Creación de plugins de discovery | `parte-9/9.7-creacion-de-plugins-de-discovery.md` |
 | 9.9 | Creación de plugins remotos | `parte-9/9.9-creacion-de-plugins-remotos.md` |
+| 9.10 | Creación de extensiones de consola | `parte-9/9.10-creacion-de-extensiones-de-consola.md` |
 | 9.11 | Referencia completa del CLI de administración (pandora_manage) | `parte-9/9.11-referencia-completa-del-cli-de-administracion.md` |
 | 9.12 | Descubrimiento automático avanzado: IPMI y tareas de reconocimiento personalizadas | `parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento.md` |
 
@@ -322,6 +323,5 @@
 | 7.1 | Arquitectura de seguridad de Pandora |
 | 7.8 | Auditoría interna |
 | 9.8 | Creación de plugins locales |
-| 9.10 | Creación de extensiones de consola |
 | 9.13 | Troubleshooting con Pandora |
 | 9.14 | Análisis de volumetría y diseños para alta capacidad |

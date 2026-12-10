@@ -1059,6 +1059,78 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Modo broker">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuracion-de-cada-broker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuración de cada broker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#como-se-ejecutan-los-brokers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cómo se ejecutan los brokers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#alternativa-brokers-secuenciales-con-mas-hilos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alternativa: brokers secuenciales con más hilos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cuando-usar-cada-forma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuándo usar cada forma
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#envio-de-los-xml-y-ciclos-que-se-alargan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Envío de los XML y ciclos que se alargan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comparacion-con-el-endpoint-perl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparación con el EndPoint Perl
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -6909,6 +6981,78 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Modo broker">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuracion-de-cada-broker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuración de cada broker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#como-se-ejecutan-los-brokers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cómo se ejecutan los brokers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#alternativa-brokers-secuenciales-con-mas-hilos" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alternativa: brokers secuenciales con más hilos
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cuando-usar-cada-forma" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cuándo usar cada forma
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#envio-de-los-xml-y-ciclos-que-se-alargan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Envío de los XML y ciclos que se alargan
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#comparacion-con-el-endpoint-perl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Comparación con el EndPoint Perl
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -8199,6 +8343,194 @@ de un broker se descarta.</p>
 <div class="highlight"><pre><span></span><code>broker_agent Router-planta-1
 broker_agent Router-planta-2
 </code></pre></div>
+<h4 id="configuracion-de-cada-broker">Configuración de cada broker<a class="headerlink" href="#configuracion-de-cada-broker" title="Permanent link">¶</a></h4>
+<p>El fichero de configuración de un broker (<code>&lt;nombre&gt;.conf</code>, junto a
+<code>pandora_agent.conf</code>) se crea una sola vez, como copia del conf del EndPoint
+principal: sin <code>broker_agent</code>, <code>agent_name_cmd</code>, <code>udp_server</code> ni <code>cron_mode</code>,
+con <code>agent_name</code> sustituido por el nombre del broker, con la marca
+<code>#broker active</code> y con el <code>logfile</code> movido a <code>&lt;nombre&gt;.log</code>. Si el fichero ya
+existe no se vuelve a escribir nunca, de modo que los módulos propios y la
+configuración remota del broker se conservan. Los conf reducidos que generó el
+EndPoint Go 8.0.2608 se guardan como <code>&lt;nombre&gt;.conf.bak</code> y se regeneran una vez.
+Cada broker lee su propio conf y aplica su propia configuración remota en cada
+ciclo.</p>
+<div class="admonition warning">
+<p class="admonition-title">Los cambios en el principal no llegan a los brokers ya creados</p>
+<p>Cada broker lee <code>agent_threads</code> (y el resto de opciones) de su propio
+<code>&lt;nombre&gt;.conf</code>, que solo se copia del principal la primera vez, cuando no
+existe. Si cambias <code>agent_threads</code> en el conf del principal después, los
+brokers existentes no lo heredan: hay que cambiarlo en cada <code>&lt;nombre&gt;.conf</code>
+o borrar ese fichero para que se regenere, perdiendo sus cambios. Se
+comprobó: un broker con un conf previo con <code>agent_threads 1</code> tardó 3 s con
+3 módulos de 1 s, y otro creado desde un principal con <code>agent_threads 5</code>
+tardó 1 s. El EndPoint Perl se comporta igual con los ficheros ya creados.</p>
+</div>
+<h4 id="como-se-ejecutan-los-brokers">Cómo se ejecutan los brokers<a class="headerlink" href="#como-se-ejecutan-los-brokers" title="Permanent link">¶</a></h4>
+<p>La opción <code>broker_max_parallel</code> decide cómo se ejecutan. Solo existe en el
+EndPoint Go; el EndPoint Perl la ignora.</p>
+<table>
+<thead>
+<tr>
+<th>Configuración</th>
+<th>Comportamiento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>broker_max_parallel 0</code> (por defecto)</td>
+<td>Secuencial: tras el ciclo del agente principal, cada broker se ejecuta dentro del propio EndPoint, uno detrás de otro. Es lo más sencillo y lo que menos memoria usa.</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel 1</code></td>
+<td>Equivale a <code>0</code>.</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel N</code> (N ≥ 2)</td>
+<td>Paralelo: hasta N brokers a la vez, cada uno en su propio proceso (el EndPoint se relanza a sí mismo en modo broker). Arrancan junto con el ciclo del agente principal y el EndPoint espera a que terminen todos, como hacen los <code>fork</code> del EndPoint Perl. Con N igual o mayor que el número de brokers, corren todos a la vez.</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code># Hasta 10 brokers a la vez
+broker_max_parallel 10
+</code></pre></div>
+<p>Si hay más brokers que <code>broker_max_parallel</code>, los que sobran esperan a que se
+libere un hueco y van entrando según terminan los anteriores: nunca hay más
+procesos simultáneos que el máximo indicado. Por ejemplo, con 50 brokers de 3
+módulos y <code>broker_max_parallel 10</code>, el ciclo completo tarda 3,1 s con un pico
+de 74 MB, frente a 0,64 s y 291 MB con todos a la vez y 31,3 s en secuencial.
+El agente principal espera a que termine el último broker antes de cerrar el
+ciclo.</p>
+<h4 id="alternativa-brokers-secuenciales-con-mas-hilos">Alternativa: brokers secuenciales con más hilos<a class="headerlink" href="#alternativa-brokers-secuenciales-con-mas-hilos" title="Permanent link">¶</a></h4>
+<p><code>agent_threads</code> no paraleliza los brokers, sino los módulos dentro de cada
+agente. Con brokers secuenciales y <code>agent_threads</code> igual al número de módulos,
+la ejecución mejora mucho y es la opción más eficiente en recursos:</p>
+<ul>
+<li>Con 50 brokers de 3 módulos pasa de 31,3 s a 10,4 s, con 18 MB de memoria.</li>
+<li>Con 10 módulos por agente pasa de 104 s a 10,4 s, con 27 MB.</li>
+<li>Limitación: el tiempo sigue creciendo con el número de brokers, porque estos
+  siguen yendo uno detrás de otro.</li>
+</ul>
+<p>A igual trabajo (50 ejecuciones de módulo), hilos frente a procesos: el tiempo
+es el mismo (0,23 s frente a 0,24 s), pero 50 hilos usan unos 50 MB y 0,19 s de
+CPU, y 50 procesos unos 287 MB y 0,52 s de CPU. Los hilos son más eficientes;
+los procesos aportan aislamiento y el mismo modelo que Perl.</p>
+<p>Cada agente (el principal y cada broker) tiene su propio grupo de
+<code>agent_threads</code> hilos y reparte entre ellos solo sus módulos. El tope real de
+módulos simultáneos por agente es, por tanto, su número de módulos: poner
+<code>agent_threads</code> por encima de ese número es inocuo, pero no acelera nada.
+Ejemplo con 10 brokers de 5 módulos más el agente principal, también con 5, y
+<code>agent_threads 50</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Modo</th>
+<th>Módulos ejecutándose a la vez como máximo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Secuencial (<code>broker_max_parallel</code> 0 o 1)</td>
+<td>5: cada agente lanza sus 5 módulos a la vez, pero los 11 agentes van uno detrás de otro</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel 5</code></td>
+<td>30: el agente principal más 5 brokers, con 5 módulos cada uno</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel 10</code> o más</td>
+<td>55: el agente principal y los 10 brokers a la vez</td>
+</tr>
+</tbody>
+</table>
+<h4 id="cuando-usar-cada-forma">Cuándo usar cada forma<a class="headerlink" href="#cuando-usar-cada-forma" title="Permanent link">¶</a></h4>
+<ul>
+<li><strong>Pocos brokers (1 a 5) y módulos rápidos:</strong> el valor por defecto.</li>
+<li><strong>Pocos brokers con muchos módulos lentos:</strong> brokers secuenciales y
+  <code>agent_threads</code> igual al número de módulos.</li>
+<li><strong>Muchos brokers (a partir de unos 10):</strong> <code>broker_max_parallel N</code>,
+  combinable con <code>agent_threads</code>.</li>
+<li><strong>Memoria limitada:</strong> un pool pequeño. Con 50 brokers de 3 módulos,
+  <code>broker_max_parallel 5</code> tarda 6,1 s y usa 43 MB; con 10, 3,1 s y 74 MB; con
+  50, 0,64 s y 291 MB. Cada broker simultáneo cuesta unos 5 MB.</li>
+</ul>
+<h4 id="envio-de-los-xml-y-ciclos-que-se-alargan">Envío de los XML y ciclos que se alargan<a class="headerlink" href="#envio-de-los-xml-y-ciclos-que-se-alargan" title="Permanent link">¶</a></h4>
+<p>Cada agente (el principal y cada broker) envía su XML en cuanto termina de
+ejecutar sus propios módulos: no espera al final del ciclo ni a los demás
+brokers, tanto en modo secuencial como en paralelo. Se comprobó con cuatro
+agentes de 1, 2, 3 y 5 s y <code>broker_max_parallel 3</code>: los XML llegaron al
+servidor a los 1,1 s, 2,1 s, 3,0 s y 5,1 s, cada uno cuando acabó su agente. En
+modo secuencial los envíos están más espaciados, porque los brokers van uno
+detrás de otro.</p>
+<p>Si el ciclo dura más que el <code>interval</code>, los ciclos nunca se solapan: el agente
+principal espera a que terminen sus brokers y el siguiente ciclo empieza en
+cuanto acaba el anterior, sin recuperar los ciclos que se perdieron. Se
+comprobó con <code>interval 2</code>, módulos de 5 s y <code>broker_max_parallel 3</code>: los ciclos
+arrancan cada 5 s y los brokers de un ciclo terminan antes de que empiece el
+siguiente. En ese caso conviene subir <code>broker_max_parallel</code> o <code>agent_threads</code>,
+o aumentar el <code>interval</code>.</p>
+<h4 id="comparacion-con-el-endpoint-perl">Comparación con el EndPoint Perl<a class="headerlink" href="#comparacion-con-el-endpoint-perl" title="Permanent link">¶</a></h4>
+<p>Tiempo en s · CPU en s · memoria pico en MB.</p>
+<table>
+<thead>
+<tr>
+<th>EndPoint</th>
+<th>3 módulos, 10 brokers</th>
+<th>3 módulos, 50 brokers</th>
+<th>10 módulos, 10 brokers</th>
+<th>10 módulos, 50 brokers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perl, 1 hilo</td>
+<td>0,67 · 0,36 · 56</td>
+<td>0,71 · 1,50 · 137</td>
+<td>2,10 · 0,65 · 57</td>
+<td>2,15 · 2,81 · 152</td>
+</tr>
+<tr>
+<td>Perl, hilos = módulos</td>
+<td>0,34 · 1,22 · 221</td>
+<td>0,67 · 7,61 · 885</td>
+<td>0,46 · 3,23 · 503</td>
+<td>1,75 · 23,66 · 1569</td>
+</tr>
+<tr>
+<td>Go secuencial, 1 hilo</td>
+<td>6,76 · 0,19 · 11</td>
+<td>31,31 · 0,73 · 13</td>
+<td>22,50 · 0,52 · 15</td>
+<td>104,34 · 2,31 · 16</td>
+</tr>
+<tr>
+<td>Go secuencial, hilos = módulos</td>
+<td>2,25 · 0,15 · 13</td>
+<td>10,42 · 0,58 · 18</td>
+<td>2,25 · 0,38 · 24</td>
+<td>10,42 · 1,61 · 27</td>
+</tr>
+<tr>
+<td>Go <code>broker_max_parallel</code> = nº brokers, 1 hilo</td>
+<td>0,62 · 0,21 · 66</td>
+<td>0,64 · 0,85 · 302</td>
+<td>2,04 · 0,47 · 74</td>
+<td>2,06 · 1,85 · 301</td>
+</tr>
+<tr>
+<td>Go <code>broker_max_parallel</code> = nº brokers, hilos = módulos</td>
+<td>0,21 · 0,18 · 84</td>
+<td>0,25 · 0,80 · 369</td>
+<td>0,23 · 0,40 · 156</td>
+<td>0,32 · 1,81 · 668</td>
+</tr>
+</tbody>
+</table>
+<p>Estas cifras son datos medidos, no garantías. Las pruebas se hicieron en Docker,
+con la misma imagen y el mismo método para los tres EndPoints, con
+<code>transfer_mode local</code>, módulos <code>sleep 0.2</code>, en una máquina de 16 núcleos y con
+una sola ejecución por celda. La memoria es el pico del cgroup, que incluye la
+caché de ficheros, y los módulos solo miden latencia, no carga de CPU. En todos
+los casos los ficheros de datos recibidos coinciden.</p>
 <h3 id="modo-proxy">Modo proxy<a class="headerlink" href="#modo-proxy" title="Permanent link">¶</a></h3>
 <p>En modo proxy, el EndPoint deja de limitarse a enviar sus propios datos y pasa
 también a hacer de intermediario Tentacle para otros EndPoints de su red que
