@@ -7418,6 +7418,10 @@ is configured, because the Heavy server runs the tasks.</p>
 <td>To send firmware over TFTP, the TFTP server root must be <code>/var/spool/pandora/data_in/firmware/</code></td>
 </tr>
 <tr>
+<td>Firmware timeout</td>
+<td>The <code>ncm_firmware_timeout</code> parameter in <code>pandora_server.conf</code> defaults to <code>900</code> s. It can be increased if firmware copies or imports take longer</td>
+</tr>
+<tr>
 <td>Public URL</td>
 <td>To send firmware over HTTP or HTTPS, the console must have its public URL configured and the URL download switch enabled</td>
 </tr>
@@ -7788,6 +7792,10 @@ credential store assigned to the device:</p>
 <td><code>_SOURCE_FILE_URL_</code></td>
 <td>HTTP download URL of the firmware. It is only resolved when URL download is enabled and a public URL is configured</td>
 </tr>
+<tr>
+<td><code>_FIRMWARE_VERSION_</code></td>
+<td><strong>Name</strong> field of the selected firmware, without path or file name. For PAN-OS it must be the exact version, for example <code>10.2.3</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>_applyconfigbackup_</code> expands the current backup content into several lines. It
@@ -7796,15 +7804,20 @@ console assigns it a random name, a 64-character SHA-256 hash, and stores it in
 the <code>path</code> column of <code>tncm_firmware</code>. <code>_SOURCE_FILE_NAME_</code> returns the base name
 of that path, the same one delivered over TFTP and the one that appears in the
 download URL. The firmware <strong>Identifier</strong> plays no part in locating the file.</p>
+<p><code>_FIRMWARE_VERSION_</code> is not the file name: it is the value of the firmware
+<strong>Name</strong> field. For vendors that install by version, such as PAN-OS, the script
+passes it as is to the install command, so it must be the exact version
+(<code>10.2.3</code>), not the binary file name. The macro is available to any script,
+although only PAN-OS uses it in the factory scripts; the firmware form help and
+the API description warn about this.</p>
 <h3 id="factory-templates-and-scripts">Factory templates and scripts<a class="headerlink" href="#factory-templates-and-scripts" title="Permanent link">¶</a></h3>
 <p>The installation includes generic templates for ten vendors: Cisco, Juniper,
 Palo Alto, A10, Alcatel-Lucent, Aruba, MikroTik, Fortinet, Dell and Huawei. All
 ten are supplied in an SSH variant. Only Cisco, Juniper, Palo Alto, A10,
 Alcatel-Lucent, Aruba and MikroTik also have a Telnet variant, recognisable by
 the <code>-Telnet</code> suffix in the template name; Fortinet, Dell and Huawei are supplied
-with SSH only. They are editable and duplicable templates
-and serve as a starting point. Factory scripts are pending a product review in
-another ticket, so review them before relying on them for a specific device.</p>
+with SSH only. They are editable and duplicable templates and serve as a
+starting point.</p>
 <h2 id="vendors-and-models">Vendors and models<a class="headerlink" href="#vendors-and-models" title="Permanent link">¶</a></h2>
 <p><strong>Vendors</strong> and <strong>Models</strong> are the two lists that feed templates, devices and
 firmwares. A vendor has a name, description and icon. A model has a name,
@@ -7854,6 +7867,12 @@ full address <code>_TFTP_SERVER_URL_</code>. Example:</p>
 <p><strong>HTTP or HTTPS</strong>. The script uses <code>_SOURCE_FILE_URL_</code>. Example:</p>
 <div class="highlight"><pre><span></span><code>copy _SOURCE_FILE_URL_ flash:_SOURCE_FILE_NAME_
 </code></pre></div>
+<p>For vendors that install by version, <code>_FIRMWARE_VERSION_</code> is added. It carries no
+path or file: only the firmware <strong>Name</strong>. The install command uses it as is.</p>
+<p>Firmware transfers use <code>ncm_firmware_timeout</code>, <strong>900 s</strong> by default, instead of
+the 10 s timeout of remote commands. It is set in the server configuration and
+covers long copies and imports (see <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3 · Complete server configuration
+reference</a>).</p>
 <p>The <strong>NCM configuration FTP server IP</strong> field only stores the host or IP, without
 <code>tftp://</code> and without a trailing slash. If a scheme is entered, the console
 removes it on save. The <code>_TFTP_SERVER_URL_</code> macro adds the scheme and the file

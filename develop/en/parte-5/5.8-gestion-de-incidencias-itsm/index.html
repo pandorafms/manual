@@ -7478,6 +7478,11 @@ work unit option. Pandora ITSM decides:</p>
 <li>On recovery, it updates the status and, if the option is enabled, adds the
   work unit.</li>
 </ul>
+<p>The server identifies the request with the <code>User-Agent: Pandora FMS</code> header. If
+Pandora ITSM sits behind a WAF or CDN that filters by client signature
+(Cloudflare, with its 1010 error, is the usual case), allow that value. Without
+that permission the ticket is not created, and the server log shows <code>Api response
+failure: 403. Description error: error code: 1010</code>.</p>
 <p>The action is available in module, event, log, SNMP trap and SIEM alerts. The
 full mechanics of commands, actions, templates and macros are in
 <a href="../5.5-alertas-y-notificaciones/">Alerts and notifications</a>.</p>
@@ -7684,6 +7689,11 @@ are not two independent permission systems: they are two layers that add up.</p>
 <td>The ticket was created but the inventory was not associated</td>
 <td>Inventory synchronization failure in manual creation or from an alert</td>
 <td>Check Pandora ITSM and the asset model (3.9); the ticket may still exist</td>
+</tr>
+<tr>
+<td>The ticket from an alert is not created and the server log shows <code>Api response failure: 403. Description error: error code: 1010</code></td>
+<td>A WAF or CDN in front of Pandora ITSM (Cloudflare, for example) drops the request because of the client signature</td>
+<td>Allow <code>User-Agent: Pandora FMS</code> in the WAF; it is the header the server uses to create the ticket from the alert</td>
 </tr>
 </tbody>
 </table>

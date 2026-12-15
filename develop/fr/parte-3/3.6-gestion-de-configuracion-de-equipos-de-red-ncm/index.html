@@ -7431,6 +7431,10 @@ Heavy est configuré, car c'est le serveur Heavy qui exécute les tâches.</p>
 <td>Pour envoyer un firmware par TFTP, la racine du serveur TFTP doit être <code>/var/spool/pandora/data_in/firmware/</code></td>
 </tr>
 <tr>
+<td>Délai d'attente du firmware</td>
+<td>Le paramètre <code>ncm_firmware_timeout</code> de <code>pandora_server.conf</code> vaut <code>900</code> s par défaut. Il peut être augmenté si les copies ou importations de firmware prennent plus de temps</td>
+</tr>
+<tr>
 <td>URL publique</td>
 <td>Pour envoyer un firmware par HTTP ou HTTPS, la console doit avoir son URL publique configurée et l'interrupteur de téléchargement par URL activé</td>
 </tr>
@@ -7819,6 +7823,10 @@ l'équipement :</p>
 <td><code>_SOURCE_FILE_URL_</code></td>
 <td>URL HTTP de téléchargement du firmware. Elle n'est résolue que si le téléchargement par URL est activé et qu'une URL publique est configurée</td>
 </tr>
+<tr>
+<td><code>_FIRMWARE_VERSION_</code></td>
+<td>Champ <strong>Nom</strong> du firmware sélectionné, sans chemin ni nom de fichier. Pour PAN-OS, il doit s'agir de la version exacte, par exemple <code>10.2.3</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>_applyconfigbackup_</code> développe le contenu de la sauvegarde actuelle en
@@ -7829,6 +7837,12 @@ colonne <code>path</code> de <code>tncm_firmware</code>. <code>_SOURCE_FILE_NAME
 ce chemin, celui qui est livré par TFTP et celui qui apparaît dans l'URL de
 téléchargement. L'<strong>Identificateur</strong> visible du firmware n'intervient pas dans la
 localisation du fichier.</p>
+<p><code>_FIRMWARE_VERSION_</code> n'est pas le nom du fichier : c'est la valeur du champ
+<strong>Nom</strong> du firmware. Pour les fournisseurs qui installent par version, comme
+PAN-OS, le script la transmet telle quelle à la commande d'installation ; elle
+doit donc être la version exacte (<code>10.2.3</code>), pas le nom du binaire. La macro est
+disponible pour tout script, mais seul PAN-OS l'utilise dans les scripts d'usine ;
+l'aide du formulaire du firmware et la description de l'API le signalent.</p>
 <h3 id="modeles-et-scripts-dusine">Modèles et scripts d'usine<a class="headerlink" href="#modeles-et-scripts-dusine" title="Permanent link">¶</a></h3>
 <p>L'installation inclut des modèles génériques pour dix fournisseurs : Cisco,
 Juniper, Palo Alto, A10, Alcatel-Lucent, Aruba, MikroTik, Fortinet, Dell et
@@ -7836,9 +7850,7 @@ Huawei. Les dix sont fournis en variante SSH. Seuls Cisco, Juniper, Palo Alto,
 A10, Alcatel-Lucent, Aruba et MikroTik disposent en plus d'une variante Telnet,
 reconnaissable au suffixe <code>-Telnet</code> dans le nom du modèle ; Fortinet, Dell et
 Huawei ne sont fournis qu'avec SSH. Ce sont des modèles modifiables et
-duplicables, et ils servent de point de départ. Les scripts d'usine sont en
-attente d'une révision produit dans un autre ticket, il convient donc de les
-examiner avant de s'y fier pour un équipement précis.</p>
+duplicables, et ils servent de point de départ.</p>
 <h2 id="fournisseurs-et-modeles-dappareil">Fournisseurs et modèles d'appareil<a class="headerlink" href="#fournisseurs-et-modeles-dappareil" title="Permanent link">¶</a></h2>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ncm-lista-fabricantes.png" data-desc-position="bottom"><img alt="Liste des fournisseurs NCM" src="../../../assets/img/parte-03/ncm-lista-fabricantes.png"></a></p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ncm-lista-modelos.png" data-desc-position="bottom"><img alt="Liste des modèles NCM" src="../../../assets/img/parte-03/ncm-lista-modelos.png"></a></p>
@@ -7894,6 +7906,14 @@ l'adresse complète <code>_TFTP_SERVER_URL_</code>. Exemple :</p>
 <p><strong>HTTP ou HTTPS</strong>. Le script utilise <code>_SOURCE_FILE_URL_</code>. Exemple :</p>
 <div class="highlight"><pre><span></span><code>copy _SOURCE_FILE_URL_ flash:_SOURCE_FILE_NAME_
 </code></pre></div>
+<p>Pour les fournisseurs qui installent par version, <code>_FIRMWARE_VERSION_</code> est
+ajoutée. Elle ne porte ni chemin ni fichier : seulement le <strong>Nom</strong> du firmware.
+La commande d'installation l'utilise telle quelle.</p>
+<p>Les transferts de firmware utilisent <code>ncm_firmware_timeout</code>, <strong>900 s</strong> par
+défaut, au lieu du délai d'attente de 10 s des commandes distantes. Il se règle
+dans la configuration du serveur et couvre les copies et importations longues
+(voir <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3 · Référence complète de configuration du
+serveur</a>).</p>
 <p>Le champ <strong>Configuration NCM IP du serveur FTP</strong> ne stocke que l'hôte ou l'IP,
 sans <code>tftp://</code> et sans barre oblique finale. Si un schéma est saisi, la console
 le supprime à l'enregistrement. La macro <code>_TFTP_SERVER_URL_</code> ajoute le schéma et

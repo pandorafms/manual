@@ -88,6 +88,7 @@
 | 3.2 | Remote control with RC | `parte-3/3.2-control-remoto-con-rc.md` |
 | 3.4 | Remote script and command execution | `parte-3/3.4-ejecucion-remota-de-scripts-y-comandos.md` |
 | 3.6 | Network configuration management (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
+| 3.7 | IP Address Management (IPAM) | `parte-3/3.7-gestion-de-ip-ipam.md` |
 | 3.8 | Planned downtime | `parte-3/3.8-paradas-planificadas.md` |
 
 ### Part 04. User and permission management
@@ -311,7 +312,6 @@
 | --- | --- |
 | 3.3 | Automatic software distribution |
 | 3.5 | System patching |
-| 3.7 | IP address management (IPAM) |
 | 3.9 | Asset integration with ITSM |
 | 5.1 | Dashboards |
 | 5.2 | Reports |

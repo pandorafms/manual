@@ -7220,6 +7220,10 @@ alta, porque es el Heavy quien ejecuta las tareas.</p>
 <td>Para enviar firmware por TFTP, el servidor TFTP debe tener su raíz en <code>/var/spool/pandora/data_in/firmware/</code></td>
 </tr>
 <tr>
+<td>Tiempo de espera de firmware</td>
+<td>El parámetro <code>ncm_firmware_timeout</code> de <code>pandora_server.conf</code> vale <code>900</code> s por defecto. Se puede aumentar si las copias o importaciones de firmware tardan más</td>
+</tr>
+<tr>
 <td>URL pública</td>
 <td>Para enviar firmware por HTTP o HTTPS, la consola debe tener configurada su URL pública y el interruptor de descarga por URL activo</td>
 </tr>
@@ -7591,6 +7595,10 @@ del gestor de credenciales asignado al dispositivo:</p>
 <td><code>_SOURCE_FILE_URL_</code></td>
 <td>URL HTTP de descarga del firmware. Solo se resuelve si la descarga por URL está activada y hay URL pública</td>
 </tr>
+<tr>
+<td><code>_FIRMWARE_VERSION_</code></td>
+<td>Campo <strong>Nombre</strong> del firmware seleccionado, sin ruta ni nombre de fichero. Para PAN-OS debe ser la versión exacta, por ejemplo <code>10.2.3</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>_applyconfigbackup_</code> expande el contenido del backup actual en varias líneas.
@@ -7600,6 +7608,12 @@ caracteres, y lo guarda en la columna <code>path</code> de <code>tncm_firmware</
 <code>_SOURCE_FILE_NAME_</code> devuelve el nombre base de esa ruta, el mismo que se
 entrega por TFTP y el que aparece en la URL de descarga. El <strong>Identificador</strong>
 visible del firmware no interviene en la localización del fichero.</p>
+<p><code>_FIRMWARE_VERSION_</code> no es el nombre del fichero: es el valor del campo
+<strong>Nombre</strong> del firmware. Para los fabricantes que instalan por versión, como
+PAN-OS, el script lo pasa tal cual al comando de instalación, así que debe ser
+la versión exacta (<code>10.2.3</code>), no el nombre del binario. La macro está disponible
+para cualquier script, aunque solo PAN-OS la usa en los scripts de fábrica; la
+ayuda del formulario del firmware y la descripción de la API lo advierten.</p>
 <h3 id="plantillas-y-scripts-de-fabrica">Plantillas y scripts de fábrica<a class="headerlink" href="#plantillas-y-scripts-de-fabrica" title="Permanent link">¶</a></h3>
 <p>La instalación incluye plantillas genéricas para diez fabricantes: Cisco,
 Juniper, Palo Alto, A10, Alcatel-Lucent, Aruba, MikroTik, Fortinet, Dell y
@@ -7607,9 +7621,7 @@ Huawei. Los diez se entregan en variante SSH. Solo Cisco, Juniper, Palo Alto,
 A10, Alcatel-Lucent, Aruba y MikroTik tienen además variante Telnet, que se
 reconoce por el sufijo <code>-Telnet</code> en el nombre de la plantilla; Fortinet, Dell y
 Huawei solo se entregan con SSH. Son plantillas editables y duplicables, y
-sirven como punto de partida. Los scripts de fábrica están pendientes de una
-revisión de producto en otro ticket, así que conviene revisarlos antes de
-confiar en ellos para un equipo concreto.</p>
+sirven como punto de partida.</p>
 <h2 id="fabricantes-y-modelos">Fabricantes y modelos<a class="headerlink" href="#fabricantes-y-modelos" title="Permanent link">¶</a></h2>
 <p><strong>Fabricantes</strong> y <strong>Modelos</strong> son las dos listas que alimentan las plantillas, los
 dispositivos y los firmwares. Un fabricante tiene nombre, descripción e icono.
@@ -7659,6 +7671,14 @@ dirección completa <code>_TFTP_SERVER_URL_</code>. Ejemplo:</p>
 <p><strong>HTTP o HTTPS</strong>. El script utiliza <code>_SOURCE_FILE_URL_</code>. Ejemplo:</p>
 <div class="highlight"><pre><span></span><code>copy _SOURCE_FILE_URL_ flash:_SOURCE_FILE_NAME_
 </code></pre></div>
+<p>Para los fabricantes que instalan por versión se añade <code>_FIRMWARE_VERSION_</code>, que
+no lleva ruta ni fichero: solo el <strong>Nombre</strong> del firmware. El comando de
+instalación lo usa tal cual.</p>
+<p>Las transferencias de firmware usan <code>ncm_firmware_timeout</code>, <strong>900 s</strong> por
+defecto, en lugar del tiempo de espera de 10 s de los comandos remotos. Se
+ajusta en la configuración del servidor y cubre copias e importaciones largas
+(ver <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3 · Referencia completa de configuración del
+servidor</a>).</p>
 <p>El campo <strong>NCM configuration FTP server IP</strong> solo guarda el host o la IP, sin
 <code>tftp://</code> y sin barra final. Si se escribe con esquema, la consola lo quita al
 guardar. La macro <code>_TFTP_SERVER_URL_</code> añade el esquema y el nombre del fichero.</p>

@@ -88,6 +88,7 @@
 | 3.2 | Control remoto con RC | `parte-3/3.2-control-remoto-con-rc.md` |
 | 3.4 | Ejecución remota de scripts y comandos | `parte-3/3.4-ejecucion-remota-de-scripts-y-comandos.md` |
 | 3.6 | Gestión de configuración de equipos de red (NCM) | `parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm.md` |
+| 3.7 | Gestión de IP (IPAM) | `parte-3/3.7-gestion-de-ip-ipam.md` |
 | 3.8 | Paradas planificadas | `parte-3/3.8-paradas-planificadas.md` |
 
 ### Parte 04. Gestión de usuarios y permisos
@@ -311,7 +312,6 @@
 | --- | --- |
 | 3.3 | Distribución automática de software |
 | 3.5 | Parcheado de sistemas |
-| 3.7 | Gestión de IP (IPAM) |
 | 3.9 | Integración de activos con ITSM |
 | 5.1 | Dashboards |
 | 5.2 | Informes |
