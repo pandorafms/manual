@@ -104,6 +104,10 @@
 
 | N.º | Capítulo | Ruta |
 | --- | --- | --- |
+| 5.2 | Informes: vista general | `parte-5/5.2-informes.md` |
+| 5.2.1 | Informes dinámicos | `parte-5/5.2.1-informes-dinamicos.md` |
+| 5.2.2 | Informes heredados | `parte-5/5.2.2-informes-heredados.md` |
+| 5.2.3 | Tipos de ítem de los informes heredados | `parte-5/5.2.3-tipos-de-item-heredados.md` |
 | 5.4 | Consola de eventos centralizada | `parte-5/5.4-consola-de-eventos-centralizada.md` |
 | 5.5 | Alertas y notificaciones | `parte-5/5.5-alertas-y-notificaciones.md` |
 | 5.7 | Mapas topológicos de red | `parte-5/5.7-mapas-topologicos-de-red.md` |
@@ -314,7 +318,6 @@
 | 3.5 | Parcheado de sistemas |
 | 3.9 | Integración de activos con ITSM |
 | 5.1 | Dashboards |
-| 5.2 | Informes |
 | 5.3 | Monitorización de negocio y servicios |
 | 5.6 | Consolas Visuales |
 | 5.9 | Análisis predictivo y Capacity Planning |

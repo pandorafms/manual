@@ -104,6 +104,10 @@
 
 | No. | Chapter | Path |
 | --- | --- | --- |
+| 5.2 | Reports overview | `parte-5/5.2-informes.md` |
+| 5.2.1 | Dynamic reports | `parte-5/5.2.1-informes-dinamicos.md` |
+| 5.2.2 | Legacy reports | `parte-5/5.2.2-informes-heredados.md` |
+| 5.2.3 | Item types of the legacy reports | `parte-5/5.2.3-tipos-de-item-heredados.md` |
 | 5.4 | Centralized event console | `parte-5/5.4-consola-de-eventos-centralizada.md` |
 | 5.5 | Alerts and notifications | `parte-5/5.5-alertas-y-notificaciones.md` |
 | 5.7 | Network topology maps | `parte-5/5.7-mapas-topologicos-de-red.md` |
@@ -314,7 +318,6 @@
 | 3.5 | System patching |
 | 3.9 | Asset integration with ITSM |
 | 5.1 | Dashboards |
-| 5.2 | Reports |
 | 5.3 | Business and service monitoring |
 | 5.6 | Visual consoles |
 | 5.9 | Predictive analysis and capacity planning |
