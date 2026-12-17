@@ -1788,6 +1788,78 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#clean-rmm-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clean RMM data
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Clean RMM data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#where-it-is-configured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where it is configured
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-it-cleans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it cleans
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check-the-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keep-in-mind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep in mind
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -7070,6 +7142,78 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#clean-rmm-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Clean RMM data
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Clean RMM data">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#where-it-is-configured" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where it is configured
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-it-cleans" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What it cleans
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#check-the-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Check the cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#keep-in-mind" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Keep in mind
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -7092,13 +7236,14 @@
 console and have the agents run them locally. <a href="../../parte-1/1.2-introduccion-y-arquitectura/#rmm">1.2</a>
 introduces the feature and its three components. This page explains how to
 enable or disable the RMM agent from the agent form or in bulk editing and how
-to spread scripts across agents with RMM policies. The script library and
-resources will get their own section when their ticket arrives.</p>
+to spread scripts across agents with RMM policies. It also covers the cleanup
+of the RMM data that <code>pandora_db</code> runs. The script library and resources will
+get their own section when their ticket arrives.</p>
 <div class="admonition note">
 <p class="admonition-title">Work in progress</p>
 <p>This page is being completed ticket by ticket. For now it covers enabling
-and disabling the RMM agent from the agent form and in bulk editing, and RMM
-policies: routines, batch jobs and queues.</p>
+and disabling the RMM agent from the agent form and in bulk editing, RMM
+policies —routines, batch jobs and queues— and RMM data cleanup.</p>
 </div>
 <h2 id="enable-the-rmm-agent">Enable the RMM agent<a class="headerlink" href="#enable-the-rmm-agent" title="Permanent link">¶</a></h2>
 <p>The <strong>RMM</strong> switch in the agent form enables or disables the RMM agent with the
@@ -7357,6 +7502,105 @@ status, last queue range and step.</p>
 <p>The queue is the record of runs; the policy is the definition that produces
 them. Changing the policy does not alter the history of a run that has already
 finished.</p>
+<h2 id="clean-rmm-data">Clean RMM data<a class="headerlink" href="#clean-rmm-data" title="Permanent link">¶</a></h2>
+<p><code>pandora_db</code> cleans the RMM data along with the general database maintenance:
+it removes old queues, working files that are no longer needed and RMM agents
+that have been silent for too long. Without this cleanup, queues and <code>.rmm</code> and
+<code>.queue</code> files grow without limit. Only the <strong>master server</strong> runs the cleanup,
+and configuration changes take effect on the next <code>pandora_db</code> run.</p>
+<h3 id="where-it-is-configured">Where it is configured<a class="headerlink" href="#where-it-is-configured" title="Permanent link">¶</a></h3>
+<p>In <strong>Settings</strong> → <strong>Performance</strong>, in the purge block. These three fields only
+appear if the installation includes RMM:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Token</th>
+<th>Default</th>
+<th>Range</th>
+<th>0 means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Max. days before delete RMM queues</td>
+<td><code>rmm_queue_purge</code></td>
+<td>15</td>
+<td>0–365</td>
+<td>disables queue cleanup</td>
+</tr>
+<tr>
+<td>Max. days before delete queued RMM files</td>
+<td><code>rmm_file_purge</code></td>
+<td>7</td>
+<td>0–365</td>
+<td>disables file cleanup</td>
+</tr>
+<tr>
+<td>Max. days before delete unknown RMM agents</td>
+<td><code>rmm_unknown_agent_delete</code></td>
+<td>0</td>
+<td>0–365</td>
+<td>never deletes unknown agents</td>
+</tr>
+</tbody>
+</table>
+<p>Each field has its own help tip: "Set to 0 to disable queue cleanup.", "Set to
+0 to disable file cleanup." and "Set to 0 to never delete unknown RMM agents.".</p>
+<p>The values are stored as configuration tokens and <code>pandora_db</code> reads them at
+startup, so a change does not affect a run already in progress.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/rmm-cleanup-settings.png" data-desc-position="bottom"><img alt="The three RMM cleanup fields in Settings → Performance, with their default values" src="../../../assets/img/parte-03/rmm-cleanup-settings.png"></a></p>
+<h3 id="what-it-cleans">What it cleans<a class="headerlink" href="#what-it-cleans" title="Permanent link">¶</a></h3>
+<ul>
+<li><strong>Execution queues.</strong> It deletes the queues older than <code>rmm_queue_purge</code>,
+  oldest first and in batches. Queues without a timestamp are left untouched.</li>
+<li><strong>Queued files.</strong> In the RMM working directory (<code>&lt;rmmdir&gt;/rmm</code>), it deletes
+  the <code>.rmm</code> files whose name carries a timestamp older than <code>rmm_file_purge</code>,
+  that is, <code>&lt;agent_hash&gt;.&lt;timestamp&gt;.&lt;queue_id&gt;.rmm</code>.</li>
+<li><strong>Unknown agents.</strong> It deletes the RMM agents whose last contact is older
+  than <code>rmm_unknown_agent_delete</code>. Their queues, schedules and actions go with
+  them; their files are removed afterwards as orphans, so an agent that
+  registers again before that keeps its own.</li>
+<li><strong>Orphan files.</strong> It deletes the <code>.rmm</code> and <code>.queue</code> files that do not belong
+  to any existing RMM agent. Both hash variants used by the server and the
+  console are checked, files from the last 300 seconds are skipped, and the
+  agent is checked again right before deleting. The <code>.queue</code> file of a live
+  agent is never rewritten or deleted: obsolete references are left in place
+  on purpose so as not to interfere with the server.</li>
+</ul>
+<p>The <strong>RMM → Queues</strong> view shows the queues the retention acts on:</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/rmm-cleanup-queues.png" data-desc-position="bottom"><img alt="RMM queue list with a finished run, its data and the delete action" src="../../../assets/img/parte-03/rmm-cleanup-queues.png"></a></p>
+<h3 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">¶</a></h3>
+<ul>
+<li>If <code>rmmdir</code> is not configured, it skips the whole RMM cleanup; the rest of
+  the maintenance continues.</li>
+<li>Before cleaning, it tries to acquire the <code>&lt;database_name&gt;_rmm_queue</code> lock for
+  up to 60 seconds. If it cannot, it skips the RMM cleanup for that run and
+  retries on the next one, leaving no partial state.</li>
+<li>The <code>rmm</code> and <code>queue</code> subdirectories are handled separately: if one is
+  missing, the other is still cleaned.</li>
+<li>The database cleanup runs even when the directories are not on that server;
+  in that case the log carries the notice "RMM directories are not present on
+  this server. Only database RMM data was purged.".</li>
+</ul>
+<h3 id="check-the-cleanup">Check the cleanup<a class="headerlink" href="#check-the-cleanup" title="Permanent link">¶</a></h3>
+<p><code>pandora_db</code> reports the result in its output. For example:</p>
+<div class="highlight"><pre><span></span><code>[PURGE] rmm_unknown_agent_delete is set to 0. RMM agents will not be deleted.
+[PURGE] Deleted 1 RMM queues older than 15 days.
+</code></pre></div>
+<p>It also logs how many queues and files it deleted, the ones it could not delete
+and the unexpected error, if any.</p>
+<h3 id="keep-in-mind">Keep in mind<a class="headerlink" href="#keep-in-mind" title="Permanent link">¶</a></h3>
+<ul>
+<li>Queue and file retentions are independent: a queue can outlive its <code>.rmm</code>
+  and the other way around. With the default values, files are deleted after 7
+  days and queues after 15, so finding a queue without its <code>.rmm</code> is normal.</li>
+<li>Unknown agent deletion is disabled by default (0). If you enable it, deleting
+  an agent also deletes its queues, schedules and actions.</li>
+<li>Only the master cleans. Nodes do not run this cleanup.</li>
+<li>Do not confuse this automatic retention with deleting entries by hand in
+  <strong>RMM → Queues</strong> (<a href="#follow-runs-in-queues">Follow runs in Queues</a>).</li>
+</ul>
 
 
 

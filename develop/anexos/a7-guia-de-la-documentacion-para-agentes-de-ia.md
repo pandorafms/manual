@@ -108,10 +108,12 @@
 | 5.2.1 | Informes dinámicos | `parte-5/5.2.1-informes-dinamicos.md` |
 | 5.2.2 | Informes heredados | `parte-5/5.2.2-informes-heredados.md` |
 | 5.2.3 | Tipos de ítem de los informes heredados | `parte-5/5.2.3-tipos-de-item-heredados.md` |
+| 5.3 | Monitorización de negocio y servicios | `parte-5/5.3-monitorizacion-de-negocio-y-servicios.md` |
 | 5.4 | Consola de eventos centralizada | `parte-5/5.4-consola-de-eventos-centralizada.md` |
 | 5.5 | Alertas y notificaciones | `parte-5/5.5-alertas-y-notificaciones.md` |
 | 5.7 | Mapas topológicos de red | `parte-5/5.7-mapas-topologicos-de-red.md` |
 | 5.8 | Gestión de incidencias / ITSM | `parte-5/5.8-gestion-de-incidencias-itsm.md` |
+| 5.9 | Análisis predictivo y Capacity Planning | `parte-5/5.9-analisis-predictivo-y-capacity-planning.md` |
 | 5.11 | Mapas GIS | `parte-5/5.11-mapas-gis.md` |
 | 5.12 | Aplicación móvil | `parte-5/5.12-aplicacion-movil.md` |
 
@@ -318,9 +320,7 @@
 | 3.5 | Parcheado de sistemas |
 | 3.9 | Integración de activos con ITSM |
 | 5.1 | Dashboards |
-| 5.3 | Monitorización de negocio y servicios |
 | 5.6 | Consolas Visuales |
-| 5.9 | Análisis predictivo y Capacity Planning |
 | 6.6 | Mecanismos de autoprovisión |
 | 6.9 | Alta Disponibilidad (HA) |
 | 7.1 | Arquitectura de seguridad de Pandora |

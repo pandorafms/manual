@@ -108,10 +108,12 @@
 | 5.2.1 | Rapports dynamiques | `parte-5/5.2.1-informes-dinamicos.md` |
 | 5.2.2 | Rapports hérités | `parte-5/5.2.2-informes-heredados.md` |
 | 5.2.3 | Types d’éléments des rapports hérités | `parte-5/5.2.3-tipos-de-item-heredados.md` |
+| 5.3 | Supervision métier et de services | `parte-5/5.3-monitorizacion-de-negocio-y-servicios.md` |
 | 5.4 | Console d'événements centralisée | `parte-5/5.4-consola-de-eventos-centralizada.md` |
 | 5.5 | Alertes et notifications | `parte-5/5.5-alertas-y-notificaciones.md` |
 | 5.7 | Cartes topologiques du réseau | `parte-5/5.7-mapas-topologicos-de-red.md` |
 | 5.8 | Gestion des incidents / ITSM | `parte-5/5.8-gestion-de-incidencias-itsm.md` |
+| 5.9 | Analyse prédictive et Capacity Planning | `parte-5/5.9-analisis-predictivo-y-capacity-planning.md` |
 | 5.11 | Cartes SIG | `parte-5/5.11-mapas-gis.md` |
 | 5.12 | Application mobile | `parte-5/5.12-aplicacion-movil.md` |
 
@@ -318,9 +320,7 @@
 | 3.5 | Mise à jour corrective des systèmes |
 | 3.9 | Intégration des actifs avec l'ITSM |
 | 5.1 | Tableaux de bord |
-| 5.3 | Supervision métier et de services |
 | 5.6 | Consoles visuelles |
-| 5.9 | Analyse prédictive et capacity planning |
 | 6.6 | Mécanismes d'auto-approvisionnement |
 | 6.9 | Haute disponibilité (HA) |
 | 7.1 | Architecture de sécurité de Pandora |
