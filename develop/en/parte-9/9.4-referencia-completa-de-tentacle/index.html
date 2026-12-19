@@ -3728,6 +3728,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#managed-configuration-tentacle_providerconf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Managed configuration: tentacle_provider.conf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#package-template-versus-internal-values" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7108,6 +7119,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#managed-configuration-tentacle_providerconf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Managed configuration: tentacle_provider.conf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#package-template-versus-internal-values" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7768,7 +7790,75 @@ reload: a change in the file requires restarting the service.</p>
   from which only downloading or only uploading is allowed, respectively,
   separated by <code>;</code>. They are detailed in "Filters and directories", further
   down.</li>
+<li><code>filters_add</code>: like <code>filters</code>, but it <strong>adds</strong> to the filters in the file
+  instead of replacing them. User filters are evaluated first; the added ones
+  only receive the files that none of the former has claimed. Several
+  <code>filters_add</code> lines, in the same file or in included ones, are concatenated
+  with <code>;</code>. It is detailed in "Filters and directories".</li>
 </ul>
+<p>In addition to the <code>token value</code> format, the server supports the
+<code>include &lt;path&gt;</code> directive: it inserts another configuration file as if its
+content were written at that point. A relative path is resolved against the
+directory of the including file; up to 10 levels are allowed, cycles are
+avoided and a missing file is reported on standard error and ignored, so the
+server starts anyway. A key written after the <code>include</code> overrides the one in the
+included file, except for <code>filters_add</code>, which accumulates.</p>
+<h3 id="managed-configuration-tentacle_providerconf">Managed configuration: <code>tentacle_provider.conf</code><a class="headerlink" href="#managed-configuration-tentacle_providerconf" title="Permanent link">¶</a></h3>
+<p>Next to the main file, the installation creates
+<code>/etc/tentacle/tentacle_provider.conf</code>, a file <strong>owned by Pandora FMS</strong> that is
+overwritten on every installation and upgrade. Do not customise it: local
+changes go in <code>tentacle_server.conf</code>.</p>
+<p>The main file includes it with:</p>
+<div class="highlight"><pre><span></span><code><span class="na">include tentacle_provider.conf</span>
+</code></pre></div>
+<p>The installer adds that line if it is missing, also when upgrading from a
+previous version. Inside the managed file there is a <code>filters_add</code> that routes
+the files of the new features:</p>
+<table>
+<thead>
+<tr>
+<th>Extension</th>
+<th>Subdirectory</th>
+<th>What for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.disco</code>, <code>.dlist</code>, <code>.discoverydata</code></td>
+<td><code>discovery</code></td>
+<td>Discovery packages, catalogue and satellite results</td>
+</tr>
+<tr>
+<td><code>.dtidx</code>, <code>.dtask</code></td>
+<td><code>discovery_tasks</code></td>
+<td>Discovery task index and definitions</td>
+</tr>
+<tr>
+<td><code>.credbox</code></td>
+<td><code>credbox</code></td>
+<td>Credential boxes of each satellite</td>
+</tr>
+<tr>
+<td><code>.credlist</code></td>
+<td><code>credlist</code></td>
+<td>List of boxes assigned to each satellite</td>
+</tr>
+<tr>
+<td><code>.identity</code></td>
+<td><code>identity</code></td>
+<td>Identity uploaded by the satellite when it registers</td>
+</tr>
+<tr>
+<td><code>.pub</code></td>
+<td><code>public</code></td>
+<td>Public certificate downloaded by the satellite</td>
+</tr>
+</tbody>
+</table>
+<p>It also sets <code>download_only public</code> and <code>upload_only identity</code>: the public
+directory is only downloaded and the identity one is only uploaded. Routing
+these files is what allows a satellite to receive its tasks and boxes and return
+the results without opening inbound ports on its network.</p>
 <h3 id="package-template-versus-internal-values">Package template versus internal values<a class="headerlink" href="#package-template-versus-internal-values" title="Permanent link">¶</a></h3>
 <p>The template installed by the package (<code>tentacle_server.conf.new</code>) does not
 always match the default value applied by the binary itself when the token
@@ -7784,11 +7874,14 @@ any filter is saved directly in the storage directory. The template of the
 main server distributes, among others, the <code>.conf</code> to <code>conf</code>, the <code>.md5</code> to
 <code>md5</code>, the <code>.zip</code> to <code>collections</code>, the <code>.lock</code> to <code>trans</code>, the <code>.rcmd</code> to
 <code>commands</code> and the EndPoint installation packages (<code>.agent_setup.exe</code>,
-<code>.agent_setup.tar.gz</code>) to <code>agent</code>. <code>download_only</code> (<code>-D</code>) and <code>upload_only</code>
-(<code>-U</code>) act on these same subdirectories (already filtered), restricting what
-can be uploaded or downloaded in each one. After updating the package the
-server must be restarted so that it takes the new filters that the version
-brings.</p>
+<code>.agent_setup.tar.gz</code>) to <code>agent</code>. In addition, the managed file
+<code>tentacle_provider.conf</code> adds with <code>filters_add</code> the <code>discovery</code>,
+<code>discovery_tasks</code>, <code>credbox</code>, <code>credlist</code>, <code>identity</code> and <code>public</code>
+subdirectories, which only receive the names that a user filter has not
+claimed. <code>download_only</code> (<code>-D</code>) and <code>upload_only</code> (<code>-U</code>) act on these same
+subdirectories (already filtered), restricting what can be uploaded or
+downloaded in each one. After updating the package the server must be restarted
+so that it takes the new filters that the version brings.</p>
 <h3 id="systemd-service">systemd service<a class="headerlink" href="#systemd-service" title="Permanent link">¶</a></h3>
 <p>The main service is <code>tentacle_serverd.service</code>, with user <code>pandora</code>, which
 starts <code>tentacle_server -F /etc/tentacle/tentacle_server.conf</code> with a cleanup

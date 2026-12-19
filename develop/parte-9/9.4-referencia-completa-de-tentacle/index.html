@@ -3729,6 +3729,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#configuracion-gestionada-tentacle_providerconf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuración gestionada: tentacle_provider.conf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#plantilla-del-paquete-frente-a-los-valores-internos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6907,6 +6918,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#configuracion-gestionada-tentacle_providerconf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuración gestionada: tentacle_provider.conf
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#plantilla-del-paquete-frente-a-los-valores-internos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -7570,7 +7592,75 @@ recarga en caliente: un cambio en el fichero exige reiniciar el servicio.</p>
 <li><code>download_only</code> y <code>upload_only</code>: directorios, tras aplicar <code>filters</code>,
   desde los que solo se puede descargar o solo subir, respectivamente,
   separados por <code>;</code>. Se detallan en «Filtros y directorios», más abajo.</li>
+<li><code>filters_add</code>: como <code>filters</code>, pero <strong>se suma</strong> a los filtros del fichero en
+  vez de sustituirlos. Los filtros del usuario se evalúan primero; los añadidos
+  solo reciben los ficheros que ninguno de aquellos haya reclamado. Varias
+  líneas <code>filters_add</code>, en el mismo fichero o en incluidos, se concatenan con
+  <code>;</code>. Se detalla en «Filtros y directorios».</li>
 </ul>
+<p>Además del formato <code>token valor</code>, el servidor admite la directiva
+<code>include &lt;ruta&gt;</code>: inserta otro fichero de configuración como si su contenido
+estuviera escrito en ese punto. La ruta relativa se resuelve contra el
+directorio del fichero que incluye; se admiten hasta 10 niveles, se evitan los
+ciclos y un fichero ausente se avisa por la salida de error y se ignora, de
+modo que el servidor arranca igual. Una clave escrita después del <code>include</code>
+sobrescribe la del fichero incluido, salvo <code>filters_add</code>, que se acumula.</p>
+<h3 id="configuracion-gestionada-tentacle_providerconf">Configuración gestionada: <code>tentacle_provider.conf</code><a class="headerlink" href="#configuracion-gestionada-tentacle_providerconf" title="Permanent link">¶</a></h3>
+<p>Junto al fichero principal, la instalación crea
+<code>/etc/tentacle/tentacle_provider.conf</code>, un fichero <strong>propiedad de Pandora
+FMS</strong> que se sobrescribe en cada instalación y actualización. No se
+personaliza: los cambios locales van en <code>tentacle_server.conf</code>.</p>
+<p>El fichero principal lo incluye con:</p>
+<div class="highlight"><pre><span></span><code><span class="na">include tentacle_provider.conf</span>
+</code></pre></div>
+<p>El instalador añade esa línea si falta, también al actualizar desde una versión
+anterior. Dentro del fichero gestionado hay un <code>filters_add</code> que enruta los
+ficheros de las funciones nuevas:</p>
+<table>
+<thead>
+<tr>
+<th>Extensión</th>
+<th>Subdirectorio</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.disco</code>, <code>.dlist</code>, <code>.discoverydata</code></td>
+<td><code>discovery</code></td>
+<td>Paquetes de Discovery, catálogo y resultados de los satélites</td>
+</tr>
+<tr>
+<td><code>.dtidx</code>, <code>.dtask</code></td>
+<td><code>discovery_tasks</code></td>
+<td>Índice y definiciones de tareas de Discovery</td>
+</tr>
+<tr>
+<td><code>.credbox</code></td>
+<td><code>credbox</code></td>
+<td>Cajas de credenciales de cada satélite</td>
+</tr>
+<tr>
+<td><code>.credlist</code></td>
+<td><code>credlist</code></td>
+<td>Lista de cajas asignadas a cada satélite</td>
+</tr>
+<tr>
+<td><code>.identity</code></td>
+<td><code>identity</code></td>
+<td>Identidad que sube el satélite al registrarse</td>
+</tr>
+<tr>
+<td><code>.pub</code></td>
+<td><code>public</code></td>
+<td>Certificado público que descarga el satélite</td>
+</tr>
+</tbody>
+</table>
+<p>Además fija <code>download_only public</code> y <code>upload_only identity</code>: el directorio
+público solo se descarga y el de identidades solo se sube. El enrutado de
+estos ficheros es lo que permite que un satélite reciba sus tareas y cajas y
+devuelva los resultados sin abrir puertos de entrada en su red.</p>
 <h3 id="plantilla-del-paquete-frente-a-los-valores-internos">Plantilla del paquete frente a los valores internos<a class="headerlink" href="#plantilla-del-paquete-frente-a-los-valores-internos" title="Permanent link">¶</a></h3>
 <p>La plantilla que instala el paquete (<code>tentacle_server.conf.new</code>) no
 coincide siempre con el valor por defecto que aplica el propio binario
@@ -7586,11 +7676,14 @@ coincide con ningún filtro se guarda directamente en el directorio de
 almacenamiento. La plantilla del servidor principal reparte, entre otros,
 los <code>.conf</code> a <code>conf</code>, los <code>.md5</code> a <code>md5</code>, los <code>.zip</code> a <code>collections</code>, los
 <code>.lock</code> a <code>trans</code>, los <code>.rcmd</code> a <code>commands</code> y los paquetes de instalación de
-EndPoint (<code>.agent_setup.exe</code>, <code>.agent_setup.tar.gz</code>) a <code>agent</code>. Sobre estos
-mismos subdirectorios (ya filtrados) actúan <code>download_only</code> (<code>-D</code>) y
-<code>upload_only</code> (<code>-U</code>), restringiendo qué se puede subir o descargar en cada
-uno. Tras actualizar el paquete hay que reiniciar el servidor para que tome
-los filtros nuevos que traiga la versión.</p>
+EndPoint (<code>.agent_setup.exe</code>, <code>.agent_setup.tar.gz</code>) a <code>agent</code>. Además, el
+fichero gestionado <code>tentacle_provider.conf</code> añade con <code>filters_add</code> los
+subdirectorios <code>discovery</code>, <code>discovery_tasks</code>, <code>credbox</code>, <code>credlist</code>,
+<code>identity</code> y <code>public</code>, que solo reciben los nombres que no haya reclamado un
+filtro del usuario. Sobre estos mismos subdirectorios (ya filtrados) actúan
+<code>download_only</code> (<code>-D</code>) y <code>upload_only</code> (<code>-U</code>), restringiendo qué se puede subir
+o descargar en cada uno. Tras actualizar el paquete hay que reiniciar el
+servidor para que tome los filtros nuevos que traiga la versión.</p>
 <h3 id="servicio-systemd">Servicio systemd<a class="headerlink" href="#servicio-systemd" title="Permanent link">¶</a></h3>
 <p>El servicio principal es <code>tentacle_serverd.service</code>, con usuario <code>pandora</code>,
 que arranca <code>tentacle_server -F /etc/tentacle/tentacle_server.conf</code> con

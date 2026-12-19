@@ -815,6 +815,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#credential-boxes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credential boxes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Credential boxes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-credential-boxes-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The credential boxes tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creating-editing-and-deleting-a-box" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating, editing and deleting a box
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assigning-them-to-a-satellite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assigning them to a satellite
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#credentials-and-encryption" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6626,6 +6676,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#credential-boxes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Credential boxes
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Credential boxes">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-credential-boxes-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The credential boxes tab
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#creating-editing-and-deleting-a-box" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating, editing and deleting a box
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assigning-them-to-a-satellite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Assigning them to a satellite
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#credentials-and-encryption" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -6755,7 +6855,79 @@ where a stored credential is used are:</p>
   values; it is not linked live to the credential. If the credential changes
   later, the module does not find out, and it has to be applied again by hand.</li>
 <li>The <strong>AWS</strong> reports.</li>
+<li>The <strong>credential boxes</strong> of satellite servers: a box associates a network and
+  an access type with a credential from the manager, and the satellite uses it as
+  a fallback when a module has no credentials of its own. They are explained in
+  <a href="#credential-boxes">Credential boxes</a> and in <a href="../../parte-6/6.2-servidores-satelite/#credential-boxes-from-the-console">Satellite
+  servers</a>.</li>
 </ul>
+<h2 id="credential-boxes">Credential boxes<a class="headerlink" href="#credential-boxes" title="Permanent link">¶</a></h2>
+<p>A credential box associates a network, an access type and a credential from the
+manager. It stores neither user nor password: it stores the credential
+identifier, so a password change in the manager reaches every box that uses it.
+Its target is the <strong>Satellite server</strong>: when an SSH, WMI or SNMP module has no
+credentials of its own, the satellite looks for the box that matches the target
+IP and uses them. Neither the console modules nor the network servers consult
+these boxes.</p>
+<h3 id="the-credential-boxes-tab">The credential boxes tab<a class="headerlink" href="#the-credential-boxes-tab" title="Permanent link">¶</a></h3>
+<p>In <strong>Setup → Credential store</strong> there are two icon tabs: <strong>Credentials list</strong>,
+the usual list, and <strong>Credential boxes</strong>. The second one shows name, network,
+type, credential and actions, with free search, a type filter and pagination,
+plus a <strong>Create</strong> button. It requires the same permissions as the store —<strong>PM</strong>
+and <strong>UM</strong> at the same time—, and the group scope is inherited from the
+credential: the box has no group of its own, so a non-administrator user only
+sees and edits the boxes of the credentials in their groups.</p>
+<h3 id="creating-editing-and-deleting-a-box">Creating, editing and deleting a box<a class="headerlink" href="#creating-editing-and-deleting-a-box" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Name</strong></td>
+<td>Required. Up to 100 characters. It cannot be repeated.</td>
+</tr>
+<tr>
+<td><strong>Network (ip/mask)</strong></td>
+<td>IPv4 or IPv4/mask, with a mask from <code>0</code> to <code>32</code>. Without a mask, it is understood as a single IP (<code>/32</code>). IPv4 only. The same network and type cannot be repeated.</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td>SSH, WMI or SNMP.</td>
+</tr>
+<tr>
+<td><strong>Credential</strong></td>
+<td>It only offers the credentials of the chosen type: SSH → <strong>Custom</strong> credentials; WMI → <strong>WMI</strong>; SNMP → <strong>SNMP</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p>If the name is missing, the network is invalid, the credential does not exist
+or does not match the type, the console does not save and explains why. On
+saving it confirms with a message and keeps the form with the saved data.
+Deleting asks for confirmation. If a credential is deleted from the store, its
+boxes and the assignments of those boxes to satellites are deleted in cascade:
+no orphan references are left behind.</p>
+<h3 id="assigning-them-to-a-satellite">Assigning them to a satellite<a class="headerlink" href="#assigning-them-to-a-satellite" title="Permanent link">¶</a></h3>
+<p>A box does nothing until it is assigned to one or more satellite servers. The
+assignment is made on the satellite's page, on the <strong>Credential boxes</strong> tab
+(<a href="../../parte-6/6.2-servidores-satelite/#credential-boxes-from-the-console">Satellite
+servers</a>):
+the add dialog only offers the boxes the user can manage and does not have
+assigned yet, with the text <code>name (network, type)</code>, and removing a box asks for
+confirmation. From then on the console generates the encrypted files for that
+satellite and regenerates them when the box, the credential or the assignment
+changes.</p>
+<div class="admonition warning">
+<p class="admonition-title">They are not the boxes in the satellite file</p>
+<p>Boxes configured by hand in <code>satellite_server.conf</code> still work and are a
+different thing: they are explained in <a href="../../parte-6/6.2-servidores-satelite/#legacy-credential-boxes">Legacy credential
+boxes</a>. The
+ones on this screen are created in the manager, reach the satellite
+encrypted and win when both match the same mask.</p>
+</div>
 <h2 id="credentials-and-encryption">Credentials and encryption<a class="headerlink" href="#credentials-and-encryption" title="Permanent link">¶</a></h2>
 <p>If the database does not have encryption enabled, the credential manager screen
 itself warns that whatever is stored there will be kept unencrypted, with a link
