@@ -1,0 +1,7851 @@
+<!DOCTYPE html><html lang="ja" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Pandora FMS 製品ドキュメント">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ja/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/">
+      
+      
+        <link rel="prev" href="../a7-guia-de-la-documentacion-para-agentes-de-ia/">
+      
+      
+        <link rel="next" href="../a11-formato-xml-de-datos/">
+      
+      
+        
+          <link rel="alternate" href="../../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="fr">
+        
+          <link rel="alternate" href="../../../ru/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="ru">
+        
+          <link rel="alternate" href="./" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行 - Pandora FMS — 製品ドキュメント</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#opensearch-クラスター-セキュリティhaproxy-による負荷分散データ移行" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>作成中です。</strong>このドキュメントは現在作成中で、内容が
+      不完全であったり、予告なく変更されたりする場合があります。
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    現在有効なバージョンではないものを表示しています（最後に公開された
+    バージョンより古いバージョンです）。
+    <a href="../../../..">
+      <strong>最後に公開されたバージョンを見る。</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-header__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — 製品ドキュメント
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ダークモードに切り替える" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替える" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ライトモードに切り替える" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替える" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="言語切り替え">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ru/anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-nav__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — 製品ドキュメント
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 01. クイックスタート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 01. クイックスタート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 概要とアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. バージョンとサポートのポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. アップデート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoints によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 認証情報マネージャー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Discovery による自動モニタリングと検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Host &amp; Devices によるネットワーク検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. コンソールタスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワークのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. SNMP トラップのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. NetFlow トラフィックのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. コレクション
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. モニタリングポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. アプリケーションのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. コンテナとオーケストレーターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ユーザーエクスペリエンス（UX）のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. クラウド環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. 仮想化環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. IoT のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. API のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. ログの収集とモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. モジュールの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. エージェントの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Web モニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 03. IT 資産管理と自動化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 03. IT 資産管理と自動化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インベントリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. RC によるリモート制御
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ソフトウェアの自動配布
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. スクリプトとコマンドのリモート実行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. システムのパッチ適用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワーク構成管理（NCM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. IP アドレス管理（IPAM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 計画停止
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. ITSM とのアセット連携
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 04. ユーザーと権限の管理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 04. ユーザーと権限の管理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. グループ、ユーザー、プロファイル、タグ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 外部認証とアクセスの集中化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 高度なセキュリティと可視性（advanced ACL）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 命名とタグ付けのベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. ダッシュボード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. レポート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. レポート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. レポートの概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. 動的レポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. 従来のレポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. 従来のレポートの項目タイプ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ビジネスとサービスのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 集中イベントコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. アラートと通知
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ビジュアルコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. ネットワークトポロジーマップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. インシデント管理 / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 予測分析とキャパシティプランニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. GIS マップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. モバイルアプリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 分散アーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サテライトサーバー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エージェントの自動配布とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 履歴データベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. セルフプロビジョニングの仕組み
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. データベースの最適化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. バックアップと復元
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 高可用性（HA）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 07. セキュリティとモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 07. セキュリティとモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Pandora のセキュリティアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 脆弱性分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ハードニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. セキュリティモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 内部監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 動的 IoC 連携（MISP）と独自ルールの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンプライアンス: NIS2、ISO 27001、ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. セキュアな設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 概要とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. チャットの使い方
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. タスクの自動化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. セキュリティ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoint の全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. コンソールの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. サーバーの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Tentacle の全リファレンス（サーバーとクライアント）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. データベースの暗号化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. クラスターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Discovery プラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. ローカルプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. リモートプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンソール拡張の作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 管理 CLI（pandora_manage）の全リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 高度な自動検出: IPMI とカスタム探索タスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Pandora でのトラブルシューティング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ボリューム分析と大容量環境向けの設計
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9_15" id="__nav_9_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 10. データベース
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 10. データベース
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. データベーススキーマ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. テーブルリファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 11. テクニカル付録
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 11. テクニカル付録
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. PHP バージョンのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 用語集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 新しいサーバーアーキテクチャとの互換性と移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. カスタムコンポーネントによる SNMP および WMI ウィザードの拡張
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Netflow 用の fprobe の設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. LTS 777 から 800 へのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. AI エージェント向けドキュメントガイド
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#クラスターが必要な場合とノードで足りる場合" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        クラスターが必要な場合とノードで足りる場合
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ノードのインストール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ノードのインストール
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ノードのインストール">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#起動前のシステム設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        起動前のシステム設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ヒープそしてコンテナの罠" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ヒープ、そしてコンテナの罠
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-ノードのクラスターを構成する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 ノードのクラスターを構成する
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 ノードのクラスターを構成する">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-3-つのノードにインストールする" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 3 つのノードにインストールする
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-一時的にクラスターを開く" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 一時的にクラスターを開く
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-新しいノードのデータを消して起動する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 新しいノードのデータを消して起動する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-ポートを開く" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. ポートを開く
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-セキュリティを再び有効にする" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. セキュリティを再び有効にする
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#証明書-独自の-ca-とノードごとの証明書" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        証明書: 独自の CA とノードごとの証明書
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="証明書: 独自の CA とノードごとの証明書">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ノードごとに証明書を-1-つコピーではなく" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ノードごとに証明書を 1 つ、コピーではなく
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#各ノードで鍵とリクエストを生成する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        各ノードで鍵とリクエストを生成する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ノード-1-で署名して配る" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ノード 1 で署名して配る
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#余分なものを片づける" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        余分なものを片づける
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opensearchyml-を新しいファイルに向ける" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        opensearch.yml を新しいファイルに向ける
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#共有証明書を使っているクラスターを移行する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        共有証明書を使っているクラスターを移行する
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#アクセスの強化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        アクセスの強化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="アクセスの強化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#admin-のパスワード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        admin のパスワード
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tls-何を交渉し何を交渉しないか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TLS: 何を交渉し、何を交渉しないか
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#公開している範囲" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        公開している範囲
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#クラスターを確認し高可用性を試す" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        クラスターを確認し、高可用性を試す
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#haproxy-による負荷分散" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HAProxy による負荷分散
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-fms-を接続する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora FMS を接続する
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サーバー間のデータ移行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サーバー間のデータ移行
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サーバー間のデータ移行">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#移行元と移行先を準備する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        移行元と移行先を準備する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#フェーズ-1-移行元でスナップショットを取る" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フェーズ 1: 移行元でスナップショットを取る
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#フェーズ-2-移行先で復元する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フェーズ 2: 移行先で復元する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#フェーズ-3-確認する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フェーズ 3: 確認する
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#よくある問題" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        よくある問題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. XML データファイル形式
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 12. よくある質問（FAQ）
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 12. よくある質問（FAQ）
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. この FAQ について
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サーバーとデータベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. エージェントとシステム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Web コンソールとライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. モジュールとネットワーク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. アラートとイベント
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. レポート、ログ、メール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 大規模環境
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 自動化とプラグイン
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. はじめにと認証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. API の規約
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 使用例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エンドポイントリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_4" id="__nav_13_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. エンドポイントリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. API v2 の CLI（pandora-cli）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_6" id="__nav_13_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#クラスターが必要な場合とノードで足りる場合" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        クラスターが必要な場合とノードで足りる場合
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ノードのインストール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ノードのインストール
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ノードのインストール">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#起動前のシステム設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        起動前のシステム設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ヒープそしてコンテナの罠" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ヒープ、そしてコンテナの罠
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-ノードのクラスターを構成する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 ノードのクラスターを構成する
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 ノードのクラスターを構成する">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-3-つのノードにインストールする" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 3 つのノードにインストールする
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-一時的にクラスターを開く" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 一時的にクラスターを開く
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-新しいノードのデータを消して起動する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 新しいノードのデータを消して起動する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-ポートを開く" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. ポートを開く
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-セキュリティを再び有効にする" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. セキュリティを再び有効にする
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#証明書-独自の-ca-とノードごとの証明書" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        証明書: 独自の CA とノードごとの証明書
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="証明書: 独自の CA とノードごとの証明書">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ノードごとに証明書を-1-つコピーではなく" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ノードごとに証明書を 1 つ、コピーではなく
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#各ノードで鍵とリクエストを生成する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        各ノードで鍵とリクエストを生成する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ノード-1-で署名して配る" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ノード 1 で署名して配る
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#余分なものを片づける" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        余分なものを片づける
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#opensearchyml-を新しいファイルに向ける" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        opensearch.yml を新しいファイルに向ける
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#共有証明書を使っているクラスターを移行する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        共有証明書を使っているクラスターを移行する
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#アクセスの強化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        アクセスの強化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="アクセスの強化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#admin-のパスワード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        admin のパスワード
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tls-何を交渉し何を交渉しないか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TLS: 何を交渉し、何を交渉しないか
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#公開している範囲" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        公開している範囲
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#クラスターを確認し高可用性を試す" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        クラスターを確認し、高可用性を試す
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#haproxy-による負荷分散" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HAProxy による負荷分散
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-fms-を接続する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora FMS を接続する
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サーバー間のデータ移行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サーバー間のデータ移行
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サーバー間のデータ移行">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#移行元と移行先を準備する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        移行元と移行先を準備する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#フェーズ-1-移行元でスナップショットを取る" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フェーズ 1: 移行元でスナップショットを取る
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#フェーズ-2-移行先で復元する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フェーズ 2: 移行先で復元する
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#フェーズ-3-確認する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フェーズ 3: 確認する
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#よくある問題" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        よくある問題
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="opensearch-クラスター-セキュリティhaproxy-による負荷分散データ移行">OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行<a class="headerlink" href="#opensearch-クラスター-セキュリティhaproxy-による負荷分散データ移行" title="Permanent link">¶</a></h1>
+<p>OpenSearch のノード 1 つは見た目より持ちこたえます。
+<a href="../../parte-1/1.1-instalacion/#opensearchの要件">インストール</a> の要件を
+満たしていれば、1 GB のデータを 30 日間保持します。問題は最初の月に来るもので
+はなく、そのノードが止まる日、あるいはログが収まらなくなる日にやってきます。
+この付録では、1 ノードから 3 ノードのクラスターへ移る方法、独自の証明書で
+セキュリティを確保する方法、そして履歴を失わずにサーバー間でデータを移す方法を
+説明します。</p>
+<p>ノードのインストール、その要件、コンソールとの接続は
+<a href="../../parte-1/1.1-instalacion/">インストール</a> にあります。ここで付け加えるのは、
+ログと SIEM のエンジンが本番に耐えなければならなくなったときに変わる部分だけ
+です。</p>
+<h2 id="クラスターが必要な場合とノードで足りる場合">クラスターが必要な場合とノードで足りる場合<a class="headerlink" href="#クラスターが必要な場合とノードで足りる場合" title="Permanent link">¶</a></h2>
+<p>ノード 1 つで足りるのは、データが収まり、その停止が痛まない間です。クラスター
+が必要になるのは次の 3 つの条件のどれかに当てはまるときです。1 日のログ量が
+ノード 1 つに収まらなくなった、ノードの喪失で SIEM がデータを失う、あるいは
+サーバーのメンテナンス時間が交渉の余地のないものである、のいずれかです。</p>
+<p>3 ノードあれば 1 つ失っても読み書きを続けられます。2 ノードでは無理です。
+クラスターは誰をリーダーにするかを決めるために過半数を必要とし、2 ノードでは
+同数になります。最小が 3 であるのは、商業的な好みではなく技術的な理由です。</p>
+<table>
+<thead>
+<tr>
+<th>要件</th>
+<th>詳細</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ノード</td>
+<td>高可用性には最低 3 つ。2 ノードのクラスターは 1 つの停止に耐えられない</td>
+</tr>
+<tr>
+<td>ノードあたりのメモリ</td>
+<td>1 インスタンスあたり 8 GB を推奨。データ量に応じて見積もる必要がある</td>
+</tr>
+<tr>
+<td>ノードあたりの CPU</td>
+<td>4 コア</td>
+</tr>
+<tr>
+<td>ディスク</td>
+<td>1 ノードあたり システム用に 50 GB、OpenSearch 用に 100 GB</td>
+</tr>
+<tr>
+<td>スワップ</td>
+<td>すべてのノードで無効</td>
+</tr>
+<tr>
+<td>ポート</td>
+<td>Pandora FMS サーバーとコンソールから <code>9200/TCP</code>、クラスターのノード間で <code>9300/TCP</code></td>
+</tr>
+<tr>
+<td>ノード名</td>
+<td>クラスター内で一意。インストーラーはマシン名を使う</td>
+</tr>
+<tr>
+<td>分離</td>
+<td>OpenSearch、HAProxy、Pandora FMS サーバーは別のマシンに置く</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">クラスターは試験の場ではありません</p>
+<p>クラスターの各ノードはデータのコピーを保持し、投票に参加します。サイジング
+を誤ったノードはおとなしくしていません。他のノードを巻き込みます。</p>
+</div>
+<h2 id="ノードのインストール">ノードのインストール<a class="headerlink" href="#ノードのインストール" title="Permanent link">¶</a></h2>
+<p><a href="../../parte-1/1.1-instalacion/#opensearchのインストール">インストール</a> と同じ
+インストーラーを、ノードごとに 1 回、3 つすべてで同じ <code>CLUSTER_NAME</code> を指定して
+使います。インストーラーは OpenSearch 2.19.5 を導入し、証明書を作成し、セキュリティ
+プラグインを有効にして、<code>admin</code> のパスワードを設定済みの状態にします。</p>
+<div class="highlight"><pre><span></span><code>env<span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span><span class="s1">'pandora_opensearch'</span><span class="w"> </span><span class="se">\</span>
+<span class="nv">OPENSEARCH_PASS</span><span class="o">=</span><span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span><span class="se">\</span>
+bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-SsL<span class="w"> </span>https://pfms.me/pandorafms-opensearch-el<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>クラスターで重要な変数:</p>
+<table>
+<thead>
+<tr>
+<th>変数</th>
+<th>デフォルト値</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CLUSTER_NAME</code></td>
+<td><code>pandora_opensearch</code></td>
+<td><code>cluster.name</code> を書き込む。3 つのノードが共有している必要がある</td>
+</tr>
+<tr>
+<td><code>OPENSEARCH_PASS</code></td>
+<td><code>P4nd0r4!FMS</code></td>
+<td><code>admin</code> ユーザーのパスワード。デフォルト値は公開されているので変更が必要</td>
+</tr>
+<tr>
+<td><code>DNSNAME</code></td>
+<td><code>$HOSTNAME</code></td>
+<td>スクリプトが使う名前</td>
+</tr>
+<tr>
+<td><code>TZ</code></td>
+<td><code>Europe/Madrid</code></td>
+<td>ノードのタイムゾーン</td>
+</tr>
+</tbody>
+</table>
+<p>インストーラーはシステムを確認し、<code>openssl</code> と <code>curl</code> をインストールし、パッケージ
+をダウンロードし、デモ用の設定を削除し、<code>network.host: 0.0.0.0</code>、<code>cluster.name</code>、
+マシン名による <code>node.name</code>、<code>discovery.type: single-node</code> を設定し、
+<code>/etc/opensearch/</code> に証明書を作成し、サービスを起動し、<code>securityadmin.sh</code> で
+<code>admin</code> のパスワードを読み込み、firewalld が動作していれば <code>9200</code> を開きます。</p>
+<h3 id="起動前のシステム設定">起動前のシステム設定<a class="headerlink" href="#起動前のシステム設定" title="Permanent link">¶</a></h3>
+<p>OpenSearch はインデックスにメモリマップを使います。これらの設定がないと、起動
+してデータ量に押しつぶされるまで動き続け、そのときのエラーは何の役にも立つことを
+言いません。</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># メモリマップ: 262144 が推奨値</span>
+sysctl<span class="w"> </span>-w<span class="w"> </span>vm.max_map_count<span class="o">=</span><span class="m">262144</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s1">'vm.max_map_count=262144'</span><span class="w"> </span>&gt;<span class="w"> </span>/etc/sysctl.d/99-opensearch.conf
+
+<span class="c1"># スワップなし。ノードですでに有効な場合は、判断する間は無効にする</span>
+swapoff<span class="w"> </span>-a
+
+<span class="c1"># 開けるファイル数</span>
+cat<span class="w"> </span>&gt;<span class="w"> </span>/etc/security/limits.d/99-opensearch.conf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">opensearch soft nofile 65535</span>
+<span class="s">opensearch hard nofile 65535</span>
+<span class="s">EOF</span>
+</code></pre></div>
+<p>OpenSearch のノードで <em>スワップ</em> を無効にするのは、エンジンがディスクアクセスは
+遅く予測可能であることを前提にしているからです。システムがページングを始めると、
+クラスターは CPU のアラートでは検出できない形で劣化します。</p>
+<div class="admonition note">
+<p class="admonition-title">コンテナでは <code>sysctl</code> を外から触る</p>
+<p>権限のないコンテナの中で <code>sysctl -w vm.max_map_count</code> は
+「permission denied」と返します。値はホストの <code>/etc/sysctl.d/</code> で設定し、
+コンテナはそれを引き継ぎます。</p>
+</div>
+<h3 id="ヒープそしてコンテナの罠">ヒープ、そしてコンテナの罠<a class="headerlink" href="#ヒープそしてコンテナの罠" title="Permanent link">¶</a></h3>
+<p>スクリプトは <code>/etc/opensearch/jvm.options</code> の <code>-Xms1g</code> と <code>-Xmx1g</code> の行を
+コメントアウトします。これで JVM が、見えているメモリからヒープのサイズを決め
+ます。物理マシンではマシンそのものを見ますが、コンテナやメモリ上限のある仮想
+マシンではホストのメモリを見ます。</p>
+<p>クラスターの試験では、3 GiB のコンテナ 3 つがそれぞれ 29,1 GB を見ていました。
+ヒープを固定していなければ、OpenSearch は存在しないメモリを確保しようとし、
+ノードはメモリ不足で落ちていたでしょう。常に 2 つの値を同じに固定し、ノードの
+搭載メモリの半分を超えないようにしてください。</p>
+<div class="highlight"><pre><span></span><code>-Xms1g
+-Xmx1g
+</code></pre></div>
+<h2 id="3-ノードのクラスターを構成する">3 ノードのクラスターを構成する<a class="headerlink" href="#3-ノードのクラスターを構成する" title="Permanent link">¶</a></h2>
+<p>各ノードは個別にインストールされ、1 ノードのクラスターとして残ります。次の手順
+がそれらを 1 つにまとめます。例の名前は <code>node1</code>、<code>node2</code>、<code>node3</code> です。</p>
+<h3 id="1-3-つのノードにインストールする">1. 3 つのノードにインストールする<a class="headerlink" href="#1-3-つのノードにインストールする" title="Permanent link">¶</a></h3>
+<p>同じ <code>CLUSTER_NAME</code> と同じパスワードで:</p>
+<div class="highlight"><pre><span></span><code>env<span class="w"> </span><span class="nv">CLUSTER_NAME</span><span class="o">=</span><span class="s1">'pandora_opensearch'</span><span class="w"> </span><span class="nv">OPENSEARCH_PASS</span><span class="o">=</span><span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span><span class="se">\</span>
+bash<span class="w"> </span>-c<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>curl<span class="w"> </span>-SsL<span class="w"> </span>https://pfms.me/pandorafms-opensearch-el<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<h3 id="2-一時的にクラスターを開く">2. 一時的にクラスターを開く<a class="headerlink" href="#2-一時的にクラスターを開く" title="Permanent link">¶</a></h3>
+<div class="admonition danger">
+<p class="admonition-title">セキュリティを無効にすると、クラスターは開いた状態になります</p>
+<p>この手順はクラスターを認証なしにします。<code>9200</code> に届く者なら誰でも読み書き
+できます。続くのは数分であって数日ではありません。インターネットに公開
+されているサーバーでは行わないでください。</p>
+</div>
+<p><strong>すべての</strong> ノードで <code>/etc/opensearch/opensearch.yml</code> を編集します。</p>
+<ol>
+<li>単一ノードの行をコメントアウトします。</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="c1">#discovery.type: single-node</span>
+</code></pre></div>
+<ol>
+<li>実際の IP と実際のノード名で、次の行を追加します。</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="nt">plugins.security.disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">discovery.seed_hosts</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"&lt;IP_NODE1&gt;"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"&lt;IP_NODE2&gt;"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"&lt;IP_NODE3&gt;"</span><span class="p p-Indicator">]</span>
+<span class="nt">cluster.initial_cluster_manager_nodes</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"node1"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"node2"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"node3"</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<p><code>discovery.seed_hosts</code> には <strong>アドレス</strong> を、<code>cluster.initial_cluster_manager_nodes</code>
+には <strong>ノード名</strong> を入れます。ノード名は <code>node.name</code> にすでに書かれているものです。</p>
+<ol>
+<li>上で説明したとおり、<code>jvm.options</code> でヒープを固定します。3 GiB のノードでは
+   <code>-Xms1g</code> と <code>-Xmx1g</code> です。</li>
+</ol>
+<h3 id="3-新しいノードのデータを消して起動する">3. 新しいノードのデータを消して起動する<a class="headerlink" href="#3-新しいノードのデータを消して起動する" title="Permanent link">¶</a></h3>
+<p>3 つのノードでサービスを停止します。<strong>2 と 3</strong> のノードでデータディレクトリを
+消します。ノード 1 では行いません。そこには <code>admin</code> のパスワードを含むセキュリティ
+インデックスがあります。</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>stop<span class="w"> </span>opensearch<span class="w">          </span><span class="c1"># 3 つのノードで</span>
+rm<span class="w"> </span>-rf<span class="w"> </span>/var/lib/opensearch/*<span class="w">       </span><span class="c1"># node2 と node3 のみ</span>
+systemctl<span class="w"> </span>start<span class="w"> </span>opensearch<span class="w">         </span><span class="c1"># まず node1、次に node2 と node3</span>
+</code></pre></div>
+<p>ノード 1 を起動し、応答を待ってから残りの 2 つを起動します。セキュリティが無効
+なので、平文の HTTP で問い合わせます。</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span><span class="s1">'http://127.0.0.1:9200/_cat/nodes?v'</span>
+curl<span class="w"> </span><span class="s1">'http://127.0.0.1:9200/_cluster/health?pretty'</span>
+</code></pre></div>
+<p>3 つのノードと、<code>cluster_manager</code> 列に 1 つの <code>*</code> が現れるはずです。レプリカの
+割り当て中は状態が <code>yellow</code> のままのことがあります。先に進む前に <code>green</code> を
+待ってください。</p>
+<h3 id="4-ポートを開く">4. ポートを開く<a class="headerlink" href="#4-ポートを開く" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code>firewall-cmd<span class="w"> </span>--zone<span class="o">=</span>public<span class="w"> </span>--add-port<span class="o">=</span><span class="m">9300</span>/tcp<span class="w"> </span>--permanent<span class="w">    </span><span class="c1"># ノード間</span>
+firewall-cmd<span class="w"> </span>--zone<span class="o">=</span>public<span class="w"> </span>--add-port<span class="o">=</span><span class="m">9200</span>/tcp<span class="w"> </span>--permanent<span class="w">    </span><span class="c1"># Pandora FMS から</span>
+firewall-cmd<span class="w"> </span>--reload
+</code></pre></div>
+<p>さらに良いのは、誰にでもポートを開くのではなく、送信元で制限することです。</p>
+<div class="highlight"><pre><span></span><code>firewall-cmd<span class="w"> </span>--permanent<span class="w"> </span>--add-rich-rule<span class="o">=</span><span class="s1">'rule family="ipv4" source address="&lt;IP&gt;" port port="9300" protocol="tcp" accept'</span>
+</code></pre></div>
+<p><code>9300</code> は決してクラスターの外に開きません。ノード間のトランスポート用ポートで、
+ユーザー認証はありません。守るのは証明書です。</p>
+<h3 id="5-セキュリティを再び有効にする">5. セキュリティを再び有効にする<a class="headerlink" href="#5-セキュリティを再び有効にする" title="Permanent link">¶</a></h3>
+<p>各ノードで <code>opensearch.yml</code> から <code>plugins.security.disabled: true</code> を削除します
+（または <code>false</code> にします）。そして、まだ何も追加しないでください。次の手順で、
+クラスターがどの証明書を使うかを決めます。</p>
+<h2 id="証明書-独自の-ca-とノードごとの証明書">証明書: 独自の CA とノードごとの証明書<a class="headerlink" href="#証明書-独自の-ca-とノードごとの証明書" title="Permanent link">¶</a></h2>
+<p>OpenSearch のクラスターは 3 つの層で守られ、ファイルに触る前にこれらを整理して
+おくとよいでしょう。</p>
+<table>
+<thead>
+<tr>
+<th>層</th>
+<th>何を守るか</th>
+<th>設定する場所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>9200</code> の HTTPS</td>
+<td>コンソールと Pandora FMS サーバーの接続</td>
+<td><code>plugins.security.ssl.http.*</code></td>
+</tr>
+<tr>
+<td><code>9300</code> の相互 TLS</td>
+<td>ノード間のトラフィック。各ノードが自身を証明する</td>
+<td><code>plugins.security.ssl.transport.*</code></td>
+</tr>
+<tr>
+<td>ユーザー認証</td>
+<td>誰が問い合わせ、誰が管理するか</td>
+<td><code>internal_users.yml</code> と <code>securityadmin.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p>インストーラーは CA、管理用証明書、ノード用証明書を <code>/etc/opensearch/</code> に残します。
+いずれも ECDSA P-256 で SHA-256 署名、有効期間は 730 日です。クラスターにとって
+は出発点になりますが、ノードの証明書にはマシンの実際の名前が入っておらず、ノード
+同士が話し始めるとそれが問題になります。</p>
+<h3 id="ノードごとに証明書を-1-つコピーではなく">ノードごとに証明書を 1 つ、コピーではなく<a class="headerlink" href="#ノードごとに証明書を-1-つコピーではなく" title="Permanent link">¶</a></h3>
+<p>3 つのノードに証明書を与える方法は 2 つあり、同じ価値ではありません。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>共有証明書</th>
+<th>ノードごとに証明書</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CA と <code>admin</code> の鍵</td>
+<td>すべてのノードにコピー</td>
+<td>ノード 1 のみ</td>
+</tr>
+<tr>
+<td>ノードの鍵</td>
+<td>1 つをすべてにコピー</td>
+<td>各ノードで生成し、外に出ない</td>
+</tr>
+<tr>
+<td>名前の検証</td>
+<td>無効にする必要がある</td>
+<td>有効</td>
+</tr>
+<tr>
+<td><code>nodes_dn</code></td>
+<td>1 つの DN（ノード 1 の DN）</td>
+<td>ノードごとに 1 つの DN</td>
+</tr>
+<tr>
+<td>侵害されたノード</td>
+<td>証明書を署名でき、<code>admin</code> として振る舞い、どのノードにもなりすませる</td>
+<td>自分の ID しか使えない</td>
+</tr>
+</tbody>
+</table>
+<p>ノード 1 の PEM をコピーする方法は動作し、速く終わります。LINCE ガイドが説明して
+いる方法で、ラボには向いています。本番では問題です。CA の鍵が 3 台のマシンに
+残り、クラスター全体が「どれも侵害されない」ことに依存してしまうからです。</p>
+<p><strong>この付録の標準手順は次のとおりです</strong>。ノード 1 から出ない CA と、それで署名
+したノードごとの証明書です。最初の 1 回は手間がかかります（マシンごとに鍵、
+リクエスト、署名）が、それ以降はノードを追加するときにこの 3 つの手順を繰り返す
+だけです。</p>
+<h3 id="各ノードで鍵とリクエストを生成する">各ノードで鍵とリクエストを生成する<a class="headerlink" href="#各ノードで鍵とリクエストを生成する" title="Permanent link">¶</a></h3>
+<p>3 つのノードで、<code>root</code> として。秘密鍵はマシンから出ません。</p>
+<div class="highlight"><pre><span></span><code><span class="nv">H</span><span class="o">=</span><span class="k">$(</span>hostname<span class="k">)</span>
+<span class="nv">IP</span><span class="o">=</span><span class="k">$(</span>hostname<span class="w"> </span>-I<span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $1}'</span><span class="k">)</span>
+<span class="nv">FQDN</span><span class="o">=</span><span class="k">$(</span>getent<span class="w"> </span>hosts<span class="w"> </span><span class="s2">"</span><span class="nv">$IP</span><span class="s2">"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>awk<span class="w"> </span><span class="s1">'{print $2}'</span><span class="k">)</span>
+<span class="nb">cd</span><span class="w"> </span>/etc/opensearch
+openssl<span class="w"> </span>genpkey<span class="w"> </span>-algorithm<span class="w"> </span>EC<span class="w"> </span>-pkeyopt<span class="w"> </span>ec_paramgen_curve:P-256<span class="w"> </span>-out<span class="w"> </span>node-key.pem
+chown<span class="w"> </span>opensearch:opensearch<span class="w"> </span>node-key.pem<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>node-key.pem
+openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-key<span class="w"> </span>node-key.pem<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-subj<span class="w"> </span><span class="s2">"/C=ES/ST=MADRID/L=MADRID/O=PANDORA/OU=IT/CN=</span><span class="nv">$H</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-addext<span class="w"> </span><span class="s2">"subjectAltName=DNS:</span><span class="nv">$H</span><span class="s2">,DNS:</span><span class="nv">$FQDN</span><span class="s2">,IP:</span><span class="nv">$IP</span><span class="s2">"</span><span class="w"> </span>-out<span class="w"> </span>/root/<span class="nv">$H</span>.csr
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">SAN は <code>hostname -f</code> ではありません</p>
+<p>証明書には、ノードの IP に対して <strong>リゾルバーが返す名前</strong> を列挙する必要が
+あります。<code>getent hosts &lt;IP&gt;</code> で得られる名前であって、<code>hostname -f</code> が返す
+ものではありません。試験では <code>hostname -f</code> が <code>node3</code> を返し、リゾルバーは
+<code>node3.incus</code> を返しました。短い名前と IP ではクラスターが組めず、ログに
+<code>No subject alternative DNS name matching &lt;名前&gt; found</code> が繰り返されました。
+クラスターが起動せず、証明書が正しいように見える場合は、まずここを確認して
+ください。</p>
+</div>
+<p>各リクエストをノード 1 に送ります。</p>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>/root/<span class="nv">$H</span>.csr<span class="w"> </span>root@&lt;IP_NODE1&gt;:/root/
+</code></pre></div>
+<h3 id="ノード-1-で署名して配る">ノード 1 で署名して配る<a class="headerlink" href="#ノード-1-で署名して配る" title="Permanent link">¶</a></h3>
+<p>CA を保持するのはノード 1 だけです。自分の分も含めて 3 つのリクエストに署名
+します。</p>
+<div class="highlight"><pre><span></span><code>cat<span class="w"> </span>&gt;<span class="w"> </span>/root/node-ext.cnf<span class="w"> </span><span class="s">&lt;&lt;'EOF'</span>
+<span class="s">basicConstraints=CA:FALSE</span>
+<span class="s">keyUsage=critical,digitalSignature,keyEncipherment</span>
+<span class="s">extendedKeyUsage=serverAuth,clientAuth</span>
+<span class="s">EOF</span>
+
+<span class="nb">cd</span><span class="w"> </span>/etc/opensearch
+<span class="k">for</span><span class="w"> </span>H<span class="w"> </span><span class="k">in</span><span class="w"> </span>node1<span class="w"> </span>node2<span class="w"> </span>node3<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+<span class="w">  </span>openssl<span class="w"> </span>x509<span class="w"> </span>-req<span class="w"> </span>-in<span class="w"> </span>/root/<span class="nv">$H</span>.csr<span class="w"> </span>-CA<span class="w"> </span>root-ca.pem<span class="w"> </span>-CAkey<span class="w"> </span>root-ca-key.pem<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-CAcreateserial<span class="w"> </span>-sha256<span class="w"> </span>-days<span class="w"> </span><span class="m">730</span><span class="w"> </span>-copy_extensions<span class="w"> </span>copy<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>-extfile<span class="w"> </span>/root/node-ext.cnf<span class="w"> </span>-out<span class="w"> </span>/root/<span class="nv">$H</span>.pem
+<span class="k">done</span>
+</code></pre></div>
+<p>各ノードは自分の署名済み証明書と CA の公開部分を受け取ります。それだけです。</p>
+<div class="highlight"><pre><span></span><code>scp<span class="w"> </span>/root/node2.pem<span class="w"> </span>root@&lt;IP_NODE2&gt;:/etc/opensearch/node.pem
+scp<span class="w"> </span>/etc/opensearch/root-ca.pem<span class="w"> </span>root@&lt;IP_NODE2&gt;:/etc/opensearch/
+scp<span class="w"> </span>/root/node3.pem<span class="w"> </span>root@&lt;IP_NODE3&gt;:/etc/opensearch/node.pem
+scp<span class="w"> </span>/etc/opensearch/root-ca.pem<span class="w"> </span>root@&lt;IP_NODE3&gt;:/etc/opensearch/
+cp<span class="w"> </span>/root/node1.pem<span class="w"> </span>/etc/opensearch/node.pem
+</code></pre></div>
+<p>コピーした <code>root-ca.pem</code> は、インストーラーがノード 2 と 3 に作ったものを置き
+換えます。これ以降、クラスターの CA はノード 1 のものだけになり、そのため次の
+手順で他のノードから鍵を消します。</p>
+<h3 id="余分なものを片づける">余分なものを片づける<a class="headerlink" href="#余分なものを片づける" title="Permanent link">¶</a></h3>
+<p>ノード 2 と 3 に CA の鍵や管理用証明書を残してはいけません。残すと、これまでの
+作業が無意味になります。</p>
+<div class="highlight"><pre><span></span><code>chown<span class="w"> </span>opensearch:opensearch<span class="w"> </span>/etc/opensearch/node.pem<span class="w"> </span>/etc/opensearch/root-ca.pem
+chmod<span class="w"> </span><span class="m">644</span><span class="w"> </span>/etc/opensearch/node.pem<span class="w"> </span>/etc/opensearch/root-ca.pem
+rm<span class="w"> </span>-f<span class="w"> </span>/etc/opensearch/node1.pem<span class="w"> </span>/etc/opensearch/node1-key.pem<span class="w"> </span>/root/*.csr
+
+<span class="c1"># node2 と node3 のみ</span>
+rm<span class="w"> </span>-f<span class="w"> </span>/etc/opensearch/root-ca-key.pem<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span><span class="se">\</span>
+<span class="w">      </span>/etc/opensearch/admin-key.pem<span class="w"> </span>/etc/opensearch/root-ca.srl
+</code></pre></div>
+<p>ノード 1 では <code>ls /etc/opensearch/*.pem</code> が 6 つのファイルを表示します。他の
+2 つでは 3 つ、<code>node.pem</code>、<code>node-key.pem</code>、<code>root-ca.pem</code> です。</p>
+<h3 id="opensearchyml-を新しいファイルに向ける"><code>opensearch.yml</code> を新しいファイルに向ける<a class="headerlink" href="#opensearchyml-を新しいファイルに向ける" title="Permanent link">¶</a></h3>
+<p>各ノードで、インストーラーの証明書のパスを置き換え、ノードごとに 1 つの DN を
+宣言します。</p>
+<div class="highlight"><pre><span></span><code>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s|/etc/opensearch/node1.pem|/etc/opensearch/node.pem|; s|/etc/opensearch/node1-key.pem|/etc/opensearch/node-key.pem|'</span><span class="w"> </span>/etc/opensearch/opensearch.yml
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="nt">plugins.security.nodes_dn</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'CN=node1,OU=IT,O=PANDORA,L=MADRID,ST=MADRID,C=ES'</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'CN=node2,OU=IT,O=PANDORA,L=MADRID,ST=MADRID,C=ES'</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'CN=node3,OU=IT,O=PANDORA,L=MADRID,ST=MADRID,C=ES'</span>
+</code></pre></div>
+<p><code>plugins.security.authcz.admin_dn</code> はそのままにします。この DN は管理用証明書の
+もので、引き続きノード 1 にだけあります。そして
+<code>enforce_hostname_verification: false</code> は追加しません。ノードごとの証明書では、
+デフォルトの検証がまさに望ましいものです。</p>
+<p>順番に再起動して確認します。</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>restart<span class="w"> </span>opensearch<span class="w">       </span><span class="c1"># node1、次に node2 と node3</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cat/nodes?v'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cluster/health?pretty'</span>
+</code></pre></div>
+<h3 id="共有証明書を使っているクラスターを移行する">共有証明書を使っているクラスターを移行する<a class="headerlink" href="#共有証明書を使っているクラスターを移行する" title="Permanent link">¶</a></h3>
+<p>ノード 1 の PEM をコピーして組んだクラスターなら、1 回の停止でデータを失わずに
+ノードごとの方式へ移れます。まず各ノードの設定をコピーします。
+<code>cp -a /etc/opensearch /root/opensearch-etc.bak</code>。</p>
+<ol>
+<li>3 つのノードで OpenSearch を停止します。</li>
+<li>上とまったく同じように、鍵とリクエストを生成し、署名し、配り、片づけます。
+   ここでは片づけが二重に重要です。すべてのノードから <code>node1.pem</code> と
+   <code>node1-key.pem</code> を消し、ノード 2 と 3 から CA と <code>admin</code> の証明書を消します。</li>
+<li>上のように <code>opensearch.yml</code> を編集し、さらに共有証明書のためだけに存在した
+   行を削除します。</li>
+</ol>
+<div class="highlight"><pre><span></span><code>sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'/^plugins.security.ssl.transport.enforce_hostname_verification: false/d'</span><span class="w"> </span>/etc/opensearch/opensearch.yml
+</code></pre></div>
+<ol>
+<li>ノード 1 を起動し、その後に残りの 2 つを起動します。データは消しません。
+   セキュリティインデックスと <code>admin</code> のパスワードはそのまま残ります。</li>
+<li>前の手順と同じように検証します。</li>
+</ol>
+<p>侵害されたノードが古い CA を使えたと考える必要がある場合は、この道ではあり
+ません。ノード 1 で新しい CA を発行し、それでノードの証明書に署名し、
+<code>securityadmin.sh</code> で <code>admin</code> の証明書を作り直す必要があります。この変種は
+試験していません。</p>
+<h2 id="アクセスの強化">アクセスの強化<a class="headerlink" href="#アクセスの強化" title="Permanent link">¶</a></h2>
+<p>ここまではノードの身元を守ってきました。残るのは入口を守るものです。パスワード、
+プロトコル、公開している範囲です。これらはクラスターを起動するためには必要なく、
+だからこそ忘れられます。</p>
+<h3 id="admin-のパスワード"><code>admin</code> のパスワード<a class="headerlink" href="#admin-のパスワード" title="Permanent link">¶</a></h3>
+<p>インストーラーのデフォルトのパスワードはこの付録自体に載っているので、何も守って
+いません。変更はノード 1 から行います。管理用証明書があるのはそこだけです。</p>
+<div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">OPENSEARCH_JAVA_HOME</span><span class="o">=</span>/usr/share/opensearch/jdk
+/usr/share/opensearch/plugins/opensearch-security/tools/hash.sh<span class="w"> </span>-p<span class="w"> </span><span class="s1">'&lt;新しいパスワード&gt;'</span>
+</code></pre></div>
+<p>ハッシュは <code>securityadmin.sh</code> で <code>internal_users.yml</code> に適用し、その後 Pandora FMS
+コンソールの画面でパスワードを更新します。Pandora のデータベースのパスワードを
+使い回さないでください。片方が漏れたとき、もう片方も漏れてほしくないはずです。</p>
+<div class="admonition note">
+<p class="admonition-title">パスワードはセキュリティインデックスにあります</p>
+<p><strong>すべての</strong> ノードのデータディレクトリを削除すると、セキュリティインデックス
+が消え、パスワードも消えます。ノード 1 から、インストーラーのパスワード設定の
+手順を再実行してください。</p>
+</div>
+<h3 id="tls-何を交渉し何を交渉しないか">TLS: 何を交渉し、何を交渉しないか<a class="headerlink" href="#tls-何を交渉し何を交渉しないか" title="Permanent link">¶</a></h3>
+<p>OpenSearch はデフォルトで TLS 1.2 と 1.3 を幅広い暗号スイートで受け付けます。
+絞るのは安くつき、もう誰も受け入れるべきでない暗号をテーブルから外せます。でき
+たばかりのインストールでは、このブロックがなければ <code>9200</code> は
+<code>ECDHE-ECDSA-AES128-SHA</code> のような CBC スイートを交渉します。</p>
+<div class="admonition warning">
+<p class="admonition-title">証明書の後で適用する。前ではない</p>
+<p>リストのスイートは <code>ECDHE_ECDSA</code> で、ECDSA 証明書とでしか交渉されません。
+まだインストーラーの RSA 証明書を使っている古いインストールに適用すると、
+<code>9200</code> は再起動後に接続を受け付けなくなります。その場合は同等の
+<code>ECDHE_RSA</code> を使ってください。</p>
+</div>
+<div class="highlight"><pre><span></span><code><span class="nt">plugins.security.ssl.http.enabled_protocols</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"TLSv1.3"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"TLSv1.2"</span><span class="p p-Indicator">]</span>
+<span class="nt">plugins.security.ssl.http.enabled_ciphers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_128_GCM_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_CHACHA20_POLY1305_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256</span>
+<span class="nt">plugins.security.ssl.transport.enabled_protocols</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"TLSv1.3"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"TLSv1.2"</span><span class="p p-Indicator">]</span>
+<span class="nt">plugins.security.ssl.transport.enabled_ciphers</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_AES_128_GCM_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_CHACHA20_POLY1305_SHA256</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256</span>
+</code></pre></div>
+<p>ブロックを <code>http</code> と <code>transport</code> の両方に繰り返しているのは、別の 2 つの接続で
+あり、別々に設定するからです。リストのスイートは AEAD で、CBC を使うものは
+ありません。<code>ECDHE_ECDSA</code> なのは証明書が ECDSA だからで、RSA 証明書なら同等の
+<code>ECDHE_RSA</code> を使う必要があります。</p>
+<p>このセットは Pandora FMS の認証が要求するものと一致しますが、似ているのはそこ
+までです。ここでは技術的な判断で提案しているのであって、インストーラーの特別
+なモードが必要だからではありません。認証を受ける人は、完全なセットとその根拠を
+認証のドキュメントで見つけられます。</p>
+<h3 id="公開している範囲">公開している範囲<a class="headerlink" href="#公開している範囲" title="Permanent link">¶</a></h3>
+<ul>
+<li><code>9300</code> はノード間のみ。クラスターの外からは決して開けない。</li>
+<li><code>9200</code> は Pandora FMS のサーバーとコンソールから、そしてロードバランサーが
+  あるならそこからのみ。</li>
+<li>HAProxy の統計ページ（後述）には独自の認証情報があり、<code>9200</code> とは別のポート
+  で、見る予定がなければ止めておく。</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">どれもバックアップの代わりにはなりません</p>
+<p>きちんと守られたクラスターでも、誰かがインデックスを消せばデータは失われ
+ます。ログのバックアップは
+<a href="#サーバー間のデータ移行">データ移行</a> の節に、システムの残りのバックアップは
+<a href="../../parte-6/6.8-backup-y-restore/">バックアップとリストア</a> にあります。</p>
+</div>
+<h2 id="クラスターを確認し高可用性を試す">クラスターを確認し、高可用性を試す<a class="headerlink" href="#クラスターを確認し高可用性を試す" title="Permanent link">¶</a></h2>
+<p>クラスターが構成され、セキュリティが有効になったら、これが最低限のチェックです。</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>is-active<span class="w"> </span>opensearch
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span>https://127.0.0.1:9200
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cat/nodes?v'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{http_code}\n'</span><span class="w"> </span>-u<span class="w"> </span>admin:mal<span class="w"> </span>https://127.0.0.1:9200<span class="w">   </span><span class="c1"># 401</span>
+
+<span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="m">127</span>.0.0.1:9200<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>x509<span class="w"> </span>-noout<span class="w"> </span>-text<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'NIST CURVE'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="m">127</span>.0.0.1:9200<span class="w"> </span>-tls1_2<span class="w"> </span>-brief<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'protocol version|ciphersuite'</span>
+<span class="nb">echo</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>openssl<span class="w"> </span>s_client<span class="w"> </span>-connect<span class="w"> </span><span class="m">127</span>.0.0.1:9200<span class="w"> </span>-tls1_3<span class="w"> </span>-brief<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-iE<span class="w"> </span><span class="s1">'protocol version|ciphersuite'</span>
+</code></pre></div>
+<p>誤ったパスワードで <code>401</code>、<code>-GCM-</code> のスイートで <code>TLSv1.2</code>、そして <code>TLSv1.3</code> を
+期待してください。TLS 1.0 や 1.1 では何も返らないはずです。これらは交渉の段階に
+も達しません。証明書とスイートの確認は、ノード間で話す <code>9300</code> に対しても繰り
+返してください。</p>
+<div class="admonition note">
+<p class="admonition-title">バージョンを読むのに <code>grep '^New,'</code> を使わないでください</p>
+<p>OpenSSL 3.5 では、実際には TLS 1.2 のセッションでその行が <code>TLSv1.0</code> を出力
+します。レコードの旧来のバージョンフィールドを表示するからです。判断すべき
+は <code>-brief</code> で出る <code>Protocol version:</code> の行です。<code>New,</code> で判断すると、実際
+に起きていることの正反対の結論に至ります。</p>
+</div>
+<p>クラスターが <code>green</code> であることは、停止に耐える証明にはなりません。こちらが
+証明です。</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># 各ノードにコピーを持つテスト用インデックス</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span>-XPUT<span class="w"> </span>https://127.0.0.1:9200/clustertest<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"settings":{"number_of_shards":1,"number_of_replicas":2}}'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span>-XPOST<span class="w"> </span><span class="s1">'https://127.0.0.1:9200/clustertest/_doc?refresh=true'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span>-d<span class="w"> </span><span class="s1">'{"msg":"ha-test"}'</span>
+curl<span class="w"> </span>-sk<span class="w"> </span>-u<span class="w"> </span>admin:<span class="s1">'&lt;パスワード&gt;'</span><span class="w"> </span><span class="s1">'https://127.0.0.1:9200/_cat/shards/clustertest?v'</span>
+</code></pre></div>
+<p><em>cluster manager</em> になっているノードを停止します。別のノードから見ると、新しい
+manager が選ばれ、状態は 2 ノードで <code>yellow</code> になり、読み書きは続きます。
+プライマリ <em>シャード</em> が同じノードにあった場合は、さらにレプリカがプライマリに
+なります。別のノードにあった場合は、<em>シャード</em> の配分を確認するためにそのノード
+を停止することを繰り返してください。この 2 つの役割は一致するとは限りません。
+停止したノードを再び起動すると、3 つすべてにドキュメントがある <code>green</code> に戻り
+ます。終わったらテスト用のインデックスを削除します:
+<code>curl -sk -u admin:'&lt;パスワード&gt;' -XDELETE https://127.0.0.1:9200/clustertest</code>。</p>
+<h2 id="haproxy-による負荷分散">HAProxy による負荷分散<a class="headerlink" href="#haproxy-による負荷分散" title="Permanent link">¶</a></h2>
+<p>3 ノードのクラスターはすでに冗長ですが、コンソールが指定できるのは 1 つの
+アドレスだけです。HAProxy はそのアドレスを 3 つのノードの前に置き、リクエストを
+分散し、応答しなくなったノードを外し、暗号化の単一の入口になります。専用の
+マシンに置きます。ロードバランサーが落ちると、クラスターが完璧でもコンソールは
+ログエンジンを失います。</p>
+<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>haproxy
+cp<span class="w"> </span>/etc/haproxy/haproxy.cfg<span class="w"> </span>/etc/haproxy/haproxy.default
+</code></pre></div>
+<p>最小限の設定を <code>/etc/haproxy/haproxy.cfg</code> に書きます。</p>
+<div class="highlight"><pre><span></span><code>global
+    log /dev/log local1 notice
+    maxconn 4096
+    user haproxy
+    group haproxy
+    daemon
+    tune.ssl.default-dh-param 2048
+
+defaults
+    log     global
+    mode    http
+    option  dontlognull
+    timeout connect 5s
+    timeout client  30s
+    timeout server  30s
+    retries 3
+
+frontend opensearch_frontend
+    bind *:9200 ssl crt /etc/haproxy/certs/haproxy.pem
+    default_backend opensearch_backend
+
+backend opensearch_backend
+    balance roundrobin
+    server node1 &lt;IP_NODE1&gt;:9200 ssl verify none check
+    server node2 &lt;IP_NODE2&gt;:9200 ssl verify none check
+    server node3 &lt;IP_NODE3&gt;:9200 ssl verify none check
+
+listen stats
+    bind *:8404
+    stats enable
+    stats uri /haproxy?stats
+    stats refresh 10s
+    stats auth admin:&lt;パスワード&gt;
+</code></pre></div>
+<p><code>ssl verify none</code> は、HAProxy がノードとの通信を暗号化するが、その証明書は検証
+しないという意味です。ノードごとの証明書を使っていれば、CA を指定して検証を
+有効にできますが、ラボでは割に合わないので、例ではそのままにしています。
+<code>check</code> が負荷分散を役に立つものにします。これがなければ、HAProxy は停止した
+ノードにもリクエストを送り続けます。</p>
+<p>HAProxy の証明書は、鍵と証明書をまとめた 1 つの PEM ファイルにします。</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/etc/haproxy/certs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>/etc/haproxy/certs
+openssl<span class="w"> </span>req<span class="w"> </span>-x509<span class="w"> </span>-nodes<span class="w"> </span>-days<span class="w"> </span><span class="m">365</span><span class="w"> </span>-newkey<span class="w"> </span>rsa:2048<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-keyout<span class="w"> </span>haproxy.key<span class="w"> </span>-out<span class="w"> </span>haproxy.crt<span class="w"> </span>-subj<span class="w"> </span><span class="s2">"/CN=haproxy.local"</span>
+cat<span class="w"> </span>haproxy.key<span class="w"> </span>haproxy.crt<span class="w"> </span>&gt;<span class="w"> </span>haproxy.pem
+systemctl<span class="w"> </span>restart<span class="w"> </span>haproxy
+</code></pre></div>
+<p>本番では、その証明書は信頼された CA が発行します。Pandora FMS のコンソールが
+見るのはその証明書です。配分は HAProxy のマシンから確認します。
+<code>https://127.0.0.1:9200/</code> への 2 回続けての呼び出しが、同じノードを返すとは
+限りません。統計ページは
+<code>http://&lt;HAPROXY の IP&gt;:8404/haproxy?stats</code> にあり、各ノードの状態を表示します。
+見る予定がなければ <code>listen stats</code> ブロックをコメントアウトし、ポートを閉じます。</p>
+<div class="admonition note">
+<p class="admonition-title">HAProxy と Keepalived は別物です</p>
+<p>HAProxy は負荷を分散します。Keepalived はロードバランサー自身に高可用性を
+与えるもので、プライマリが故障したときにマシン間を移動する仮想 IP を使い
+ます。ロードバランサーが単一障害点なら、両方が必要です。</p>
+</div>
+<h2 id="pandora-fms-を接続する">Pandora FMS を接続する<a class="headerlink" href="#pandora-fms-を接続する" title="Permanent link">¶</a></h2>
+<p>接続はコンソールから行い、順序が重要です。</p>
+<ol>
+<li><strong>管理 → セットアップ → ライセンス</strong> で <strong>Pandora SIEM</strong> のライセンスを
+   インストールします。</li>
+<li><strong>セットアップ → ログコレクター</strong>：有効にし、いずれかのノードまたは
+   ロードバランサーの IP、ポート <code>9200</code>、<em>HTTPS を使用</em>、ユーザー <code>admin</code> とその
+   パスワードを設定して <strong>更新</strong> を押します。</li>
+<li><strong>セットアップ → SIEM</strong>：同じデータで有効にし、<strong>更新</strong> を押します。</li>
+</ol>
+<p>この 2 つの <strong>更新</strong> は設定を保存するフォームではありません。OpenSearch に
+<em>パイプライン</em> <code>add_queue_timestamp</code> とインデックステンプレート <code>pandorafms</code> を
+作成します。SIEM サーバーは、その <em>パイプライン</em> が追加する <code>queue_timestamp</code>
+フィールドでログを見つけます。テンプレートが存在しないと何も処理しません。</p>
+<div class="admonition danger">
+<p class="admonition-title">手動で <em>トークン</em> を書いてコレクターを有効にしないでください</p>
+<p>画面を飛ばしてデータベースに <em>トークン</em> を書き込むと、ログは
+<code>queue_timestamp</code> なしでインデックスされ、SIEM はそれを決して処理しません。
+OpenSearch は 1 日ごとにインデックスを作り、テンプレートは新しいインデックス
+にしか影響しないので、本番ではそのログが翌日まで復旧しません。最初のログを
+送る前に、2 つの <strong>更新</strong> を行ってください。</p>
+</div>
+<p>表示されるインデックスは、ログが <code>pandorafms-&lt;識別子&gt;-&lt;日付&gt;</code>、SIEM が処理する
+ものが <code>siem-pandorafms-decoded-*</code> と <code>siem-pandorafms-events-*</code> です。クラスター
+ではどのノードを指定しても構いません。すべてが <code>9200</code> で応答します。</p>
+<p><em>シャード</em> とレプリカの配分は、テンプレートを手で作るのではなくコンソールで
+調整します。3 ノードなら、3 つの <em>シャード</em> と 2 つのレプリカが正解です。各
+シャードのコピーが各ノードに 1 つずつ置かれます。</p>
+<h2 id="サーバー間のデータ移行">サーバー間のデータ移行<a class="headerlink" href="#サーバー間のデータ移行" title="Permanent link">¶</a></h2>
+<p>履歴をある OpenSearch から別のものへ移すには、ファイルシステムの <em>スナップショット</em>
+を使います。サーバーの入れ替え、クラスターの作り直し、ログを新しい環境へ持ち出す
+のに使えます。</p>
+<h3 id="移行元と移行先を準備する">移行元と移行先を準備する<a class="headerlink" href="#移行元と移行先を準備する" title="Permanent link">¶</a></h3>
+<p>両方のサーバーで、<code>/etc/opensearch/opensearch.yml</code> に <em>バックアップ</em> のディレクトリ
+を宣言して再起動します。</p>
+<div class="highlight"><pre><span></span><code><span class="nt">path.repo</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"/var/backups/opensearch"</span><span class="p p-Indicator">]</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>restart<span class="w"> </span>opensearch
+</code></pre></div>
+<h3 id="フェーズ-1-移行元でスナップショットを取る">フェーズ 1: 移行元でスナップショットを取る<a class="headerlink" href="#フェーズ-1-移行元でスナップショットを取る" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/var/backups/opensearch
+rm<span class="w"> </span>-rf<span class="w"> </span>/var/backups/opensearch/*
+chown<span class="w"> </span>-R<span class="w"> </span>opensearch:opensearch<span class="w"> </span>/var/backups/opensearch/
+chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">775</span><span class="w"> </span>/var/backups/opensearch/
+</code></pre></div>
+<p>リポジトリを登録し、全体の <em>スナップショット</em> を実行します。</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration"</span><span class="w"> </span>-u<span class="w"> </span><span class="s1">'admin:&lt;パスワード&gt;'</span><span class="w"> </span>-k
+curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-u<span class="w"> </span><span class="s1">'admin:&lt;パスワード&gt;'</span><span class="w"> </span>-k<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"type":"fs","settings":{"location":"/var/backups/opensearch","compress":true}}'</span>
+
+curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration/migration?wait_for_completion=true"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-u<span class="w"> </span><span class="s1">'admin:&lt;パスワード&gt;'</span><span class="w"> </span>-k<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"indices":"*","include_global_state":true}'</span>
+</code></pre></div>
+<p><code>wait_for_completion=true</code> を付けると、完了まで端末が待ちます。その後、固めて
+送ります。</p>
+<div class="highlight"><pre><span></span><code>du<span class="w"> </span>-sh<span class="w"> </span>/var/backups/opensearch/
+tar<span class="w"> </span>-czvf<span class="w"> </span>/tmp/opensearch_migration.tar.gz<span class="w"> </span>-C<span class="w"> </span>/var/backups/opensearch<span class="w"> </span>.
+scp<span class="w"> </span>/tmp/opensearch_migration.tar.gz<span class="w"> </span>root@&lt;移行先<span class="w"> </span>IP&gt;:/tmp/
+</code></pre></div>
+<h3 id="フェーズ-2-移行先で復元する">フェーズ 2: 移行先で復元する<a class="headerlink" href="#フェーズ-2-移行先で復元する" title="Permanent link">¶</a></h3>
+<p>ログエンジンに触る前に Pandora FMS サーバーを停止します。そうしないと、コンソール
+はインデックスが消えていく OpenSearch へ問い合わせを続けます。</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>stop<span class="w"> </span>pandora_server
+
+mkdir<span class="w"> </span>-p<span class="w"> </span>/var/backups/opensearch
+rm<span class="w"> </span>-rf<span class="w"> </span>/var/backups/opensearch/*
+tar<span class="w"> </span>-xzvf<span class="w"> </span>/tmp/opensearch_migration.tar.gz<span class="w"> </span>-C<span class="w"> </span>/var/backups/opensearch/
+chown<span class="w"> </span>-R<span class="w"> </span>opensearch:opensearch<span class="w"> </span>/var/backups/opensearch/
+chmod<span class="w"> </span>-R<span class="w"> </span><span class="m">755</span><span class="w"> </span>/var/backups/opensearch/
+</code></pre></div>
+<p>同じリポジトリを登録し、デフォルトのインデックスを削除して復元します。</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>PUT<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-u<span class="w"> </span><span class="s1">'admin:&lt;パスワード&gt;'</span><span class="w"> </span>-k<span class="w"> </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"type":"fs","settings":{"location":"/var/backups/opensearch","compress":true}}'</span>
+
+curl<span class="w"> </span>-X<span class="w"> </span>DELETE<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"https://localhost:9200/pandorafms-*,.opensearch-observability,.plugins-ml-config,security-auditlog-*,top_queries-*,.opensearch-sap-*"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span>--key<span class="w"> </span>/etc/opensearch/admin-key.pem<span class="w"> </span>-k
+
+curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="s2">"https://localhost:9200/_snapshot/migration/migration/_restore"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span>--key<span class="w"> </span>/etc/opensearch/admin-key.pem<span class="w"> </span>-k<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s2">"Content-Type: application/json"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"indices":"*,-.opendistro_security","include_global_state":true,"partial":false}'</span>
+</code></pre></div>
+<p>復元は <code>{"accepted":true}</code> と応答する必要があります。
+<code>-.opendistro_security</code> の <code>-</code> は些細なことではありません。このインデックスを
+復元すると、セキュリティプラグインが自分自身をブロックし、ノードが
+<code>securityadmin.sh</code> に応答しなくなります。この付録のクラスターはノードごとの
+証明書で動いており、管理用証明書はノード 1 にしかないため、コマンドは管理用
+証明書を使っています。</p>
+<h3 id="フェーズ-3-確認する">フェーズ 3: 確認する<a class="headerlink" href="#フェーズ-3-確認する" title="Permanent link">¶</a></h3>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>GET<span class="w"> </span><span class="s2">"https://localhost:9200/_cat/indices?v"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--cert<span class="w"> </span>/etc/opensearch/admin.pem<span class="w"> </span>--key<span class="w"> </span>/etc/opensearch/admin-key.pem<span class="w"> </span>-k
+systemctl<span class="w"> </span>start<span class="w"> </span>pandora_server
+</code></pre></div>
+<p>インデックスがドキュメントとともに現れ、コンソールが再びログを表示するはずです。</p>
+<h2 id="よくある問題">よくある問題<a class="headerlink" href="#よくある問題" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>症状</th>
+<th>よくある原因</th>
+<th>確認するもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>クラスターが組めない</td>
+<td><code>9300</code> が届かない、<code>cluster.name</code> が異なる、ノード名の重複、<code>initial_cluster_manager_nodes</code> の誤記</td>
+<td>ノード間の疎通、各 <code>opensearch.yml</code> の 3 つの値、<code>/var/log/opensearch/&lt;CLUSTER_NAME&gt;.log</code></td>
+</tr>
+<tr>
+<td>クラスターが <code>yellow</code> のまま <code>green</code> にならない</td>
+<td>ディスク使用率が 85 % 超。OpenSearch はレプリカを割り当てない。コンテナではホストのディスクを読んでいる可能性がある</td>
+<td><code>_cluster/allocation/explain</code> が <code>disk_threshold</code> と言う。<code>df -h</code> と割り当てのウォーターマークを見る</td>
+</tr>
+<tr>
+<td><code>No subject alternative DNS name matching</code></td>
+<td>SAN に <code>getent hosts &lt;IP&gt;</code> が返す名前が入っていない</td>
+<td><code>DNS:$H,DNS:$FQDN,IP:$IP</code> で証明書を作り直す</td>
+</tr>
+<tr>
+<td>ノードが参加せず、前のクラスターのデータを持っている</td>
+<td>そのデータディレクトリが別のクラスターのもの</td>
+<td>停止して <code>/var/lib/opensearch/*</code> を空にする</td>
+</tr>
+<tr>
+<td><code>admin</code> のパスワードを失った</td>
+<td>すべてのノードのデータディレクトリを削除した</td>
+<td>ノード 1 から <code>securityadmin.sh</code> でパスワードの手順を再実行する</td>
+</tr>
+<tr>
+<td>OpenSearch が理由を言わずに落ちる</td>
+<td>コンテナ内でヒープが未固定、またはメモリの半分を超えている</td>
+<td><code>jvm.options</code> の <code>-Xms</code> と <code>-Xmx</code></td>
+</tr>
+<tr>
+<td>サービスは動くがコンソールにログが出ない</td>
+<td>2 つの <strong>更新</strong> のどちらかを飛ばした、または <em>トークン</em> でコレクターを有効にした</td>
+<td><strong>ログコレクター</strong> と <strong>SIEM</strong> を繰り返し、<code>pandorafms</code> テンプレートを確認する</td>
+</tr>
+<tr>
+<td>HAProxy が停止したノードに送り続ける</td>
+<td><code>server</code> の行に <code>check</code> がない</td>
+<td><code>backend</code> ブロックと統計ページ</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

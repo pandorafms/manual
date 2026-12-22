@@ -1,0 +1,7961 @@
+<!DOCTYPE html><html lang="ja" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Pandora FMS 製品ドキュメント">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ja/parte-9/9.7-creacion-de-plugins-de-discovery/">
+      
+      
+        <link rel="prev" href="../9.6-monitorizacion-de-clusters/">
+      
+      
+        <link rel="next" href="../9.8-creacion-de-plugins-locales/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="fr">
+        
+          <link rel="alternate" href="../../../ru/parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="ru">
+        
+          <link rel="alternate" href="./" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>7. Discovery プラグインの作成 - Pandora FMS — 製品ドキュメント</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#discovery-プラグインの作成" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>作成中です。</strong>このドキュメントは現在作成中で、内容が
+      不完全であったり、予告なく変更されたりする場合があります。
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    現在有効なバージョンではないものを表示しています（最後に公開された
+    バージョンより古いバージョンです）。
+    <a href="../../../..">
+      <strong>最後に公開されたバージョンを見る。</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-header__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — 製品ドキュメント
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              7. Discovery プラグインの作成
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ダークモードに切り替える" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替える" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ライトモードに切り替える" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替える" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="言語切り替え">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ru/parte-9/9.7-creacion-de-plugins-de-discovery/" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-nav__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — 製品ドキュメント
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 01. クイックスタート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 01. クイックスタート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 概要とアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. バージョンとサポートのポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. アップデート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoints によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 認証情報マネージャー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Discovery による自動モニタリングと検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Host &amp; Devices によるネットワーク検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. コンソールタスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワークのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. SNMP トラップのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. NetFlow トラフィックのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. コレクション
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. モニタリングポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. アプリケーションのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. コンテナとオーケストレーターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ユーザーエクスペリエンス（UX）のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. クラウド環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. 仮想化環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. IoT のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. API のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. ログの収集とモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. モジュールの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. エージェントの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Web モニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 03. IT 資産管理と自動化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 03. IT 資産管理と自動化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インベントリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. RC によるリモート制御
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ソフトウェアの自動配布
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. スクリプトとコマンドのリモート実行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. システムのパッチ適用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワーク構成管理（NCM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. IP アドレス管理（IPAM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 計画停止
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. ITSM とのアセット連携
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 04. ユーザーと権限の管理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 04. ユーザーと権限の管理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. グループ、ユーザー、プロファイル、タグ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 外部認証とアクセスの集中化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 高度なセキュリティと可視性（advanced ACL）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 命名とタグ付けのベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. ダッシュボード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. レポート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. レポート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. レポートの概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. 動的レポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. 従来のレポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. 従来のレポートの項目タイプ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ビジネスとサービスのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 集中イベントコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. アラートと通知
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ビジュアルコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. ネットワークトポロジーマップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. インシデント管理 / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 予測分析とキャパシティプランニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. GIS マップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. モバイルアプリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 分散アーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サテライトサーバー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エージェントの自動配布とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 履歴データベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. セルフプロビジョニングの仕組み
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. データベースの最適化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. バックアップと復元
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 高可用性（HA）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 07. セキュリティとモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 07. セキュリティとモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Pandora のセキュリティアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 脆弱性分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ハードニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. セキュリティモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 内部監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 動的 IoC 連携（MISP）と独自ルールの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンプライアンス: NIS2、ISO 27001、ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. セキュアな設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 概要とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. チャットの使い方
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. タスクの自動化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. セキュリティ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoint の全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. コンソールの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. サーバーの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Tentacle の全リファレンス（サーバーとクライアント）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. データベースの暗号化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. クラスターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Discovery プラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Discovery プラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#disco-パッケージとは何か何ではないか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .disco パッケージとは何か、何ではないか
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#要件" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        要件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#パッケージの構造" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        パッケージの構造
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#discovery_definitionini-ファイル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        discovery_definition.ini ファイル
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="discovery_definition.ini ファイル">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#discovery_extension_definition-ブロック" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        discovery_extension_definition ブロック
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#サーバーのマクロ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サーバーのマクロ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#設定ステップconfig_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        設定ステップ（config_steps）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#フォームのフィールドcustom_fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フォームのフィールド（custom_fields）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-のデータを使うセレクター" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora のデータを使うセレクター
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#独自のセレクターとツリー" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        独自のセレクターとツリー
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#一時ファイルtempfile_confs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一時ファイル（tempfile_confs）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#スクリプトの出力" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        スクリプトの出力
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#完全な例" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        完全な例
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インストールテストデバッグ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インストール、テスト、デバッグ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ベストプラクティスとよくあるエラー" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ベストプラクティスとよくあるエラー
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. ローカルプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. リモートプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンソール拡張の作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 管理 CLI（pandora_manage）の全リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 高度な自動検出: IPMI とカスタム探索タスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Pandora でのトラブルシューティング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ボリューム分析と大容量環境向けの設計
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9_15" id="__nav_9_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 10. データベース
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 10. データベース
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. データベーススキーマ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. テーブルリファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 11. テクニカル付録
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 11. テクニカル付録
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. PHP バージョンのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 用語集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 新しいサーバーアーキテクチャとの互換性と移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. カスタムコンポーネントによる SNMP および WMI ウィザードの拡張
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Netflow 用の fprobe の設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. LTS 777 から 800 へのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. AI エージェント向けドキュメントガイド
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. XML データファイル形式
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 12. よくある質問（FAQ）
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 12. よくある質問（FAQ）
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. この FAQ について
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サーバーとデータベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. エージェントとシステム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Web コンソールとライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. モジュールとネットワーク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. アラートとイベント
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. レポート、ログ、メール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 大規模環境
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 自動化とプラグイン
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. はじめにと認証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. API の規約
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 使用例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エンドポイントリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_4" id="__nav_13_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. エンドポイントリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. API v2 の CLI（pandora-cli）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_6" id="__nav_13_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#disco-パッケージとは何か何ではないか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        .disco パッケージとは何か、何ではないか
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#要件" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        要件
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#パッケージの構造" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        パッケージの構造
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#discovery_definitionini-ファイル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        discovery_definition.ini ファイル
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="discovery_definition.ini ファイル">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#discovery_extension_definition-ブロック" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        discovery_extension_definition ブロック
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#サーバーのマクロ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サーバーのマクロ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#設定ステップconfig_steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        設定ステップ（config_steps）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#フォームのフィールドcustom_fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        フォームのフィールド（custom_fields）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-のデータを使うセレクター" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora のデータを使うセレクター
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#独自のセレクターとツリー" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        独自のセレクターとツリー
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#一時ファイルtempfile_confs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一時ファイル（tempfile_confs）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#スクリプトの出力" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        スクリプトの出力
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#完全な例" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        完全な例
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インストールテストデバッグ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インストール、テスト、デバッグ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ベストプラクティスとよくあるエラー" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ベストプラクティスとよくあるエラー
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="discovery-プラグインの作成">Discovery プラグインの作成<a class="headerlink" href="#discovery-プラグインの作成" title="Permanent link">¶</a></h1>
+<p>Discovery プラグインは <code>.disco</code> パッケージです。フォームと、その背後で動く実行
+ファイルをまとめた ZIP です。コンソールがフォームを描画し、サーバーがコマンドを
+実行し、スクリプトがデータを返せば、誰かが手作業で登録したかのようにエージェント
+とモジュールが現れます。難しいのは ZIP ではなく契約です。どのフィールドを宣言
+するのか、スクリプトは何を受け取り、どの JSON を返す必要があるのか。それをこの
+章で説明します。</p>
+<p>この章は <code>.disco</code> パッケージを作成するためのリファレンスです。Discovery の使い方、
+タスクの作成とそのライフサイクルは
+<a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/">2.3 · Discovery による自動モニタリングと検出</a>
+にあります。これとは関係のない EndPoint のローカルプラグインとサーバーのリモート
+プラグインについては、<a href="../9.8-creacion-de-plugins-locales/">9.8 · ローカルプラグインの作成</a>
+と <a href="../9.9-creacion-de-plugins-remotos/">9.9 · リモートプラグインの作成</a> を参照して
+ください。</p>
+<h2 id="disco-パッケージとは何か何ではないか"><code>.disco</code> パッケージとは何か、何ではないか<a class="headerlink" href="#disco-パッケージとは何か何ではないか" title="Permanent link">¶</a></h2>
+<p><code>.disco</code> パッケージは名前を変えた ZIP ファイルです。中には少なくとも
+<code>discovery_definition.ini</code> があり、必要に応じて <code>logo.png</code> と、プラグインが必要と
+するすべてのスクリプト、実行ファイル、ライブラリが入ります。コンソールは INI を
+読み取り、定義を検証し、メタデータを保存し、タスク作成ウィザードを描画します。
+Discovery サーバーは実行ファイルを受け取り、パッケージが宣言したコマンドを、ユーザー
+がフォームに入力した値で実行します。</p>
+<p>ほかの Pandora FMS 拡張との違いは、始める前に押さえておくとよいでしょう。</p>
+<table>
+<thead>
+<tr>
+<th>拡張</th>
+<th>追加されるもの</th>
+<th>説明箇所</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.disco</code> パッケージ</td>
+<td>Discovery ウィザード：フォームと、エージェントおよびモジュールを作成する実行ファイル。</td>
+<td>この章。</td>
+</tr>
+<tr>
+<td>ローカルプラグイン</td>
+<td>監視対象マシンで EndPoint が実行し、1 つまたは複数のモジュールを XML で返すコマンド。</td>
+<td>9.8。</td>
+</tr>
+<tr>
+<td>リモートプラグイン</td>
+<td>サーバーの Heavy が実行し、1 つの値だけを返すコマンド。</td>
+<td>9.9。</td>
+</tr>
+<tr>
+<td>コンソール拡張</td>
+<td>Web コンソール内の新しいページまたはアクション。</td>
+<td>9.10。</td>
+</tr>
+</tbody>
+</table>
+<p><code>.disco</code> パッケージは監視対象マシンに何もインストールしません。EndPoint を配備
+したり、そこにファイルを残したりしません。既にあるもの（API、データベース、
+ハイパーバイザー）を問い合わせ、そのデータを Pandora FMS に持ち込みます。タスクの
+作成、その間隔、サーバー、アラートは
+<a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/">2.3</a>
+の担当です。ここでは、そのタスクが実行するパッケージを組み立てるだけです。</p>
+<h2 id="要件">要件<a class="headerlink" href="#要件" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>要件</th>
+<th>詳細</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>形式</td>
+<td>拡張子 <code>.disco</code> の ZIP ファイル。コンソールはほかの拡張子を拒否します。</td>
+</tr>
+<tr>
+<td>定義</td>
+<td><code>discovery_definition.ini</code> を ZIP のルートに置きます。フォルダーの中ではありません。</td>
+</tr>
+<tr>
+<td>構文</td>
+<td>PHP 風の INI 形式：セクションは角かっこ、配列はキー付き、コメントは <code>;</code>。</td>
+</tr>
+<tr>
+<td><code>short_name</code></td>
+<td>一意で、英字、数字、ピリオド、ハイフン、アンダースコアを使用。<code>pandorafms.</code> 接頭辞は公式パッケージ用に予約されています。</td>
+</tr>
+<tr>
+<td>セクション</td>
+<td><code>app</code>、<code>cloud</code>、<code>custom</code> のいずれか。ウィザードが表示される Discovery のタブです。</td>
+</tr>
+<tr>
+<td>実行</td>
+<td>少なくとも 1 つの <code>exec</code>。独自の実行ファイルは <code>execution_file</code> で宣言します。</td>
+</tr>
+<tr>
+<td>環境</td>
+<td>スクリプトが使うインタープリターとライブラリが Discovery サーバーに存在する必要があります。パッケージはそれらをインストールしません。</td>
+</tr>
+<tr>
+<td>権限</td>
+<td><strong>Discovery → Manage disco packages</strong> でパッケージをアップロードおよび管理する管理者権限。</td>
+</tr>
+<tr>
+<td>サーバー</td>
+<td>タスクを実行する有効な Discovery サーバーと、設定済みのトークン（<a href="../9.3-referencia-completa-de-configuracion-del-servidor/">9.3</a> を参照）。</td>
+</tr>
+<tr>
+<td>バージョン</td>
+<td>宣言されてコンソールに表示されるバージョン文字列。変更のたびに上げることをおすすめします。</td>
+</tr>
+</tbody>
+</table>
+<p>ここまで Enterprise ライセンスを必要とするものはありません。<code>.disco</code> パッケージの
+作成はどのエディションでも同じように動作します。SAP 向けパッケージのように独自の
+条件を持つ公式パッケージは、パッケージ化のときではなく実行のときにその条件を
+適用します。</p>
+<h2 id="パッケージの構造">パッケージの構造<a class="headerlink" href="#パッケージの構造" title="Permanent link">¶</a></h2>
+<p>最小のパッケージは次のようになります:</p>
+<div class="highlight"><pre><span></span><code>example.http.disco
+├── discovery_definition.ini
+├── logo.png                  (オプション)
+└── demo_http.py
+</code></pre></div>
+<p><code>discovery_definition.ini</code> が契約です。<code>logo.png</code> はオプションで、なければコンソール
+は汎用アイコンを使います。スクリプトとライブラリはパッケージのルートからの相対
+パスで参照します。絶対パスは使わないでください。パッケージは別のディレクトリに
+コピーされ、動作しなくなります。</p>
+<p>コンソールは定義とロゴを保存し、実行ファイルを Discovery サーバーにコピーします。
+サーバーでは、<code>execution_file</code> で宣言されたファイルが
+<code>&lt;incomingdir&gt;/discovery/&lt;short_name&gt;/</code> に解決され、コンソールが実行権限を付与
+します。そのため、実行されるものはすべて <code>execution_file</code> またはパスワード用の
+スクリプトで宣言する必要があります。そこに現れないスクリプトはコピーされますが、
+実行権限は付与されません。</p>
+<p>INI とロゴはサーバーにコピーされません。定義はコンソールのデータベースを通じて
+届き、サーバーが必要とするのは実行ファイルだけです。パッケージが一覧に表示されて
+いるのにサーバーにファイルが存在しない場合は、<strong>Manage disco packages</strong> の同期
+ボタンが再びコピーします（<a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/">2.3</a>
+を参照）。</p>
+<h2 id="discovery_definitionini-ファイル"><code>discovery_definition.ini</code> ファイル<a class="headerlink" href="#discovery_definitionini-ファイル" title="Permanent link">¶</a></h2>
+<p>INI はブロックで構成されます。3 つは固定で、残りは作者が選んだ名前のフィールド、
+セレクター、ツリーのブロックです：</p>
+<table>
+<thead>
+<tr>
+<th>ブロック</th>
+<th>必須</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>discovery_extension_definition</code></td>
+<td>はい</td>
+<td>プラグインのメタデータ、実行ファイル、実行。</td>
+</tr>
+<tr>
+<td><code>config_steps</code></td>
+<td>いいえ</td>
+<td>タスクフォームのステップ。</td>
+</tr>
+<tr>
+<td><code>tempfile_confs</code></td>
+<td>いいえ</td>
+<td>実行用の一時設定ファイル。</td>
+</tr>
+<tr>
+<td>フィールドブロック（<code>custom_fields</code>）</td>
+<td>参照する場合</td>
+<td>各ステップのフィールド。</td>
+</tr>
+<tr>
+<td><code>custom_select</code> および <code>custom_tree_data</code> ブロック</td>
+<td>参照する場合</td>
+<td>独自の選択肢とツリー。</td>
+</tr>
+</tbody>
+</table>
+<p>INI の中では<strong>マクロ</strong>を使います。アンダースコアで始まりアンダースコアで終わり、
+英字と数字だけを含むテキストキーで、たとえば <code>_url_</code> や <code>_param1_</code> です。有効な
+マクロは <code>_…_</code> の形をとります。ハイフン、ピリオド、スペースは名前に使えません。
+実行すると、マクロはその値に置き換えられます。</p>
+<p>値には PHP 風 INI の一般的な型を使えます。テキストには <code>STRING</code>、数値には <code>NUMBER</code>、
+<code>true</code>/<code>false</code>、<code>1</code>/<code>0</code>、<code>yes</code>/<code>no</code> には <code>BOOL</code>、それらのいずれにも <code>VALUE</code> を
+使います。配列では <code>VALUE_N</code> が値の繰り返しを示します。スペースや特殊文字を含む
+文字列は引用符で囲みます。</p>
+<h3 id="discovery_extension_definition-ブロック"><code>discovery_extension_definition</code> ブロック<a class="headerlink" href="#discovery_extension_definition-ブロック" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>必須</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>short_name</code></td>
+<td>はい</td>
+<td>パッケージの一意な識別子。英字、数字、ピリオド、ハイフン、アンダースコアのみ。<code>pandorafms.</code> 接頭辞は公式パッケージ用に予約されています。</td>
+</tr>
+<tr>
+<td><code>section</code></td>
+<td>はい</td>
+<td>コンソールのセクション：<code>app</code>（Applications）、<code>cloud</code>（Cloud）、<code>custom</code>（Custom）。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>はい</td>
+<td>ウィザードに表示される名前。</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>はい</td>
+<td>表示されるバージョン。どんなに小さな変更でも、変更のたびに変えることをおすすめします。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>いいえ</td>
+<td>パッケージ一覧に表示される説明。</td>
+</tr>
+<tr>
+<td><code>execution_file</code></td>
+<td>いいえ</td>
+<td>パッケージのスクリプトと実行ファイルの配列。キーは有効なマクロ、値は相対パス。コンソールが実行権限を付与します。</td>
+</tr>
+<tr>
+<td><code>exec</code></td>
+<td>はい</td>
+<td>サーバーが実行するコマンドの配列。少なくとも 1 つ。順番に実行され、それぞれが独自のサマリーを生成します。</td>
+</tr>
+<tr>
+<td><code>passencrypt_script</code></td>
+<td>いいえ</td>
+<td>コンソールからパスワードを暗号化するスクリプトへの相対パス。</td>
+</tr>
+<tr>
+<td><code>passencrypt_exec</code></td>
+<td>いいえ</td>
+<td>暗号化コマンド。<code>_passencrypt_script_</code> と <code>_password_</code> のマクロのみ使用できます。</td>
+</tr>
+<tr>
+<td><code>passdecrypt_script</code></td>
+<td>いいえ</td>
+<td>コンソールからパスワードを復号するスクリプトへの相対パス。</td>
+</tr>
+<tr>
+<td><code>passdecrypt_exec</code></td>
+<td>いいえ</td>
+<td>復号コマンド。<code>_passdecrypt_script_</code> と <code>_password_</code> のマクロのみ使用できます。</td>
+</tr>
+<tr>
+<td><code>default_value</code></td>
+<td>いいえ</td>
+<td>フォームのマクロの既定値。キーはマクロ、値はフィールドの型によって決まります。</td>
+</tr>
+</tbody>
+</table>
+<p>最小のスケルトン：</p>
+<div class="highlight"><pre><span></span><code><span class="k">[discovery_extension_definition]</span>
+<span class="na">short_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">example.http</span>
+<span class="na">section</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">custom</span>
+<span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Example HTTP</span>
+<span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"1.0"</span>
+<span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Checks an HTTP endpoint and creates an agent with two modules"</span>
+
+<span class="na">execution_file[_exec1_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"demo_http.py"</span>
+<span class="na">exec[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"'</span><span class="na">_exec1_' --conf '_tempConf_'"</span>
+</code></pre></div>
+<p><code>execution_file</code> と <code>exec</code> は配列です。キーの異なるエントリーを複数宣言でき、
+<code>exec</code> はそれらを書かれた順に使います。<code>execution_file</code> のパスはサーバー上の実際の
+ファイルパスに置き換わるため、<code>exec</code> では引用符で囲むことをおすすめします。とくに
+パスにスペースが含まれる可能性がある場合は重要です。</p>
+<p><code>default_value</code> はフィールドの型ごとに 1 つの値を受け付けます：</p>
+<table>
+<thead>
+<tr>
+<th>フィールドの型</th>
+<th>既定値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>string</code></td>
+<td>テキスト。</td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td>数値。</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>テキスト。</td>
+</tr>
+<tr>
+<td><code>textarea</code></td>
+<td>テキスト。</td>
+</tr>
+<tr>
+<td><code>checkbox</code></td>
+<td><code>true</code> または <code>false</code>。</td>
+</tr>
+<tr>
+<td><code>select</code></td>
+<td>一覧の 1 つの値。</td>
+</tr>
+<tr>
+<td><code>multiselect</code></td>
+<td>選択された値の JSON 配列、たとえば <code>["a","b"]</code>。</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td>選択された値の JSON 配列。</td>
+</tr>
+</tbody>
+</table>
+<p><code>default_value</code> に実際のパスワードを入れないでください。既定値はタスクのもう 1 つの
+値として保存され、フォームの暗号化を通りません。シークレットには、
+<code>encrypt_on_true</code> を使った <code>password</code> 型のフィールドか、認証情報のセレクターを
+使ってください。</p>
+<p><code>passencrypt_*</code> と <code>passdecrypt_*</code> はサーバーではなくコンソールが使います。
+<code>passencrypt_exec</code> はフォームを保存するときに実行され、テキストを暗号化された値に
+変換します。<code>passdecrypt_exec</code> はフィールドを再表示するときに実行され、テキストを
+取り戻します。サーバーが受け取るのは保存された値、つまりフィールドが暗号化されて
+いれば暗号化された値なので、プラグインはそれを復号できる必要があります。パッケージ
+にそのロジックがない場合は、フィールドを暗号化対象にしないでください。</p>
+<h3 id="サーバーのマクロ">サーバーのマクロ<a class="headerlink" href="#サーバーのマクロ" title="Permanent link">¶</a></h3>
+<p>フォームのマクロに加えて、サーバーは実行時に次のキーを置き換えます：</p>
+<table>
+<thead>
+<tr>
+<th>マクロ</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__taskMD5__</code></td>
+<td>タスク識別子の MD5。一意なファイル名を生成するのに便利です。</td>
+</tr>
+<tr>
+<td><code>__taskInterval__</code></td>
+<td>タスクの実行間隔（秒）。</td>
+</tr>
+<tr>
+<td><code>__taskCron__</code></td>
+<td>タスクの cron 式。cron を使わない場合は空。</td>
+</tr>
+<tr>
+<td><code>__taskGroup__</code></td>
+<td>タスクのグループ名。</td>
+</tr>
+<tr>
+<td><code>__taskGroupID__</code></td>
+<td>タスクのグループ識別子。</td>
+</tr>
+<tr>
+<td><code>__temp__</code></td>
+<td>サーバーに設定された一時ディレクトリ。</td>
+</tr>
+<tr>
+<td><code>__incomingDir__</code></td>
+<td>サーバーのデータ受信ディレクトリ。</td>
+</tr>
+<tr>
+<td><code>__consoleAPIURL__</code></td>
+<td>コンソールの API の URL。</td>
+</tr>
+<tr>
+<td><code>__consoleAPIPass__</code></td>
+<td>コンソールの API のパスワード。</td>
+</tr>
+<tr>
+<td><code>__consoleUser__</code></td>
+<td>サーバーに設定されたコンソールのユーザー。</td>
+</tr>
+<tr>
+<td><code>__consolePass__</code></td>
+<td>そのユーザーのパスワード。</td>
+</tr>
+<tr>
+<td><code>__pandoraServerConf__</code></td>
+<td><code>pandora_server.conf</code> ファイルへの完全なパス。</td>
+</tr>
+</tbody>
+</table>
+<p>これらのマクロはサーバーでの実行時にのみ置き換えられます。コンソールが動的フォームを
+組み立てるために実行する <code>script_data_fields</code> のコマンドは、これらを受け取りません。</p>
+<h2 id="設定ステップconfig_steps">設定ステップ（<code>config_steps</code>）<a class="headerlink" href="#設定ステップconfig_steps" title="Permanent link">¶</a></h2>
+<p><code>config_steps</code> ブロックは、タスク共通の最初のステップの後にユーザーが目にする
+ステップを定義します。各ステップには名前とフィールドの供給元があります：</p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>必須</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>はい</td>
+<td>ステップの名前。</td>
+</tr>
+<tr>
+<td><code>script_data_fields</code></td>
+<td>はい（ステップに <code>custom_fields</code> がない場合）</td>
+<td>ステップのフィールドを JSON で取得するためにコンソールが実行するコマンド。</td>
+</tr>
+<tr>
+<td><code>custom_fields</code></td>
+<td>はい（ステップに <code>script_data_fields</code> がない場合）</td>
+<td>ステップに表示されるフィールドブロックの名前。</td>
+</tr>
+<tr>
+<td><code>fields_columns</code></td>
+<td>いいえ</td>
+<td>フォームの列数：<code>1</code> または <code>2</code>。既定は <code>2</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>このブロックのキーは位置指定です。指定する場合は数値で 0 以外にする必要があり、
+実際には 1 から番号を振ります。ステップが両方の供給元を宣言した場合、コンソールは
+まず <code>script_data_fields</code> が返したフィールドを表示し、その後に <code>custom_fields</code> の
+フィールドを表示します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">[config_steps]</span>
+<span class="na">name[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Endpoint</span>
+<span class="na">custom_fields[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">endpoint</span>
+<span class="na">fields_columns[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+
+<span class="na">name[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Options</span>
+<span class="na">script_data_fields[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"'</span><span class="na">_exec1_' --fields '_url_'"</span>
+</code></pre></div>
+<p><code>script_data_fields</code> のコマンドはサーバーではなくコンソールで実行されます。コンソール
+は <code>execution_file</code> のマクロを実際のパスに置き換え、前のステップで入力済みの値を
+渡し、フィールドが 1 つだけの場合でも<strong>オブジェクトの JSON 配列</strong>を期待します：</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"macro"</span><span class="p">:</span><span class="w"> </span><span class="s2">"_mode_"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Mode"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"select"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"mandatory_field"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"select_data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"basic"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Basic"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"full"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Full"</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<p>各オブジェクトのキーは静的フィールドのものと同じで、違いは 2 つあります。
+<code>select_data</code> は <code>値: テキスト</code> のオブジェクトで、<code>tree_data</code> はブロック名ではなく
+ノードの配列です。コマンドが失敗するか JSON 以外を返すと、ステップはフィールドの
+代わりにスクリプトのエラーを表示します。<code>error</code> という 1 つのキーだけを持つ
+オブジェクトを返した場合、コンソールはそのメッセージをエラーとして表示します。</p>
+<h2 id="フォームのフィールドcustom_fields">フォームのフィールド（<code>custom_fields</code>）<a class="headerlink" href="#フォームのフィールドcustom_fields" title="Permanent link">¶</a></h2>
+<p>各フィールドブロックはステップから <code>custom_fields</code> で参照します。名前は自由ですが、
+参照と一致している必要があります：</p>
+<div class="highlight"><pre><span></span><code><span class="k">[endpoint]</span>
+<span class="na">macro[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_url_</span>
+<span class="na">name[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">URL</span>
+<span class="na">type[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">string</span>
+<span class="na">placeholder[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"http://192.0.2.10/"</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>必須</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>macro</code></td>
+<td>はい</td>
+<td>値を保存するマクロ。形式は <code>_…_</code> で、英字と数字のみ。</td>
+</tr>
+<tr>
+<td><code>mandatory_field</code></td>
+<td>いいえ</td>
+<td><code>false</code> にするとフィールドは任意になります。省略した場合、フィールドは必須です。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>はい</td>
+<td>フィールドに表示されるラベル。</td>
+</tr>
+<tr>
+<td><code>tip</code></td>
+<td>いいえ</td>
+<td>ラベルの横に表示されるヘルプテキスト。</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>はい</td>
+<td>コントロールの型：<code>string</code>、<code>number</code>、<code>password</code>、<code>textarea</code>、<code>checkbox</code>、<code>select</code>、<code>multiselect</code>、<code>tree</code>。</td>
+</tr>
+<tr>
+<td><code>placeholder</code></td>
+<td>いいえ</td>
+<td>フィールド内に表示される例のテキスト。<code>string</code> と <code>textarea</code> 用。</td>
+</tr>
+<tr>
+<td><code>show_on_true</code></td>
+<td>いいえ</td>
+<td>チェックボックスのマクロ。そのチェックボックスが有効なときだけフィールドを表示します。</td>
+</tr>
+<tr>
+<td><code>encrypt_on_true</code></td>
+<td>いいえ</td>
+<td>チェックボックスのマクロ。そのチェックボックスが有効なとき、保存時にパスワードフィールドを暗号化します。</td>
+</tr>
+<tr>
+<td><code>select_data</code></td>
+<td>はい（<code>select</code> と <code>multiselect</code> の場合）</td>
+<td><code>custom_select</code> ブロックの名前、または Pandora のセレクターの 1 つ。</td>
+</tr>
+<tr>
+<td><code>tree_data</code></td>
+<td>はい（<code>tree</code> の場合）</td>
+<td><code>custom_tree_data</code> ブロックの名前。</td>
+</tr>
+</tbody>
+</table>
+<p>8 つの型と、それぞれが生成するもの：</p>
+<table>
+<thead>
+<tr>
+<th><code>type</code></th>
+<th>コントロール</th>
+<th>保存される値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>string</code></td>
+<td>1 行のテキストボックス。</td>
+<td>テキスト。</td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td>数値ボックス。</td>
+<td>数値。</td>
+</tr>
+<tr>
+<td><code>password</code></td>
+<td>マスクされたボックス。</td>
+<td>テキスト。暗号化できます。</td>
+</tr>
+<tr>
+<td><code>textarea</code></td>
+<td>複数行のボックス。</td>
+<td>改行を含むテキスト。</td>
+</tr>
+<tr>
+<td><code>checkbox</code></td>
+<td>はい/いいえのスイッチ。</td>
+<td>ブール値（<code>1</code> または <code>0</code>）。</td>
+</tr>
+<tr>
+<td><code>select</code></td>
+<td>1 つを選ぶドロップダウン。</td>
+<td>1 つの値。</td>
+</tr>
+<tr>
+<td><code>multiselect</code></td>
+<td>複数選択。</td>
+<td>選択された値の JSON 配列。</td>
+</tr>
+<tr>
+<td><code>tree</code></td>
+<td>複数レベルのツリー。</td>
+<td>選択された値の JSON 配列。</td>
+</tr>
+</tbody>
+</table>
+<p>知っておくと助かる注意が 2 つあります。1 つ目は、コンソールが読むキーは
+<code>mandatory_field</code> だということです。古い例に現れる <code>required_field</code> は無視され、
+フィールドは必須のままになります。2 つ目は、<code>mandatory_field</code> が <code>true</code> でも、
+<code>multiselect</code> と <code>tree</code> のフィールドは何も選択されていない状態を受け付けるという
+ことです。必須の検証は空のリストには適用されません。</p>
+<p><code>show_on_true</code> と <code>encrypt_on_true</code> は同じフォーム内のチェックボックスのマクロを
+指定します。チェックボックスは別のステップにあってもかまいませんが、存在する必要が
+あります。マクロが存在しない、またはチェックボックスでない場合、フィールドは期待
+どおりに動作しません。</p>
+<h2 id="pandora-のデータを使うセレクター">Pandora のデータを使うセレクター<a class="headerlink" href="#pandora-のデータを使うセレクター" title="Permanent link">¶</a></h2>
+<p><code>select</code> と <code>multiselect</code> のフィールドは、コンソール自身のデータを使えます。タスクに
+保存される値と、スクリプトが受け取る値は常に同じとは限りません：</p>
+<table>
+<thead>
+<tr>
+<th><code>select_data</code></th>
+<th>セレクターが表示するもの</th>
+<th>保存するもの</th>
+<th>スクリプトが受け取るもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent_groups</code></td>
+<td>エージェントグループの名前。</td>
+<td>グループの ID。</td>
+<td>グループ名。存在しない場合は空。</td>
+</tr>
+<tr>
+<td><code>agents</code></td>
+<td>エージェントのエイリアス。</td>
+<td>エージェントの名前。</td>
+<td>エージェント名。存在しない場合は空。</td>
+</tr>
+<tr>
+<td><code>module_groups</code></td>
+<td>モジュールグループの名前。</td>
+<td>グループの ID。</td>
+<td>グループ名、または空。</td>
+</tr>
+<tr>
+<td><code>modules</code></td>
+<td>モジュールの名前。</td>
+<td>モジュールの名前。</td>
+<td>モジュール名、または空。</td>
+</tr>
+<tr>
+<td><code>module_types</code></td>
+<td>モジュール種別の説明。</td>
+<td>種別の名前。</td>
+<td>種別の名前。</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>状態の名前。</td>
+<td>状態の定数。</td>
+<td>状態の定数。</td>
+</tr>
+<tr>
+<td><code>tags</code></td>
+<td>タグ。</td>
+<td>タグの ID。</td>
+<td>タグの名前、または空。</td>
+</tr>
+<tr>
+<td><code>alert_templates</code></td>
+<td>アラートテンプレート。</td>
+<td>テンプレートの ID。</td>
+<td>テンプレートの名前、または空。</td>
+</tr>
+<tr>
+<td><code>alert_actions</code></td>
+<td>アラートアクション。</td>
+<td>アクションの ID。</td>
+<td>アクションの名前、または空。</td>
+</tr>
+<tr>
+<td><code>interval</code></td>
+<td>間隔のセレクター。</td>
+<td>秒。</td>
+<td>秒。</td>
+</tr>
+<tr>
+<td><code>credentials.custom</code></td>
+<td>カスタム認証情報。</td>
+<td>認証情報の ID。</td>
+<td><code>user</code> と <code>password</code> を含む base64 の JSON。</td>
+</tr>
+<tr>
+<td><code>credentials.aws</code></td>
+<td>AWS の認証情報。</td>
+<td>認証情報の ID。</td>
+<td><code>access_key_id</code> と <code>secret_access_key</code> を含む base64 の JSON。</td>
+</tr>
+<tr>
+<td><code>credentials.azure</code></td>
+<td>Azure の認証情報。</td>
+<td>認証情報の ID。</td>
+<td><code>client_id</code>、<code>application_secret</code>、<code>tenant_domain</code>、<code>subscription_id</code> を含む base64 の JSON。</td>
+</tr>
+<tr>
+<td><code>credentials.gcp</code></td>
+<td>Google Cloud の認証情報。</td>
+<td>認証情報の ID。</td>
+<td>サービスドキュメントのフィールドを含む base64 の JSON。</td>
+</tr>
+<tr>
+<td><code>credentials.sap</code></td>
+<td>SAP の認証情報。</td>
+<td>認証情報の ID。</td>
+<td><code>user</code> と <code>password</code> を含む base64 の JSON。</td>
+</tr>
+<tr>
+<td><code>credentials.snmp</code></td>
+<td>SNMP の認証情報。</td>
+<td>認証情報の ID。</td>
+<td><code>community</code>、<code>version</code>、<code>securityLevelV3</code>、<code>authUserV3</code>、<code>authMethodV3</code>、<code>authPassV3</code>、<code>privacyMethodV3</code>、<code>privacyPassV3</code> を含む base64 の JSON。</td>
+</tr>
+<tr>
+<td><code>credentials.wmi</code></td>
+<td>WMI の認証情報。</td>
+<td>認証情報の ID。</td>
+<td><code>user</code>、<code>password</code>、<code>namespace</code> を含む base64 の JSON。</td>
+</tr>
+<tr>
+<td><code>os</code></td>
+<td>オペレーティングシステムの名前。</td>
+<td>システムの ID。</td>
+<td>システム名、または空。</td>
+</tr>
+</tbody>
+</table>
+<p><code>status</code> の定数はいつもどおりです：<code>0</code> 正常、<code>1</code> 重大、<code>2</code> 警告、<code>3</code> 不明、
+<code>5</code> 起動していない。セレクターは名前を表示しますが、スクリプトが受け取るのは
+番号です。</p>
+<p><code>agent_groups</code> の場合は別に一言しておく価値があります。スクリプトが受け取るのは
+グループの <strong>名前</strong> で、ID ではありません。パッケージが <code>monitoring_data</code> を返す
+場合は、エージェントの <code>id_group</code> フィールドに数値の ID が必要です。スクリプトが
+独自に解決するか、フィールドを省略してサーバーの自動作成グループ
+（<code>autocreate_group</code>、既定は 10）にエージェントを作成します。ただしそのグループが
+設定されている場合に限ります。ほとんどのパッケージでは後者で十分です。グループが
+契約の一部である場合は、明示的に解決することをおすすめします。</p>
+<p>認証情報は<a href="../../parte-2/2.2-gestor-de-credenciales/">認証情報マネージャー</a>に保存され、
+スクリプトは解決済みの JSON を base64 で受け取ります。フォームのフィールドには認証
+情報の識別子だけが表示され、ユーザーとパスワードはタスクの定義にコピーされません。
+認証情報の種類ごとのキーは
+<a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/">2.3</a>
+に記載されています。</p>
+<h2 id="独自のセレクターとツリー">独自のセレクターとツリー<a class="headerlink" href="#独自のセレクターとツリー" title="Permanent link">¶</a></h2>
+<p>選択肢が Pandora のものではない場合は、<code>custom_select</code> ブロックで宣言し、<code>select_data</code>
+から参照します：</p>
+<div class="highlight"><pre><span></span><code><span class="k">[modes]</span>
+<span class="na">option[basic]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Basic</span>
+<span class="na">option[full]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Full</span>
+</code></pre></div>
+<p><code>option</code> のキーが保存される値で、テキストがユーザーに見えるものです。ブロック名は
+任意です。重要なのは <code>select_data</code> に書かれた名前です。</p>
+<p>ツリーには <code>custom_tree_data</code> ブロックを使います。各レベルは要素を宣言し、子がある
+場合はそれを含むブロックを宣言します：</p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>必須</th>
+<th>動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>はい</td>
+<td>要素のテキスト。</td>
+</tr>
+<tr>
+<td><code>selectable</code></td>
+<td>はい（現在の検証では）</td>
+<td><code>true</code> または <code>false</code>。要素を選択できる場合はそのことを示す必要があり、このパラメーターのないツリーは検証で拒否されます。</td>
+</tr>
+<tr>
+<td><code>macro</code></td>
+<td>いいえ（要素が選択できない場合）</td>
+<td>要素の値を保存するマクロ。選択できる要素で省略した場合、値はツリーのマクロに入ります。</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>はい（要素が選択できる場合）</td>
+<td>保存される値。</td>
+</tr>
+<tr>
+<td><code>children</code></td>
+<td>いいえ</td>
+<td>子要素を含むブロックの名前。同じツリー内の上位にあるブロックを指すことはできません。</td>
+</tr>
+</tbody>
+</table>
+<p>2 レベルのツリー：</p>
+<div class="highlight"><pre><span></span><code><span class="k">[resources]</span>
+<span class="na">name[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Servers</span>
+<span class="na">selectable[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
+<span class="na">children[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">resources_servers</span>
+
+<span class="na">name[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Databases</span>
+<span class="na">selectable[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
+<span class="na">children[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">resources_databases</span>
+
+<span class="k">[resources_servers]</span>
+<span class="na">name[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">web01</span>
+<span class="na">selectable[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">macro[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_targets_</span>
+<span class="na">value[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">web01</span>
+
+<span class="na">name[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">web02</span>
+<span class="na">selectable[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">macro[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_targets_</span>
+<span class="na">value[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">web02</span>
+
+<span class="k">[resources_databases]</span>
+<span class="na">name[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">db01</span>
+<span class="na">selectable[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">true</span>
+<span class="na">macro[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_targets_</span>
+<span class="na">value[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">db01</span>
+</code></pre></div>
+<p>選択された値は <code>["web01","db01"]</code> のような JSON 配列として保存され、ほかのマクロと
+同じように実行時に置き換えられます。もう 2 つのルールがあります。ツリーのマクロは
+ツリー外のフィールドのマクロと一致できず、ブロックは自分自身や自分の祖先の子に
+なることはできません。</p>
+<h2 id="一時ファイルtempfile_confs">一時ファイル（<code>tempfile_confs</code>）<a class="headerlink" href="#一時ファイルtempfile_confs" title="Permanent link">¶</a></h2>
+<p>多くのプラグインは、コマンドラインに 20 個の引数を並べる代わりに設定ファイルを必要
+とします。<code>tempfile_confs</code> がそれを生成します：</p>
+<div class="highlight"><pre><span></span><code><span class="k">[tempfile_confs]</span>
+<span class="na">file[_tempConf_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"</span>
+<span class="k">[CONF]</span>
+<span class="na">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_url_</span>
+<span class="na">timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_timeout_</span>
+<span class="na">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_mode_</span>
+<span class="na">log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">__temp__/__taskMD5__.log</span>
+<span class="na">"</span>
+</code></pre></div>
+<p>キーは有効なマクロで、値はファイルの内容です。そのマクロが実行時に現れると、サーバー
+はその内容で一時ファイルを作成し、中のマクロを値に置き換え、マクロをファイルのパス
+に置き換えます。ファイルはタスクを実行するたびに書き直され、自動的には削除されません。</p>
+<p>内容にはフォームの任意のマクロとサーバーのマクロ（<code>__temp__</code>、<code>__taskMD5__</code>、
+<code>__taskInterval__</code> など）を使えます。シェルの引用符と格闘せずに複数行の設定をスクリプト
+に渡す便利な方法です。</p>
+<h2 id="スクリプトの出力">スクリプトの出力<a class="headerlink" href="#スクリプトの出力" title="Permanent link">¶</a></h2>
+<p>サーバーはタスクのタイムアウトで <code>exec</code> の各コマンドを実行し、標準出力と標準エラー
+出力を集めます。終了コードが決め手です。コマンドが <code>0</code> 以外のコードで終了すると、
+タスクは失敗になります。時間切れになると、タスクも失敗し、サマリーに
+<code>The execution timed out.</code> が記録されます。</p>
+<p>標準出力は JSON である必要があります。サーバーは次のように解釈します：</p>
+<ul>
+<li><code>summary</code> キーは 2 列の表として表示されます。キーが左、値が右です。</li>
+<li><code>info</code> キーはその表に 1 行追加します。</li>
+<li>ほかのキーもすべてサマリーに追加されます。</li>
+<li>出力が JSON でない場合は、テキストとしてサマリーに保存されます。</li>
+<li>出力が空で標準エラー出力がある場合は、そのエラーが保存されます。エラーもない
+  場合は、<code>The execution returned no output. Is the server out of memory?</code> が保存
+  されます。</li>
+</ul>
+<p>各コマンドは独自の表を生成します：<code>Summary 1</code>、<code>Summary 2</code> など。サマリーはタスクと
+一緒に保存され、タスク一覧のサマリーのアイコンから確認できます。失敗した実行も
+サマリーを残します。実際のところ、うまくいかないときに最初に見るべきものはそれ
+です。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/discovery-resumen-fallido.png" data-desc-position="bottom"><img alt="スクリプトが返したエラーと進捗を含む、失敗した実行のサマリー" src="../../../assets/img/parte-02/discovery-resumen-fallido.png"></a></p>
+<p>エージェントとモジュールを作成するには、JSON に <code>monitoring_data</code> キーを追加します。
+その完全な構造は次のとおりです：</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"summary"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"SUMMARY_FIELD_1"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SUMMARY_VALUE_1"</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">"SUMMARY_FIELD_N"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SUMMARY_VALUE_N"</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"info"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ADDITIONAL_INFO"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"monitoring_data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"agent_data"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"agent_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AGENT_NAME"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"agent_alias"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AGENT_ALIAS"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"os"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OS"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"os_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OS_VERSION"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"interval"</span><span class="p">:</span><span class="w"> </span><span class="s2">"INTERVAL"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"id_group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ID_GROUP"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"address"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ADDRESS"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DESCRIPTION"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"agent_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"AGENT_VERSION"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"parent_agent_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"PARENT_AGENT_NAME"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"timezone_offset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TIMEZONE_OFFSET"</span>
+<span class="w">      </span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"module_data"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">        </span><span class="p">{</span>
+<span class="w">          </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"NAME"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"data"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DATA"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TYPE"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DESCRIPTION"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"max"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MAX"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"post_process"</span><span class="p">:</span><span class="w"> </span><span class="s2">"POST_PROCESS"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"module_interval"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MODULE_INTERVAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_critical"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_CRITICAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"max_critical"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MAX_CRITICAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_warning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_WARNING"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"max_warning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MAX_WARNING"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"disabled"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DISABLED"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_ff_event"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_FF_EVENT"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"datalist"</span><span class="p">:</span><span class="w"> </span><span class="s2">"DATALIST"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"STATUS"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"unit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UNIT"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"timestamp"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TIMESTAMP"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"module_group"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MODULE_GROUP"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"custom_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CUSTOM_ID"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"str_warning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"STR_WARNING"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"str_critical"</span><span class="p">:</span><span class="w"> </span><span class="s2">"STR_CRITICAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"critical_instructions"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CRITICAL_INSTRUCTIONS"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"warning_instructions"</span><span class="p">:</span><span class="w"> </span><span class="s2">"WARNING_INSTRUCTIONS"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"unknown_instructions"</span><span class="p">:</span><span class="w"> </span><span class="s2">"UNKNOWN_INSTRUCTIONS"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"tags"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TAGS"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"critical_inverse"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CRITICAL_INVERSE"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"warning_inverse"</span><span class="p">:</span><span class="w"> </span><span class="s2">"WARNING_INVERSE"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"quiet"</span><span class="p">:</span><span class="w"> </span><span class="s2">"QUIET"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"module_ff_interval"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MODULE_FF_INTERVAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"alert_template"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ALERT_TEMPLATE"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"crontab"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CRONTAB"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_ff_event_normal"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_FF_EVENT_NORMAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_ff_event_warning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_FF_EVENT_WARNING"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_ff_event_critical"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_FF_EVENT_CRITICAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"ff_timeout"</span><span class="p">:</span><span class="w"> </span><span class="s2">"FF_TIMEOUT"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"each_ff"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EACH_FF"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"module_parent"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MODULE_PARENT"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"module_parent_unlink"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MODULE_PARENT_UNLINK"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"cron_interval"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CRON_INTERVAL"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"ff_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"FF_TYPE"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_warning_forced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_WARNING_FORCED"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"max_warning_forced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MAX_WARNING_FORCED"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"min_critical_forced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MIN_CRITICAL_FORCED"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"max_critical_forced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MAX_CRITICAL_FORCED"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"str_warning_forced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"STR_WARNING_FORCED"</span><span class="p">,</span>
+<span class="w">          </span><span class="nt">"str_critical_forced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"STR_CRITICAL_FORCED"</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">      </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>agent_data</code> では <code>agent_name</code> が必須で、一意かつ安定している必要があります。実行の
+たびに変わると、既存のエージェントを更新する代わりに新しいエージェントが作成され
+ます。<code>agent_alias</code> は読みやすい名前で、なければ <code>agent_name</code> が使われます。
+<code>address</code> はエージェントのアドレス、<code>os</code> または <code>id_os</code> はオペレーティングシステム
+です。名前が認識できない場合は <code>Other</code> が使われます。<code>id_group</code> はグループの数値の
+ID である必要があり、省略した場合はサーバーの自動作成グループが適用されます。
+スケルトンに現れない <code>id_parent</code>、<code>longitude</code>、<code>latitude</code>、<code>altitude</code>、
+<code>position_description</code>、<code>custom_id</code>、<code>url_address</code>、<code>agent_mode</code>、<code>extra_data</code> も
+受け付けられます。</p>
+<p><code>module_data</code> で欠かせないキーは <code>name</code>、<code>type</code>、<code>data</code> です。<code>type</code> はモジュール
+種別の識別子です（<code>generic_data</code>、<code>generic_data_string</code>、<code>generic_proc</code> など。完全な
+一覧は<a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/">2.20</a>にあります）。
+<code>module_interval</code> はエージェントの間隔の乗数です。<code>cron_interval</code> が指定された場合は
+そちらが優先されます。しきい値（<code>min_warning</code>、<code>max_warning</code>、<code>min_critical</code>、
+<code>max_critical</code>）とそのテキスト版（<code>str_warning</code>、<code>str_critical</code>）はモジュールの作成
+ときに適用されます。認識されないキーは何も壊しません。モジュールの拡張情報として
+保存されます。スケルトンに加えて、プロセッサーは <code>extra_data</code>、<code>dynamic_interval</code>、
+<code>dynamic_min</code>、<code>dynamic_max</code>、<code>dynamic_two_tailed</code> も受け付けます。</p>
+<p>多くの「モジュールが表示されない」を説明できる細かい点があります。新しいモジュールが
+作成されるのは、新しいエージェントか、学習モードのエージェントだけです。すでに存在
+し学習モードではないエージェントでは、プラグインは既存のモジュールを更新しますが、
+新しいモジュールは追加しません。パッケージが既存のエージェントにモジュールを追加
+する場合は、そのエージェントが学習モードであるか、パッケージ自身から作成する必要が
+あります。</p>
+<p>前述の契約は直接の経路です。スクリプトは標準出力に JSON を書き、サーバーがエージェント
+を作成します。公式パッケージは通常 <code>pandoraPlugintools</code> ライブラリを使い、データを
+Tentacle で送信します。それはデータサーバーが通常の経路で処理しますが、その経路は
+このリファレンスの範囲外です。独自のパッケージでは JSON のほうが単純で、追加の
+依存関係も必要ありません。</p>
+<h2 id="完全な例">完全な例<a class="headerlink" href="#完全な例" title="Permanent link">¶</a></h2>
+<p><code>example.http</code> パッケージは URL をチェックし、HTTP コードと応答時間という 2 つの
+モジュールを持つエージェントを作成します。ステップは 1 つで、設定をスクリプトに渡す
+ために一時ファイルを使います。</p>
+<div class="highlight"><pre><span></span><code>example.http.disco
+├── discovery_definition.ini
+└── demo_http.py
+</code></pre></div>
+<p>INI ファイル：</p>
+<div class="highlight"><pre><span></span><code><span class="k">[discovery_extension_definition]</span>
+<span class="na">short_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">example.http</span>
+<span class="na">section</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">custom</span>
+<span class="na">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Example HTTP</span>
+<span class="na">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"1.0"</span>
+<span class="na">description</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Checks an HTTP endpoint and creates an agent with two modules"</span>
+
+<span class="na">execution_file[_exec1_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"demo_http.py"</span>
+<span class="na">exec[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"'</span><span class="na">_exec1_' --conf '_tempConf_'"</span>
+
+<span class="na">default_value[_url_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"http://127.0.0.1/"</span>
+<span class="na">default_value[_timeout_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">5</span>
+<span class="na">default_value[_mode_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"basic"</span>
+<span class="na">default_value[_notify_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">0</span>
+<span class="na">default_value[_label_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">""</span>
+
+<span class="k">[config_steps]</span>
+<span class="na">name[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Endpoint</span>
+<span class="na">custom_fields[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">endpoint</span>
+<span class="na">fields_columns[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+
+<span class="k">[endpoint]</span>
+<span class="na">macro[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_url_</span>
+<span class="na">name[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">URL</span>
+<span class="na">type[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">string</span>
+<span class="na">placeholder[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"http://192.0.2.10/"</span>
+<span class="na">tip[1]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"URL to check. The agent is created with its host as address."</span>
+
+<span class="na">macro[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_timeout_</span>
+<span class="na">name[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"Timeout (s)"</span>
+<span class="na">type[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">number</span>
+<span class="na">mandatory_field[2]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
+
+<span class="na">macro[3]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_mode_</span>
+<span class="na">name[3]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Mode</span>
+<span class="na">type[3]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">select</span>
+<span class="na">select_data[3]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">modes</span>
+<span class="na">mandatory_field[3]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
+
+<span class="na">macro[4]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_notify_</span>
+<span class="na">name[4]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Add a label</span>
+<span class="na">type[4]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">checkbox</span>
+
+<span class="na">macro[5]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_label_</span>
+<span class="na">name[5]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Label</span>
+<span class="na">type[5]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">string</span>
+<span class="na">show_on_true[5]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_notify_</span>
+<span class="na">mandatory_field[5]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">false</span>
+
+<span class="k">[modes]</span>
+<span class="na">option[basic]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Basic</span>
+<span class="na">option[full]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">Full</span>
+
+<span class="k">[tempfile_confs]</span>
+<span class="na">file[_tempConf_]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"</span>
+<span class="k">[CONF]</span>
+<span class="na">url</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_url_</span>
+<span class="na">timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_timeout_</span>
+<span class="na">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_mode_</span>
+<span class="na">notify</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_notify_</span>
+<span class="na">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">_label_</span>
+<span class="na">"</span>
+</code></pre></div>
+<p>スクリプト：</p>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">configparser</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.parse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">()</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--conf"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+
+    <span class="n">config</span> <span class="o">=</span> <span class="n">configparser</span><span class="o">.</span><span class="n">ConfigParser</span><span class="p">()</span>
+    <span class="n">config</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">conf</span><span class="p">)</span>
+
+    <span class="n">url</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"CONF"</span><span class="p">,</span> <span class="s2">"url"</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+    <span class="n">timeout</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">getint</span><span class="p">(</span><span class="s2">"CONF"</span><span class="p">,</span> <span class="s2">"timeout"</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="n">mode</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"CONF"</span><span class="p">,</span> <span class="s2">"mode"</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="s2">"basic"</span><span class="p">)</span>
+    <span class="n">notify</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">getboolean</span><span class="p">(</span><span class="s2">"CONF"</span><span class="p">,</span> <span class="s2">"notify"</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">label</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"CONF"</span><span class="p">,</span> <span class="s2">"label"</span><span class="p">,</span> <span class="n">fallback</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">url</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"url is required"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">2</span>
+
+    <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">with</span> <span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlopen</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+            <span class="n">status</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">getcode</span><span class="p">()</span>
+        <span class="n">elapsed</span> <span class="o">=</span> <span class="nb">round</span><span class="p">((</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"request failed: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">file</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span>
+        <span class="k">return</span> <span class="mi">1</span>
+
+    <span class="n">host</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">parse</span><span class="o">.</span><span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">hostname</span> <span class="ow">or</span> <span class="n">url</span>
+    <span class="n">agent_name</span> <span class="o">=</span> <span class="s2">"example_http_"</span> <span class="o">+</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">(</span><span class="n">url</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()[:</span><span class="mi">12</span><span class="p">]</span>
+    <span class="n">info</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Mode: </span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">"</span>
+    <span class="k">if</span> <span class="n">notify</span> <span class="ow">and</span> <span class="n">label</span><span class="p">:</span>
+        <span class="n">info</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">". Label: </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span>
+
+    <span class="n">output</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"summary"</span><span class="p">:</span> <span class="p">{</span>
+            <span class="s2">"URL"</span><span class="p">:</span> <span class="n">url</span><span class="p">,</span>
+            <span class="s2">"HTTP status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+            <span class="s2">"Response time (ms)"</span><span class="p">:</span> <span class="n">elapsed</span><span class="p">,</span>
+        <span class="p">},</span>
+        <span class="s2">"info"</span><span class="p">:</span> <span class="n">info</span><span class="p">,</span>
+        <span class="s2">"monitoring_data"</span><span class="p">:</span> <span class="p">[</span>
+            <span class="p">{</span>
+                <span class="s2">"agent_data"</span><span class="p">:</span> <span class="p">{</span>
+                    <span class="s2">"agent_name"</span><span class="p">:</span> <span class="n">agent_name</span><span class="p">,</span>
+                    <span class="s2">"agent_alias"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Example HTTP </span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                    <span class="s2">"address"</span><span class="p">:</span> <span class="n">host</span><span class="p">,</span>
+                    <span class="s2">"os"</span><span class="p">:</span> <span class="s2">"Other"</span><span class="p">,</span>
+                    <span class="s2">"interval"</span><span class="p">:</span> <span class="mi">300</span><span class="p">,</span>
+                    <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Created by the example .disco package"</span><span class="p">,</span>
+                <span class="p">},</span>
+                <span class="s2">"module_data"</span><span class="p">:</span> <span class="p">[</span>
+                    <span class="p">{</span>
+                        <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"HTTP status"</span><span class="p">,</span>
+                        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"generic_data"</span><span class="p">,</span>
+                        <span class="s2">"data"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span>
+                        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Last HTTP status code"</span><span class="p">,</span>
+                        <span class="s2">"min_warning"</span><span class="p">:</span> <span class="mi">400</span><span class="p">,</span>
+                        <span class="s2">"max_warning"</span><span class="p">:</span> <span class="mi">499</span><span class="p">,</span>
+                        <span class="s2">"min_critical"</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span>
+                        <span class="s2">"max_critical"</span><span class="p">:</span> <span class="mi">599</span><span class="p">,</span>
+                    <span class="p">},</span>
+                    <span class="p">{</span>
+                        <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Response time"</span><span class="p">,</span>
+                        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"generic_data"</span><span class="p">,</span>
+                        <span class="s2">"data"</span><span class="p">:</span> <span class="n">elapsed</span><span class="p">,</span>
+                        <span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"ms"</span><span class="p">,</span>
+                        <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Time to first byte"</span><span class="p">,</span>
+                        <span class="s2">"min_warning"</span><span class="p">:</span> <span class="mi">1000</span><span class="p">,</span>
+                        <span class="s2">"min_critical"</span><span class="p">:</span> <span class="mi">3000</span><span class="p">,</span>
+                    <span class="p">},</span>
+                <span class="p">],</span>
+            <span class="p">}</span>
+        <span class="p">],</span>
+    <span class="p">}</span>
+
+    <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span><span class="p">)</span>
+    <span class="k">return</span> <span class="mi">0</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">exit</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
+</code></pre></div>
+<p>フォームには URL、タイムアウト、モード、チェックボックスが表示され、「Label」フィールド
+はチェックボックスが有効なときだけ表示されます。タスクを実行すると、サーバーは一時
+ファイルを作成し、<code>demo_http.py --conf &lt;ファイル&gt;</code> を起動し、JSON を受け取って、
+「HTTP status」と「Response time」のモジュールを持つエージェント
+<code>Example HTTP &lt;host&gt;</code> を作成します。実行のサマリーには URL、コード、時間が表示
+され、以降の実行でも同じモジュールが更新されます。</p>
+<p>エージェントには <code>id_group</code> がありません。サーバーの自動作成グループに作成されます。
+パッケージがタスクのグループやユーザーが選んだグループを尊重する必要がある場合は、
+対応する数値の ID とともに <code>id_group</code> を追加してください。</p>
+<h2 id="インストールテストデバッグ">インストール、テスト、デバッグ<a class="headerlink" href="#インストールテストデバッグ" title="Permanent link">¶</a></h2>
+<p>パッケージは通常の ZIP として作成し、<code>.disco</code> に名前を変更します：</p>
+<div class="highlight"><pre><span></span><code>zip<span class="w"> </span>-r<span class="w"> </span>example.http.disco<span class="w"> </span>discovery_definition.ini<span class="w"> </span>demo_http.py
+</code></pre></div>
+<p>ZIP にはファイルをルートに置く必要があります。それらを含むフォルダーを圧縮すると、
+コンソールは INI を見つけられません。その後、<strong>Discovery → Manage disco packages</strong> で
+<strong>Select file</strong> を押し、<code>.disco</code> を選んで <strong>Upload DISCO</strong> でアップロードします。
+コンソールは INI を検証し、パッケージをインストールし、実行ファイルをコピーします。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/discovery-paquetes-lista.png" data-desc-position="bottom"><img alt="インストール済みのパッケージとそのセクション、バージョンが表示された Manage disco packages の一覧" src="../../../assets/img/parte-02/discovery-paquetes-lista.png"></a></p>
+<p>検証は「ほぼ」とは言わずにパッケージを拒否します。<code>discovery_extension_definition</code>
+ブロックや <code>short_name</code> がない場合、<code>short_name</code> に使用できない文字がある場合、
+<code>section</code> や <code>name</code> がない場合、セクションが <code>app</code>、<code>cloud</code>、<code>custom</code> のいずれでも
+ない場合、<code>exec</code> が 1 つもないか空のものがある場合、<code>default_value</code>、
+<code>execution_file</code>、<code>tempfile_confs</code> のキーがマクロの形式でない場合、<code>config_steps</code> の
+ステップが数値でないキーや 0 のキーを使っているか、<code>name</code> とフィールドの供給元がない
+場合、フィールドに <code>macro</code>、<code>name</code>、<code>type</code> のいずれかがない場合、型が 8 つのどれでも
+ない場合、<code>select</code> や <code>multiselect</code> に <code>select_data</code> がないか参照先が存在しない場合、
+ツリーに <code>tree_data</code> がないか存在しないブロックや祖先を指している場合、
+<code>custom_select</code> に <code>option</code> がない場合です。</p>
+<p><code>short_name</code> が <code>pandorafms.</code> で始まる場合、コンソールはその接頭辞が公式パッケージ用に
+予約されていることを警告し、確認を求めますが、禁止はしません。同じ <code>short_name</code> の
+パッケージがすでに存在する場合は警告し、内容ごと上書きすることを提案します。
+バージョンの比較はありません。同じ <code>short_name</code> をアップロードするとパッケージが
+置き換わるので、何がインストールされているか知るためにバージョンを変えてください。</p>
+<p>インストール後、ウィザードはそのセクション（Applications、Cloud、Custom）に表示
+されます。ほかのタスクと同じようにタスクを作成し（<a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/">2.3</a>
+を参照）、最初の実行を強制し、サマリーを確認します。パッケージがエージェントを作成
+する場合、エージェントはモジュールとともにコンソールに表示されます。表示されない
+場合は、サマリーにたいてい理由が書かれています。</p>
+<p>試行錯誤するには、ファイルを変更し、同じ <code>short_name</code> と新しいバージョンでパッケージ
+をアップロードします。既存のタスクは値を保持します。新しい既定値は、足りないマクロ
+に適用されます。パッケージ外のファイルを変更した場合や、サーバーへのコピーが途中で
+終わった場合は、<strong>Manage disco packages</strong> の同期ボタンが再びコピーします。</p>
+<p>何かが失敗したときの確認の順序は次のとおりです：</p>
+<ol>
+<li>サンプルの設定ファイルを使ってスクリプトを手動で実行し、終了コードを確認します。
+   そこで失敗するなら先に進まないでください。問題はスクリプトにあります。</li>
+<li>出力が単一の有効な JSON であることを確認します。
+   <code>python3 -m json.tool salida.json</code>、または <code>jq</code> があれば出力を <code>jq</code> に通します。</li>
+<li>権限とインタープリターを確認します。スクリプトは <code>execution_file</code> にあり、有効な
+   <code>#!</code> か、サーバーで利用できるインタープリターを持つ必要があります。</li>
+<li>パスを確認します。サーバーは実行ファイルを
+   <code>&lt;incomingdir&gt;/discovery/&lt;short_name&gt;/</code> に解決します。タスクの作業ディレクトリが
+   そこだと当てにせず、絶対パスを使うか、スクリプト自身で解決してください。</li>
+<li>タスクのタイムアウトを確認します。時間は各コマンドに適用されます。それより長く
+   かかるスクリプトは中断され、タスクは失敗します。</li>
+<li>サーバーのログを見てください（<code>log_file</code>、既定は
+   <code>/var/log/pandora_server.log</code>。<a href="../9.3-referencia-completa-de-configuracion-del-servidor/">9.3</a>
+   を参照）。サーバーは起動したコマンドと実行エラーを記録します。</li>
+</ol>
+<p>パッケージをアップロードした後に Discovery サーバーを再起動する必要はありません。
+コンソールが定義とファイルを更新し、サーバーはタスクの実行時にそれらを読み込みます。</p>
+<h2 id="ベストプラクティスとよくあるエラー">ベストプラクティスとよくあるエラー<a class="headerlink" href="#ベストプラクティスとよくあるエラー" title="Permanent link">¶</a></h2>
+<ul>
+<li><strong>安定した <code>short_name</code>。</strong>変更すると別のアプリケーションが作成され、以前の
+  アプリケーションのタスクは孤立します。パッケージが進化したものである場合は、
+  <code>short_name</code> を保ち、バージョンを上げてください。</li>
+<li><strong>バージョンを最新に。</strong>コンソールはバージョンを比較しませんが、一覧にはある
+  バージョンが表示されます。変わらないバージョンは、何がインストールされているか
+  疑うきっかけになります。</li>
+<li><strong>相対パス。</strong>パッケージ内のものはすべてそのルートから参照します。絶対パスは
+  あなたのマシンでは動作し、サーバーでは失敗します。</li>
+<li><strong>実行ファイルの宣言。</strong>スクリプトが <code>execution_file</code> にない場合、実行権限は
+  付与されません。パスワード用のスクリプトも同じです。</li>
+<li><strong>依存関係はパッケージ内か、文書化。</strong>パッケージはライブラリをインストール
+  しません。スクリプトが <code>requests</code>、<code>paramiko</code>、データベースクライアントを必要と
+  する場合は、パッケージに含めるか、サーバーに存在することを確認して文書化して
+  ください。</li>
+<li><strong>シークレットは INI の外へ。</strong><code>default_value</code> や一時ファイルにパスワードを入れ
+  ないでください。暗号化を使った <code>password</code> フィールドか、認証情報マネージャーの
+  認証情報を使ってください。</li>
+<li><strong>暗号化したパスワードは復号も。</strong><code>encrypt_on_true</code> を使うと、サーバーは暗号化
+  された値を受け取ります。プラグインがそれを復号する必要があります。
+  <code>passencrypt_*</code> と <code>passdecrypt_*</code> のスクリプトはコンソール用です。</li>
+<li><strong>安定した <code>agent_name</code>。</strong>実行のたびに異なる名前は、そのたびに新しいエージェントを
+  作成します。乱数ではなく、リソースから導いた識別子を使ってください。</li>
+<li><strong>安定したモジュール名。</strong>モジュール名を変えると別のモジュールが作成され、以前の
+  モジュールはデータとアラートを保持したまま残ります。</li>
+<li><strong>STDOUT は JSON だけ。</strong>デバッグメッセージは STDERR かファイルに出力します。
+  余分な <code>print</code> は出力を JSON でないものにし、サマリーをテキストに変えます。</li>
+<li><strong>0 以外のコードで失敗する。</strong>スクリプトが作業を完了できない場合は、エラーで終了
+  してください。空の JSON をコード 0 で返すとタスクは成功のままになり、問題は後で
+  発覚します。</li>
+<li><strong>読みやすいサマリー。</strong><code>summary</code> のキーは人が読みます。<code>status_code</code>、<code>URL</code>、
+  <code>Response time</code> は理解できますが、<code>res</code> や <code>v1</code> はそうではありません。</li>
+<li><strong>一意な一時ファイル。</strong>2 つのタスクが上書きし合わないように、ファイル名に
+  <code>__taskMD5__</code> を使ってください。作成したものは削除してください。<code>tempfile_confs</code>
+  のファイルは実行のたびに書き直されますが、自動では削除されません。スクリプトが
+  作成するものはあなたの責任です。</li>
+<li><strong><code>required_field</code> ではなく <code>mandatory_field</code>。</strong>コンソールが読むのは
+  <code>mandatory_field</code> です。<code>required_field</code> を使った古い例では、望まなくてもフィールド
+  が必須のままになります。</li>
+<li><strong>ツリーの <code>selectable</code>。</strong>現在の検証は <code>selectable</code> のないツリー要素を拒否します。
+  <code>true</code> でも <code>false</code> でも、必ず宣言してください。</li>
+<li><strong>失敗をテストする。</strong>応答しない URL、壊れた JSON、タイムアウト、改行を含む一時
+  ファイル。成功するケースだけでテストしたパッケージは、テストされたとは言えません。</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

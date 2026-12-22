@@ -1,0 +1,7572 @@
+<!DOCTYPE html><html lang="ru" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Документация продукта Pandora FMS">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ru/parte-6/6.7-optimizacion-de-la-base-de-datos/">
+      
+      
+        <link rel="prev" href="../6.6-mecanismos-de-autoprovision/">
+      
+      
+        <link rel="next" href="../6.8-backup-y-restore/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="fr">
+        
+          <link rel="alternate" href="./" hreflang="ru">
+        
+          <link rel="alternate" href="../../../ja/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>7. Оптимизация базы данных - Pandora FMS — Документация продукта</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#оптимизация-базы-данных" class="md-skip">
+          Перейти к содержанию
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>В разработке.</strong> Эта документация всё ещё пишется:
+      содержание может быть неполным или меняться без предупреждения.
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    Вы просматриваете версию, которая не является текущей (версия старше
+    последней опубликованной).
+    <a href="../../../..">
+      <strong>Перейти к последней опубликованной версии.</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-header__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — Документация продукта
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              7. Оптимизация базы данных
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на тёмную тему" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Переключить на тёмную тему" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на светлую тему" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Переключить на светлую тему" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Выберите язык">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ja/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Поиск" placeholder="Поиск" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Поиск">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Очистить" aria-label="Очистить" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Инициализация поиска
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Навигация" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-nav__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — Документация продукта
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Главная
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 01. Быстрый старт
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 01. Быстрый старт
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Введение и архитектура
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Политика версий и поддержки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обновления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Лицензирование
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Мониторинг с помощью EndPoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Менеджер учётных данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматический мониторинг и обнаружение с помощью Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обнаружение сети с помощью Host &amp; Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Задачи консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг SNMP-ловушек
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Мониторинг трафика NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Коллекции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Политики мониторинга
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мониторинг приложений
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Мониторинг контейнеров и оркестраторов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Мониторинг пользовательского опыта (UX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Мониторинг облачных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Мониторинг виртуализированных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Мониторинг IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Мониторинг API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Сбор и мониторинг логов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. Общая конфигурация модулей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Общая конфигурация агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Веб-мониторинг
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Инвентаризация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Удалённое управление с помощью RC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматическое распространение программного обеспечения
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Удалённое выполнение скриптов и команд
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Патчинг систем
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Управление конфигурацией сетевых устройств (NCM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Управление IP-адресами (IPAM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Плановые простои
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Интеграция активов с ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 04. Управление пользователями и правами
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 04. Управление пользователями и правами
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Группы, пользователи, профили и теги
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Внешняя аутентификация и централизованный доступ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Расширенная безопасность и видимость (advanced ACL)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Рекомендации по именованию и тегированию
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Дашборды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2">
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Отчёты
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Отчёты
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. Обзор отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. Динамические отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. Устаревшие отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. Типы элементов устаревших отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Мониторинг бизнеса и сервисов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Централизованная консоль событий
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Оповещения и уведомления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Визуальные консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Топологические карты сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Управление инцидентами / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Предиктивный анализ и планирование ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Карты GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мобильное приложение
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Распределённые архитектуры
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Спутниковые серверы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Автоматическое распространение и установка агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. База исторических данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Механизмы самостоятельного развёртывания
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Оптимизация базы данных
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Оптимизация базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#введение-почему-база-данных-деградирует" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Введение: почему база данных деградирует
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#какую-конфигурацию-движка-приносит-pandora-fms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Какую конфигурацию движка приносит Pandora FMS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#тонкая-настройка-параметров-движка" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Тонкая настройка параметров движка
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#диск-бинарная-репликация-и-нагрузка-на-систему" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Диск, бинарная репликация и нагрузка на систему
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#диагностика-состояния-базы-данных" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Диагностика состояния базы данных
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#фрагментация-измерить-прежде-чем-что-то-трогать" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Фрагментация: измерить, прежде чем что-то трогать
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#оптимизация-таблиц" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Оптимизация таблиц
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#индексы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Индексы
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#медленные-запросы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Медленные запросы
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#пересборка-базы-данных" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Пересборка базы данных
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ручное-секционирование-больших-таблиц" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ручное секционирование больших таблиц
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#краткая-справка-и-границы-с-другими-главами" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Краткая справка и границы с другими главами
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Резервное копирование и восстановление
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Высокая доступность (HA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Архитектура безопасности Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Анализ уязвимостей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг безопасности
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Внутренний аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Динамические интеграции IoC (MISP) и создание собственных правил
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Соответствие требованиям: NIS2, ISO 27001 и ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Безопасная конфигурация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Введение и установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Использование чата
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматизация задач
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Безопасность
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Полный справочник по конфигурации EndPoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Полный справочник по конфигурации консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Полный справочник по конфигурации сервера
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Полный справочник по Tentacle (сервер и клиент)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Шифрование базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг кластеров
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Создание плагинов Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Создание локальных плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Создание удалённых плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Создание расширений консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Полный справочник по CLI администрирования (pandora_manage)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Расширенное автоматическое обнаружение: IPMI и собственные задачи разведки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Диагностика проблем с Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Анализ объёмов и проектирование систем высокой ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Справочник команд CLI администрирования
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10_15" id="__nav_10_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. Справочник команд CLI администрирования
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 10. База данных
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 10. База данных
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Схема базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Справочник таблиц
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 11. Технические приложения
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 11. Технические приложения
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Обновление версий PHP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Глоссарий терминов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Совместимость и миграция на новую архитектуру серверов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Расширение мастеров SNMP и WMI собственными компонентами
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Настройка fprobe для Netflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Обновление с LTS 777 до 800
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Руководство по документации для ИИ-агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Кластер OpenSearch: безопасность, балансировка нагрузки с HAProxy и миграция данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Формат XML-файлов данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Что это за FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Сервер и база данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Агенты и системы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Веб-консоль и лицензии
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Модули и сеть
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Оповещения и события
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Отчёты, логи и почта
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Большие среды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Автоматизация и плагины
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14">
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Первые шаги и аутентификация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Соглашения API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Примеры использования
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Справочник эндпоинтов
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_4" id="__nav_14_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Справочник эндпоинтов
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. CLI API v2 (pandora-cli)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Справочник команд CLI
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_6" id="__nav_14_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Справочник команд CLI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#введение-почему-база-данных-деградирует" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Введение: почему база данных деградирует
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#какую-конфигурацию-движка-приносит-pandora-fms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Какую конфигурацию движка приносит Pandora FMS
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#тонкая-настройка-параметров-движка" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Тонкая настройка параметров движка
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#диск-бинарная-репликация-и-нагрузка-на-систему" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Диск, бинарная репликация и нагрузка на систему
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#диагностика-состояния-базы-данных" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Диагностика состояния базы данных
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#фрагментация-измерить-прежде-чем-что-то-трогать" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Фрагментация: измерить, прежде чем что-то трогать
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#оптимизация-таблиц" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Оптимизация таблиц
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#индексы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Индексы
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#медленные-запросы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Медленные запросы
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#пересборка-базы-данных" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Пересборка базы данных
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ручное-секционирование-больших-таблиц" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ручное секционирование больших таблиц
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#краткая-справка-и-границы-с-другими-главами" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Краткая справка и границы с другими главами
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="оптимизация-базы-данных">Оптимизация базы данных<a class="headerlink" href="#оптимизация-базы-данных" title="Permanent link">¶</a></h1>
+<h2 id="введение-почему-база-данных-деградирует">Введение: почему база данных деградирует<a class="headerlink" href="#введение-почему-база-данных-деградирует" title="Permanent link">¶</a></h2>
+<p>В установке Pandora FMS запись не останавливается: модули доставляют своё
+значение, события накапливаются, ловушки приходят без перерыва. Таблицы
+временных рядов растут без пауз, периодическое обслуживание постепенно
+вычищает старое, а освободившееся место не всегда используется заново.
+Результат через несколько месяцев — база данных с пустотами внутри. Запросы
+графиков и отчётов, которые читают больше всего, начинают тормозить, и
+однажды экран начинает рисовать медленнее то, что раньше рисовал сам.</p>
+<p>Это и есть деградация, и лучше сразу понять, что можно сделать, а что нет.
+Pandora FMS <strong>не оптимизирует базу данных за вас</strong>. Её периодическое
+обслуживание, которое запускается каждый час по cron, делает четыре вещи:
+очищает данные, срок хранения которых истёк, проверяет согласованность базы,
+проверяет её ссылочную целостность и, если настроена база исторических
+данных, переносит туда старое. В конце оно фиксирует время своего последнего
+прохода. Чего оно <strong>не</strong> делает — так это не дефрагментирует и не
+пересобирает ничего: никакого скрытого <code>OPTIMIZE TABLE</code> в обслуживании нет, и
+в веб-консоли нет кнопки «Оптимизировать». Если вы пришли сюда в поисках
+этой кнопки, избавлю вас от поисков: её не существует.</p>
+<p>Отсюда и постановка этой главы. Здесь объясняется не функция продукта, а
+администрирование движка, MySQL или Percona Server for MySQL. Вы настраиваете
+движок, вы измеряете фрагментацию, вы решаете, когда оптимизировать и когда
+пересобирать. Pandora FMS даёт вам диагностику и документацию, чтобы делать
+это с умом.</p>
+<p>Остальные части этой мозаики живут в других главах и здесь не повторяются.
+База исторических данных, её срок хранения и автоматическое секционирование
+её таблиц описаны в <a href="../6.5-base-de-datos-de-historico/">6.5 (База исторических данных)</a>.
+Резервное копирование и восстановление, которыми заканчивается пересборка, —
+в <a href="../6.8-backup-y-restore/">6.8 (Резервное копирование и восстановление)</a>. А
+расчёт размеров системы, с тем, сколько памяти и процессора требует каждый
+сценарий, — в <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">9.14 (Анализ объёмов и проектирование систем высокой ёмкости)</a>.</p>
+<h2 id="какую-конфигурацию-движка-приносит-pandora-fms">Какую конфигурацию движка приносит Pandora FMS<a class="headerlink" href="#какую-конфигурацию-движка-приносит-pandora-fms" title="Permanent link">¶</a></h2>
+<p>Pandora FMS работает на MySQL 8 и его рекомендуемом варианте — Percona Server
+for MySQL 8. Оба совместимы между собой, и для простоты в этой главе
+говорится просто «MySQL»; там, где речь идёт об испытании или рекомендуемом
+значении, оно получено на Percona.</p>
+<p>Первое, что стоит знать: вы начинаете не с нуля. Установщик Pandora FMS не
+ограничивается тем, что оставляет движок с заводскими значениями: он пишет
+<code>my.cnf</code> с блоком параметров, уже продуманным под продукт. Этот блок задаёт,
+среди прочих, такие значения:</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значение</th>
+<th>Параметр</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_allowed_packet</code></td>
+<td><code>64M</code></td>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td><code>90</code></td>
+</tr>
+<tr>
+<td><code>innodb_file_per_table</code></td>
+<td>Включён</td>
+<td><code>innodb_flush_log_at_trx_commit</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>innodb_flush_method</code></td>
+<td><code>O_DIRECT</code></td>
+<td><code>innodb_log_buffer_size</code></td>
+<td><code>16M</code></td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td><code>512M</code></td>
+<td><code>innodb_io_capacity</code></td>
+<td><code>1000</code></td>
+</tr>
+<tr>
+<td><code>thread_cache_size</code></td>
+<td><code>32</code></td>
+<td><code>thread_stack</code></td>
+<td><code>256K</code></td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td><code>300</code></td>
+<td><code>key_buffer_size</code></td>
+<td><code>4M</code></td>
+</tr>
+<tr>
+<td><code>sql_mode</code></td>
+<td>Пусто</td>
+<td><code>character-set-server</code></td>
+<td><code>utf8mb4</code></td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td><code>128K</code></td>
+<td><code>read_rnd_buffer_size</code></td>
+<td><code>128K</code></td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td><code>1M</code></td>
+<td><code>join_buffer_size</code></td>
+<td><code>4M</code></td>
+</tr>
+</tbody>
+</table>
+<p>Две последние строки — это буферы на сеанс, а не глобальные: они резервируются
+на каждое соединение. Движок использует <code>utf8mb4</code> во всех системах, потому что
+это значение по умолчанию в MySQL 8, и установщик выделенной базы данных для
+Ubuntu 22.04 задаёт его ещё и явно в файле. А блок отключает бинарные журналы
+через <code>skip-log-bin</code> — это правильно только на одиночном сервере, как видно в
+разделе <a href="#диск-бинарная-репликация-и-нагрузка-на-систему">Диск, бинарная репликация и нагрузка на
+систему</a>.</p>
+<p>Четыре из этих значений не фиксированы. Установщик подстраивает их под систему
+и под то, находится ли база данных на том же сервере или на выделенном, и они
+меняются между двумя профилями: <code>innodb_log_file_size</code> — между <code>64M</code> и <code>512M</code>,
+<code>innodb_io_capacity</code> — между <code>100</code> и <code>1000</code>, <code>thread_cache_size</code> — между <code>8</code> и
+<code>32</code>, <code>max_connections</code> — между <code>100</code> и <code>300</code>. В более новых системах и
+особенно когда движок — MySQL 8.4, установщик добавляет ещё два параметра,
+которых в остальных не встречается: <code>innodb_change_buffering = ALL</code> и
+<code>performance_schema = OFF</code>. Поскольку точное значение зависит от вашего случая,
+не доверяйте таблице: проверьте то, что у работающего движка, — именно об этом
+говорится чуть ниже.</p>
+<p>Буфер InnoDB — единственный, у которого нет фиксированного значения: установщик
+рассчитывает его из памяти сервера. Общее правило — <strong>40 % RAM</strong>, а в ряде
+сочетаний системы и установщика оно снижается до <strong>25 %</strong>, когда на сервере
+меньше 7,5 GB. Идея в том, чтобы буфер съел щедрую долю памяти и оставил
+остальное системе и серверу Pandora FMS. Это самое важное решение во всей
+настройке движка, и оно подробно объясняется в разделе <a href="#тонкая-настройка-параметров-движка">Тонкая настройка
+параметров движка</a>.</p>
+<p><strong>Как узнать, какая конфигурация действует.</strong></p>
+<p>Файл конфигурации не всегда лежит там, где вы думаете, поэтому быстрее всего
+спросить у самого движка. Бинарный файл сервера с ключом <code>--verbose</code> печатает
+список читаемых файлов и порядок, в котором он их читает:</p>
+<div class="highlight"><pre><span></span><code>mysqld<span class="w"> </span>--help<span class="w"> </span>--verbose<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+</code></pre></div>
+<p>Так вы найдёте <code>my.cnf</code>, который действительно применяется (в Ubuntu обычно
+<code>/etc/mysql/my.cnf</code>; в дистрибутивах семейства RHEL — <code>/etc/my.cnf</code>). Чтобы
+увидеть значения «на ходу», не открывая файл, запрашивают переменные движка:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'innodb%'</span><span class="p">;</span>
+</code></pre></div>
+<p>А для конкретного параметра — тот же запрос, суженный до имени:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'innodb_buffer_pool_size'</span><span class="p">;</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Параметры должны находиться в своём разделе</p>
+<p>Параметр, написанный вне раздела <code>[mysqld]</code> файла <code>my.cnf</code>, не применяется,
+и движок преспокойно запускается с прежним значением. Это самая частая и
+самая незаметная ошибка, потому что она не даёт никакого предупреждения:
+просто значение не меняется. Всегда проверяйте значение на ходу через
+<code>SHOW VARIABLES</code>, не доверяйте файлу.</p>
+</div>
+<p>Требования к серверу базы данных, с операционной системой и поддерживаемыми
+версиями, — в <a href="../../parte-1/1.1-instalacion/">1.1 (Установка)</a>. <code>my.cnf</code>,
+который использует среда высокой доступности, — не этот, а файл репликации,
+описанный в <a href="../6.9-alta-disponibilidad-ha/">6.9 (Высокая доступность (HA))</a>. А
+если вам нужно узнать, сколько машины требуется под конкретный объём, это
+<a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">9.14 (Анализ объёмов и проектирование систем высокой ёмкости)</a>.</p>
+<h2 id="тонкая-настройка-параметров-движка">Тонкая настройка параметров движка<a class="headerlink" href="#тонкая-настройка-параметров-движка" title="Permanent link">¶</a></h2>
+<p>Здесь основная часть работы администратора. Следующая таблица собирает
+параметры, которые имеют значение, со значением, применяемым Pandora FMS, и с
+тем, для чего они служат. Те, у которых значение фиксированное, — это те, что
+пишет установщик; те, что зависят от системы, помечены как таковые.</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значение, применяемое Pandora FMS</th>
+<th>Для чего служит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>innodb_buffer_pool_size</code></td>
+<td>Рассчитывается: 25 % или 40 % RAM, в зависимости от системы</td>
+<td>Кэш данных и индексов InnoDB в памяти. Это, с большим отрывом, параметр, который сильнее всего влияет на производительность</td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td><code>64M</code> или <code>512M</code>, в зависимости от системы</td>
+<td>Размер каждого файла журнала InnoDB</td>
+</tr>
+<tr>
+<td><code>innodb_log_buffer_size</code></td>
+<td><code>16M</code></td>
+<td>Буфер в памяти, где InnoDB накапливает записи в журнал, прежде чем сбросить их на диск</td>
+</tr>
+<tr>
+<td><code>innodb_io_capacity</code></td>
+<td><code>100</code>, <code>300</code> или <code>1000</code>, в зависимости от системы</td>
+<td>Объём ввода-вывода, который InnoDB может запросить у диска</td>
+</tr>
+<tr>
+<td><code>innodb_file_per_table</code></td>
+<td>Включён</td>
+<td>Отдельное табличное пространство на таблицу вместо общего</td>
+</tr>
+<tr>
+<td><code>innodb_flush_log_at_trx_commit</code></td>
+<td><code>0</code></td>
+<td>Политика записи при подтверждении каждой транзакции</td>
+</tr>
+<tr>
+<td><code>innodb_flush_method</code></td>
+<td><code>O_DIRECT</code></td>
+<td>Как InnoDB пишет на диск, не проходя через кэш операционной системы</td>
+</tr>
+<tr>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td><code>90</code></td>
+<td>Сколько секунд транзакция ждёт блокировку, прежде чем сдаться</td>
+</tr>
+<tr>
+<td><code>innodb_thread_concurrency</code></td>
+<td><code>0</code> (значение движка по умолчанию)</td>
+<td>Ограничение одновременных потоков InnoDB; <code>0</code> означает «без ограничения»</td>
+</tr>
+<tr>
+<td><code>max_allowed_packet</code></td>
+<td><code>64M</code></td>
+<td>Максимальный размер пакета данных между клиентом и движком</td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td><code>100</code> или <code>300</code>, в зависимости от системы</td>
+<td>Допустимые одновременные соединения</td>
+</tr>
+<tr>
+<td><code>thread_cache_size</code></td>
+<td><code>8</code> или <code>32</code>, в зависимости от системы</td>
+<td>Потоки, которые движок держит в резерве для повторного использования</td>
+</tr>
+<tr>
+<td><code>thread_stack</code></td>
+<td><code>256K</code></td>
+<td>Стек памяти, выделяемый каждому потоку</td>
+</tr>
+<tr>
+<td><code>key_buffer_size</code></td>
+<td><code>4M</code></td>
+<td>Буфер ключей, свойственный MyISAM. InnoDB не ускоряет</td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td><code>128K</code></td>
+<td>Буфер на сеанс для последовательного чтения</td>
+</tr>
+<tr>
+<td><code>read_rnd_buffer_size</code></td>
+<td><code>128K</code></td>
+<td>Буфер на сеанс для чтения в произвольном порядке</td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td><code>1M</code></td>
+<td>Буфер на сеанс для сортировок</td>
+</tr>
+<tr>
+<td><code>join_buffer_size</code></td>
+<td><code>4M</code></td>
+<td>Буфер на сеанс для соединений, не использующих индекс</td>
+</tr>
+<tr>
+<td><code>sql_mode</code></td>
+<td>Пусто</td>
+<td>Строгий режим SQL отключён</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Буфер InnoDB: больше памяти раньше, чем больше процессора.</strong></p>
+<p>Если вы можете тронуть только один параметр, трогайте этот.
+<code>innodb_buffer_pool_size</code> — это память, где InnoDB держит в кэше страницы
+данных и индексов, которые читает, и чем он больше, тем реже приходится идти
+на диск. В базе данных мониторинга, где схема работы — читать много и писать
+постоянно, это определяет разницу между веб-консолью, которая отвечает, и
+той, что еле ползёт.</p>
+<p>Опыт работы с продуктом всегда указывает в одну сторону: <strong>больше памяти даёт
+больше, чем больше процессора</strong>. Корпоративная система нормально стартует с
+4 GB RAM; для большого окружения 16 GB — разумная отправная точка. Установщик
+уже рассчитывает значение из доступной памяти, но на больших машинах его
+стоит пересмотреть, потому что проценты — это приближение, а число, которое
+действительно важно, — сколько места занимают активные данные и индексы. Если
+буфер целиком помещается в память, диск перестаёт быть узким местом для
+чтения.</p>
+<p><strong>Журналы InnoDB и ёмкость диска.</strong></p>
+<p>InnoDB пишет свои изменения в журнал, прежде чем свести их в таблицы.
+Установщик задаёт каждый файл журнала как <code>64M</code> или <code>512M</code>, в зависимости от
+системы, а его буфер — как <code>16M</code>. Маленький журнал заставляет движок сбрасывать
+его на диск чаще, и на этом теряется производительность; большой удлиняет
+восстановление после падения, потому что переделывать приходится больше.
+Значения Pandora FMS — это компромисс, рассчитанный на промышленную
+эксплуатацию с большим объёмом транзакций.</p>
+<p><code>innodb_io_capacity</code> говорит, сколько ввода-вывода InnoDB может запросить у
+диска. Установщик оставляет его в осторожном значении — между <code>100</code> и <code>1000</code>, в
+зависимости от системы, — рассчитанном на способный диск. Если диск
+другой, число подстраивается под то, что он выдерживает. Ориентир — это IOPS
+диска:</p>
+<table>
+<thead>
+<tr>
+<th>Тип диска</th>
+<th>Примерные IOPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Механический диск на 7.500 RPM</td>
+<td>100</td>
+</tr>
+<tr>
+<td>Механический диск на 15.000 RPM</td>
+<td>190</td>
+</tr>
+<tr>
+<td>SSD</td>
+<td>1.500</td>
+</tr>
+</tbody>
+</table>
+<p>SSD на сервере базы данных мониторинга — не роскошь: это разница между
+обслуживанием, которое заканчивается вовремя, и таким, которое накладывается
+на следующее.</p>
+<p><code>innodb_file_per_table</code> заслуживает отдельного абзаца, потому что он
+обусловливает всё остальное. При включённом табличном пространстве на таблицу
+каждая таблица живёт в своём файле. Это позволяет перенести конкретную таблицу
+на другой диск, восстановить её, не трогая остальные, и, главное, чтобы
+фрагментация одной таблицы не тянула за собой другие. Если параметр не
+включён, все таблицы делят одно пространство и фрагментация у них общая, так
+что производительность деградирует раньше. Установщик включает его по
+умолчанию, и ручное секционирование больших таблиц его требует.</p>
+<p><strong>Политика записи при подтверждении.</strong></p>
+<p><code>innodb_flush_log_at_trx_commit</code> решает, сколько движок рискует, чтобы идти
+быстрее. Со значением <code>0</code> InnoDB группирует записи и сбрасывает их примерно
+раз в секунду, вместо того чтобы спускаться на диск на каждой транзакции.
+Обратная сторона очевидна: при падении можно потерять последнюю секунду
+данных. В базе данных мониторинга эта секунда — горсть значений модулей, и
+обмен того стоит. Pandora FMS применяет <code>0</code> в установщике; среда высокой
+доступности использует другое значение, потому что там репликация меняет
+правила игры и <code>my.cnf</code> другой.</p>
+<p>Очень близко к этому <code>innodb_flush_method = O_DIRECT</code>, который не позволяет
+записям проходить через кэш операционной системы. В базе данных, у которой уже
+есть собственный большой буфер, дублировать кэш в системе не помогает, а
+мешает.</p>
+<p><strong>Блокировки, пакеты и параллелизм.</strong></p>
+<p><code>innodb_lock_wait_timeout</code> устанавливает в <code>90</code> секунд максимальное ожидание
+транзакцией блокировки. Если это время исчерпано, операция завершается
+ошибкой, и клиент получает классическое <strong>«MySQL has gone away»</strong>. Эти 90
+секунд дают запас, чтобы разовая пробка рассосалась сама, без того чтобы
+движок сдавался с первого раза. То, что время ожидания исчерпывается
+регулярно, — не отсутствующая настройка, а симптом того, что что-то другое идёт
+не так.</p>
+<p><code>max_allowed_packet</code> в <code>64M</code> позволяет передавать большие пакеты, например
+массовую отправку данных от EndPoints или восстановление. <code>max_connections</code> (в
+<code>100</code> или <code>300</code>, в зависимости от системы) с лихвой покрывает соединения
+консоли, сервера и обслуживания, у каждого из которых своя небольшая группа
+соединений. <code>thread_cache_size</code> и <code>thread_stack</code> дополняют раздел потоков:
+движок держит потоки в резерве (<code>8</code> или <code>32</code>, в зависимости от системы), чтобы
+не создавать и не уничтожать их на каждом соединении, и выделяет каждому 256K
+стека.</p>
+<p>Что касается <code>innodb_thread_concurrency</code>, значение по умолчанию <code>0</code> позволяет
+InnoDB открывать столько потоков, сколько получится. Это расширенный параметр,
+и, плохо настроенный, он работает медленнее, чем если его не трогать. Если его
+нужно подогнать в системе с высокой параллельностью, рекомендуемая формула —
+число физических процессоров, умноженное на два, плюс число дисков, на которых
+живёт InnoDB. При сомнениях его оставляют в <code>0</code>.</p>
+<p><strong>Буферы на сеанс.</strong></p>
+<p>Четыре буфера на сеанс (<code>read_buffer_size</code>, <code>read_rnd_buffer_size</code>,
+<code>sort_buffer_size</code> и <code>join_buffer_size</code>) резервируются на соединение, а не один
+раз. Они умножаются на число одновременных соединений, так что бездумное их
+увеличение раздувает потребление памяти. Значения Pandora FMS сдержанны и
+достаточны для запросов продукта. <code>key_buffer_size</code> в <code>4M</code> — это буфер MyISAM,
+и InnoDB он не ускоряет; его держат в низком значении, потому что движку,
+который использует продукт, он ничего не даёт.</p>
+<p><strong>Чего уже не существует: кэша запросов.</strong></p>
+<p>MySQL 8 убрал кэш запросов, который был в предыдущих версиях. Параметры,
+которые им управляли (<code>query_cache_size</code>, <code>query_cache_limit</code>,
+<code>query_cache_type</code>), больше не существуют, и <code>my.cnf</code> Pandora FMS их не задаёт.
+Настраивать здесь нечего: если вы пришли со старой установки и эти параметры
+всё ещё в файле, удалите их, потому что текущий движок их не распознаёт и может
+отказаться запускаться. Их убирают из <code>my.cnf</code> и продолжают.</p>
+<div class="admonition warning">
+<p class="admonition-title">Каждое изменение требует перезапуска и проверки</p>
+<p>Параметры движка не применяются на ходу: нужно перезапустить службу и
+убедиться, что она стартует без ошибок и что веб-консоль и сервер
+по-прежнему подключаются к базе данных. <code>my.cnf</code> с синтаксической ошибкой
+или со значением вне диапазона может оставить движок не поднятым. Меняйте
+один блок, перезапускайте, проверяйте и только тогда переходите к
+следующему.</p>
+</div>
+<h2 id="диск-бинарная-репликация-и-нагрузка-на-систему">Диск, бинарная репликация и нагрузка на систему<a class="headerlink" href="#диск-бинарная-репликация-и-нагрузка-на-систему" title="Permanent link">¶</a></h2>
+<p>Обычное узкое место базы данных — не процессор и не память, а диск. Три
+золотых правила, и ни одно из них не обсуждается, если объём давит. Первое —
+разнести операционную систему, данные базы и журналы репликации на разные
+диски, чтобы они не конкурировали за одну головку или один контроллер. Второе
+— использовать SSD. Третье — когда клиент и движок на одной машине,
+подключаться через сокет, а не через TCP/IP: это даёт улучшение около 7,5 %,
+не трогая больше ничего; достаточно не указывать имя хоста при подключении,
+вместо того чтобы принудительно задавать <code>localhost</code>.</p>
+<p><strong>Бинарные журналы</strong> — вторая часть дискового уравнения. Если у вас
+одиночный сервер Pandora FMS, они вам не нужны, и установщик уже отключает их
+через <code>skip-log-bin</code>. Если у вас высокая доступность, они <strong>обязательны</strong>,
+потому что репликация опирается на них, и <code>my.cnf</code> там другой: в нём есть блок
+параметров репликации и, кроме того, другое значение политики записи
+(<code>innodb_flush_log_at_trx_commit = 2</code>) и собственный предел соединений
+(<code>200</code>). Этот файл, с его узлами и его предосторожностями, описан в <a href="../6.9-alta-disponibilidad-ha/">6.9
+(Высокая доступность (HA))</a>.</p>
+<p><strong>Как узнать, страдает ли система.</strong></p>
+<p>Прежде чем трогать базу данных, стоит убедиться, что проблема именно там, где
+вы думаете. В операционной системе есть нужный инструмент:</p>
+<div class="highlight"><pre><span></span><code>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<p>Он возвращает десять измерений, по одному в секунду. Смотреть нужно на
+последние столбцы. Вывод здоровой системы выглядит так:</p>
+<div class="highlight"><pre><span></span><code>procs -----------memory---------- ---swap-- -----io---- --system-- -----cpu------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 0  0  46248  78664 154644 576800    0    0     2   147    0    9  7 10 83  0  0
+ 2  0  46248  78904 154648 576740    0    0     0   184  728 2484 63  6 31  0  0
+ 0  0  46248  79028 154648 576736    0    0     0    20   35   37  0  1 98  1  0
+ 1  0  46248  79028 154648 576736    0    0     0     0   28   22  0  0 100  0  0
+</code></pre></div>
+<p>Читается прямо. Столбец <code>wa</code> (ожидание ввода-вывода) выше 10 указывает на
+проблему с диском, которую нужно решать. Столбец <code>sy</code> (системное время) не
+должен превышать 10 или 15. А <code>si</code> и <code>so</code> (память подкачки) должны быть в 0:
+если это не так, система использует swap, а это разрушитель
+производительности в чистом виде. Решение тогда не в базе данных: нужно
+расширить память или сократить то, что её потребляет, начиная с потоков
+сервера и буферов движка.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-vmstat.png" data-desc-position="bottom"><img alt="Вывод vmstat на работающем сервере" src="../../../assets/img/parte-06/optimizacion-vmstat.png"></a></p>
+<h2 id="диагностика-состояния-базы-данных">Диагностика состояния базы данных<a class="headerlink" href="#диагностика-состояния-базы-данных" title="Permanent link">¶</a></h2>
+<p>Прежде чем что-либо оптимизировать, измерьте. Веб-консоль не предлагает
+действия «оптимизировать», но зато даёт полную диагностику базы данных, и её
+стоит знать, потому что это входная дверь ко всему остальному.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-diagnostico-general.png" data-desc-position="bottom"><img alt="Статистика размера и состояния базы данных в инструменте диагностики (интерфейс на английском)" src="../../../assets/img/parte-06/optimizacion-diagnostico-general.png"></a></p>
+<p>Основной инструмент находится в <strong>Инструменты администрирования →
+Диагностическая информация</strong>. Он собирает на одном экране размер базы данных,
+её состояние, информацию о движке и два блока, которые и интересуют здесь:</p>
+<ul>
+<li><strong>переменные движка в сравнении с рекомендуемыми значениями</strong>. Диагностика
+  обходит переменные MySQL и помечает красным те, что не достигают
+  рекомендованного минимума, с их текущим значением и значением, которое у них
+  должно быть. Следующая таблица собирает эти минимумы.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Переменная</th>
+<th>Значение, рекомендуемое диагностикой</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>innodb_buffer_pool_size</code></td>
+<td>250 MB или больше (само предупреждение говорит о 40 % памяти сервера)</td>
+</tr>
+<tr>
+<td><code>innodb_file_per_table</code></td>
+<td>Включён</td>
+</tr>
+<tr>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td>90 секунд или больше</td>
+</tr>
+<tr>
+<td><code>innodb_log_buffer_size</code></td>
+<td>16M или больше</td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td>64M или больше</td>
+</tr>
+<tr>
+<td><code>max_allowed_packet</code></td>
+<td>32M или больше</td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td>90 или больше</td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td>32K или больше</td>
+</tr>
+<tr>
+<td><code>read_rnd_buffer_size</code></td>
+<td>32K или больше</td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td>32K или больше</td>
+</tr>
+<tr>
+<td><code>thread_cache_size</code></td>
+<td>8 или больше</td>
+</tr>
+<tr>
+<td><code>thread_stack</code></td>
+<td>256K или больше</td>
+</tr>
+<tr>
+<td><code>sql_mode</code></td>
+<td>Пусто</td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-diagnostico-variables.png" data-desc-position="bottom"><img alt="Метрики производительности MySQL в диагностике, с одной переменной, помеченной красным (интерфейс на английском)" src="../../../assets/img/parte-06/optimizacion-diagnostico-variables.png"></a></p>
+<p>Кроме этих минимумов, диагностика сравнивает каждую переменную со значением,
+которое ожидает найти, включая политику записи InnoDB. Если переменная
+появляется красной, пересмотрите <code>my.cnf</code>: обычно бывает, что параметр не
+применился, потому что оказался вне своего раздела, или что кто-то изменил его
+позже.</p>
+<p>Есть одна строка, которая может выйти красной и которую <strong>трогать не нужно</strong>:
+строка <strong>политики записи InnoDB</strong>. Диагностика ожидает консервативное
+значение, а установщик одиночного сервера применяет быстрое, так что на свежей
+установке эта строка красная, хотя ничего плохого не происходит. Оставьте её
+как есть, со значением, которое поставил установщик. В среде высокой
+доступности вы её такой не увидите: там <code>my.cnf</code> использует консервативное
+значение, и строка приходит зелёной, как рассказывается в разделе <a href="#диск-бинарная-репликация-и-нагрузка-на-систему">Диск,
+бинарная репликация и нагрузка на
+систему</a>.</p>
+<ul>
+<li><strong>фрагментация таблицы числовых рядов</strong>. Когда она превышает <strong>10 %</strong>,
+  диагностика предупреждает, что таблица фрагментирована и её следует
+  дефрагментировать. Она измеряется в той же панели и объясняется в разделе
+  <a href="#фрагментация-измерить-прежде-чем-что-то-трогать">Фрагментация: измерить, прежде чем что-то
+  трогать</a>.</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-diagnostico-fragmentacion.png" data-desc-position="bottom"><img alt="Блок фрагментации таблиц в диагностике (интерфейс на английском)" src="../../../assets/img/parte-06/optimizacion-diagnostico-fragmentacion.png"></a></p>
+<p>У двух других инструментов меню роль иная. <strong>Инструменты администрирования →
+Проверка схемы БД</strong> проверяет, что база данных корректна: обнаруживает таблицы
+или поля, которых не хватает после миграции или обновления. Чтобы её
+выполнить, пользователю базы данных нужны привилегии выборки, удаления,
+создания и ссылок. А <strong>Инструменты администрирования → Интерфейс БД</strong>
+позволяет запускать запросы прямо к базе из консоли, что полезно для разовой
+проверки без открытия отдельного клиента. Общая диагностика продукта, за
+пределами базы данных, описана в <a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13 (Диагностика проблем с
+Pandora)</a>.</p>
+<p><strong>Скрипт диагностики сервера.</strong></p>
+<p>Когда нужно открыть обращение, консоли недостаточно: нужен снимок сервера. Для
+этого есть скрипт диагностики, который запускается вручную на машине:</p>
+<div class="highlight"><pre><span></span><code>./pandora_diagnostic.sh
+</code></pre></div>
+<p>Он собирает в один файл в <code>/tmp/pandora_diag.&lt;дата&gt;.data</code> информацию о
+процессоре и памяти, время работы, работающие процессы Pandora FMS, содержимое
+<code>my.cnf</code> движка, конфигурацию сервера (без паролей), список его журналов,
+использование диска и выборку из <code>vmstat</code> и системного журнала. Это первое,
+что просят при открытии заявки, потому что это избавляет от двадцати вопросов.
+Он запускается на сервере, а не из консоли, и его результат не читается на
+экране: это файл, который прикладывают.</p>
+<p><strong>Состояние периодического обслуживания.</strong></p>
+<p>Наконец, состояние обслуживания базы данных отслеживается в <strong>Настройки →
+Настройки системы → Производительность</strong>, на вкладке обслуживания базы данных.
+Этот экран замыкает диагностику снизу: каждая строка говорит, когда она
+выполнялась в последний раз, и показывает светофор, так что с одного взгляда
+видно, очищается и проверяется ли база данных в ожидаемом ритме или
+обслуживание остановилось. Детали индикатора и его порога — в <a href="../6.5-base-de-datos-de-historico/">6.5 (База
+исторических данных)</a>, а полный перечень
+опций этого экрана с их значениями по умолчанию — в <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/">9.2 (Полный справочник по
+конфигурации
+консоли)</a>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-mantenimiento-estado.png" data-desc-position="bottom"><img alt="Состояние обслуживания базы данных со светофором зелёного цвета (интерфейс на английском)" src="../../../assets/img/parte-06/optimizacion-mantenimiento-estado.png"></a></p>
+<h2 id="фрагментация-измерить-прежде-чем-что-то-трогать">Фрагментация: измерить, прежде чем что-то трогать<a class="headerlink" href="#фрагментация-измерить-прежде-чем-что-то-трогать" title="Permanent link">¶</a></h2>
+<p>База данных фрагментируется так же, как фрагментируется диск: между одной
+вставкой и другой есть удаления, и освободившееся место распределяется по
+пустотам. В Pandora FMS схема ясна: таблицы временных рядов получают
+постоянные вставки, а очистка непрерывно удаляет старые ряды, так что эти
+таблицы первыми накапливают неиспользуемое свободное место. Со временем чтение
+графика заставляет движок перепрыгивать между пустотами, и всё идёт медленнее.</p>
+<p>Измерить фрагментацию дёшево и ничего не меняет, поэтому это делается всегда
+перед решением. Запрос идёт в каталог самого движка, а не в таблицы продукта,
+и потому его можно опубликовать целиком:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">ENGINE</span><span class="p">,</span>
+<span class="w">       </span><span class="k">TABLE_NAME</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">data_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">data_free</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">+</span><span class="n">DATA_LENGTH</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">frag_ratio</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_TYPE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BASE TABLE'</span>
+<span class="w">   </span><span class="k">AND</span><span class="w"> </span><span class="n">DATA_FREE</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">frag_ratio</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+<p>Каждая строка — это таблица со свободным местом, и каждый столбец измеряет
+одно: движок (<code>ENGINE</code>), имя таблицы (<code>TABLE_NAME</code>), мегабайты данных
+(<code>data_length</code>), мегабайты индексов (<code>index_length</code>), мегабайты свободного
+места (<code>data_free</code>) и частное от свободного места к занятому (<code>frag_ratio</code>).
+Результат приходит упорядоченным от большей фрагментации к меньшей, так что
+первые строки — это кандидаты.</p>
+<p>Два предупреждения, чтобы прочитать его правильно. Первое: частное обманывает
+на маленьких таблицах — крошечная таблица с несколькими свободными мегабайтами
+может дать очень высокий <code>frag_ratio</code>, который никому не важен. Нужно всегда
+смотреть на частное <strong>и</strong> на абсолютные размеры и оставлять большие таблицы, у
+которых к тому же высокое частное. Второе: 10 % не получаются из запроса — это
+порог, который применяет диагностика веб-консоли к таблице числовых рядов, как
+видно в разделе <a href="#диагностика-состояния-базы-данных">Диагностика состояния базы
+данных</a>. Запрос даёт вам карту; порог
+ставит критерий.</p>
+<div class="admonition warning">
+<p class="admonition-title">Измерять — это только измерять</p>
+<p>Запрос не трогает данные, но на загруженном сервере с огромными таблицами
+может занять время, потому что заставляет читать каталог движка. Запускайте
+его в спокойный момент. И не ждите, что измерение что-то исправит:
+фрагментация остаётся там, пока таблица не оптимизирована.</p>
+</div>
+<p>Детали того, какие таблицы есть в схеме и как они называются, — в <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/">10.1 (Схема
+базы данных)</a> и в <a href="../../parte-10/10.2-referencia-de-tablas/">10.2
+(Справочник таблиц)</a>. Здесь и во
+всей главе таблицы описываются по их функции, а не по имени.</p>
+<h2 id="оптимизация-таблиц">Оптимизация таблиц<a class="headerlink" href="#оптимизация-таблиц" title="Permanent link">¶</a></h2>
+<p>Операция, которая возвращает место, — это <code>OPTIMIZE TABLE</code>. Она выполняется
+над таблицами, которым это нужно, и команда, с именем таблицы, отсылаемым к
+справочнику части 10, выглядит так:</p>
+<div class="highlight"><pre><span></span><code><span class="n">OPTIMIZE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="err">таблица</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+<p>Стоит оптимизировать таблицы, которые растут и очищаются без остановки:
+<strong>таблицы временных рядов</strong> (числовые и таблицу текстовых рядов), <strong>таблицу
+событий</strong>, <strong>таблицу инвентаря модулей</strong> и таблицы <strong>агентов</strong>, <strong>модулей</strong> и
+<strong>состояний модулей</strong>. Конкретный список имён, с их содержимым и типичным
+размером, — в <a href="../../parte-10/10.2-referencia-de-tablas/">10.2 (Справочник
+таблиц)</a>. Закончив серию, стоит
+освежить движок:</p>
+<div class="highlight"><pre><span></span><code><span class="n">FLUSH</span><span class="w"> </span><span class="n">TABLES</span><span class="p">;</span>
+</code></pre></div>
+<p>В InnoDB <code>OPTIMIZE TABLE</code> — не волшебная операция: движок переводит её в
+пересборку таблицы, которая обновляет статистику индексов и освобождает
+неиспользуемое место кластерного индекса. Это говорит само руководство MySQL,
+и это объясняет как её пользу, так и её цену. Движок обычно отвечает
+сообщением, подтверждающим этот перевод: <strong>«Table does not support optimize,
+doing recreate + analyze instead»</strong>. Это не ошибка; это способ, которым InnoDB
+говорит, что собирается пересобрать таблицу.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-optimize-table.png" data-desc-position="bottom"><img alt="Вывод OPTIMIZE TABLE в клиенте MySQL, с сообщением, подтверждающим пересборку (имя таблицы скрыто)" src="../../../assets/img/parte-06/optimizacion-optimize-table.png"></a></p>
+<p>И вот здесь проблема. Пересобрать таблицу означает <strong>переписать её целиком</strong>,
+так что операция блокирует таблицу и требует к тому же достаточно свободного
+места на диске, чтобы разместить копию, пока идёт работа. Если диск заполнен,
+команда завершается ошибкой и не выполняется. Если таблица очень большая,
+пересборка может занять часы и заблокироваться; в этот момент это перестаёт
+быть альтернативой, и то, что уместно, — пересобрать базу данных, как
+объясняется в разделе <a href="#пересборка-базы-данных">Пересборка базы
+данных</a>.</p>
+<p>Частоту задаёт не продукт, а критерий. Обычное окружение оптимизируется
+<strong>раз в год</strong>; большое окружение — <strong>каждые шесть месяцев</strong>. И всегда в окно
+обслуживания, потому что во время операции таблица недоступна. За процедурой
+резервного копирования и восстановления, на случай если что-то пойдёт не так,
+обращайтесь к <a href="../6.8-backup-y-restore/">6.8 (Резервное копирование и
+восстановление)</a>.</p>
+<h2 id="индексы">Индексы<a class="headerlink" href="#индексы" title="Permanent link">¶</a></h2>
+<p>Запросы, которые больше всего страдают в установке Pandora FMS, — это запросы
+графиков и отчётов, и почти все они фильтруют по модулю и по диапазону
+времени. Чтобы эти запросы не обходили таблицу целиком, <strong>таблицы временных
+рядов</strong> несут два индекса: один составной по модулю и отметке времени и другой
+по одной отметке времени. Первый разрешает типичный запрос графика одного
+модуля; второй покрывает обходы по периоду.</p>
+<p>Годами документация представляла эти индексы как «необязательные», нечто, что
+нужно было добавлять вручную после установки. Это уже не так: текущая схема
+приносит их с завода. Если вам попалась старая установка, где их нет, — дело
+не в том, что они отключены: это неполная схема, и их нужно добавить.</p>
+<p>Чтобы проверить, что они есть, есть два пути. Первый — проверка схемы
+веб-консоли, <strong>Инструменты администрирования → Проверка схемы БД</strong>, которая
+предупреждает о том, чего не хватает.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-comprobacion-esquema.png" data-desc-position="bottom"><img alt="Проверка схемы базы данных из консоли (интерфейс на английском)" src="../../../assets/img/parte-06/optimizacion-comprobacion-esquema.png"></a></p>
+<p>Второй — спросить у движка об индексах конкретной таблицы:</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="err">таблица</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+<p>Вывод возвращает по одной строке на каждый столбец каждого индекса, с его
+именем, его позицией внутри индекса и его уникальностью. Достаточно проверить,
+что появляются оба ожидаемых индекса: составной и по отметке времени. Имя
+конкретной таблицы, которую нужно запросить, — в <a href="../../parte-10/10.2-referencia-de-tablas/">10.2 (Справочник
+таблиц)</a>.</p>
+<p>Если их нет, их добавляют командой вроде этой, подставляя на место
+заполнителей настоящие имена таблицы и её столбцов, которые тоже есть в
+справочнике:</p>
+<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="err">таблица</span><span class="o">&gt;</span>
+<span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="o">&lt;</span><span class="err">имя</span><span class="n">_индекса</span><span class="o">&gt;</span><span class="w"> </span><span class="p">(</span><span class="o">&lt;</span><span class="err">столбец</span><span class="n">_модуля</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="err">столбец</span><span class="n">_отметки_времени</span><span class="o">&gt;</span><span class="p">);</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Добавление индекса на ходу заметно</p>
+<p>Создание индекса на большой таблице блокирует и потребляет ресурсы, и в
+промышленной установке это ощущается. Делайте это в окно обслуживания, со
+свежей резервной копией, и проверьте потом через <code>SHOW INDEX</code>, что индекс
+создался. Общая диагностика инцидентов — в <a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13 (Диагностика проблем с
+Pandora)</a>.</p>
+</div>
+<h2 id="медленные-запросы">Медленные запросы<a class="headerlink" href="#медленные-запросы" title="Permanent link">¶</a></h2>
+<p>Движок умеет записывать запросы, которые занимают больше порога, и этот журнал
+— превосходный инструмент диагностики. Это также инструмент, за который
+платят, потому что каждый записанный запрос пишется на диск и конкурирует с
+обычной работой. Рекомендация Pandora FMS недвусмысленна: <strong>не оставляйте его
+включённым постоянно</strong>. Его включают, когда есть проблема, смотрят то, что
+нужно, и выключают.</p>
+<p>Включение делается в <code>my.cnf</code>, добавлением этих строк:</p>
+<div class="highlight"><pre><span></span><code><span class="na">slow_query_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+<span class="na">long_query_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2</span>
+<span class="na">slow_query_log_file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/var/log/mysql_slow.log</span>
+</code></pre></div>
+<p>Порог <code>long_query_time</code> задаётся в секундах: с <code>2</code> записывается каждый запрос,
+который занимает больше двух секунд. Перед запуском нужно создать файл и дать
+ему правильные права, потому что движок пишет в него под своим собственным
+пользователем:</p>
+<div class="highlight"><pre><span></span><code>touch<span class="w"> </span>/var/log/mysql_slow.log
+chown<span class="w"> </span>mysql:mysql<span class="w"> </span>/var/log/mysql_slow.log
+chmod<span class="w"> </span><span class="m">640</span><span class="w"> </span>/var/log/mysql_slow.log
+</code></pre></div>
+<p>Затем перезапускают MySQL и дают ему поработать немного. Когда накопится
+достаточно образцов, читают файл и ищут закономерности: повторяющиеся запросы,
+фильтры, не использующие индекс, сортировки, которых можно было бы избежать.
+Отсюда выходят два возможных действия: добавить недостающий индекс (как видно
+в разделе <a href="#индексы">Индексы</a>) или исправить конкретный запрос. Закончив
+разбор, закомментируйте добавленные строки в <code>my.cnf</code> и перезапустите службу,
+чтобы вернуться к обычному режиму. Диагностика появившихся запросов вместе с
+остальными инцидентами — в <a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13 (Диагностика проблем с
+Pandora)</a>.</p>
+<h2 id="пересборка-базы-данных">Пересборка базы данных<a class="headerlink" href="#пересборка-базы-данных" title="Permanent link">¶</a></h2>
+<p>Есть момент, когда оптимизировать перестаёт работать. Когда таблица так
+велика, что <code>OPTIMIZE TABLE</code> не заканчивается, блокируется или требует
+свободного места, которого нет, альтернатива — пересобрать. И стоит хорошо
+понять, что это значит, потому что это не настройка движка, а восстановление.</p>
+<p>Пересобрать — значит остановить службу, сделать полный и согласованный дамп
+базы данных, опустошить её и заново загрузить дамп. Эффект тот же, что у
+оптимизации, доведённой до предела: база данных остаётся компактной и со
+свежей статистикой. Цена — простой в обслуживании, который может длиться около
+часа, плюс время дампа и загрузки, которое на больших базах измеряется
+часами. Поэтому пересборка трактуется как операция восстановления, со своей
+резервной копией, своим окном и своей последующей проверкой, а не как
+настройка, которую делают во вторник днём.</p>
+<p>Критерий решения прост: если таблица помещается в окно обслуживания и есть
+место для пересборки, её оптимизируют; если не помещается — пересобирают.
+Полная процедура — с частичной пересборкой базы и полной пересборкой,
+остановкой службы, согласованным дампом и загрузкой — живёт в <a href="../6.8-backup-y-restore/">6.8 (Резервное
+копирование и восстановление)</a>. Здесь остаётся
+только граница между двумя операциями. Если пересборке предшествует проблема
+производительности, которую не удаётся понять, общая диагностика — в <a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13
+(Диагностика проблем с Pandora)</a>.</p>
+<h2 id="ручное-секционирование-больших-таблиц">Ручное секционирование больших таблиц<a class="headerlink" href="#ручное-секционирование-больших-таблиц" title="Permanent link">¶</a></h2>
+<p>Разбить огромную таблицу на куски поменьше имеет два преимущества, которые
+заметны каждый день. Первое: запрос по диапазону дат трогает только
+соответствующую секцию, вместо того чтобы обходить таблицу целиком. Второе:
+очистка старых данных перестаёт быть массовым удалением и становится чем-то
+гораздо более дешёвым, потому что можно отбросить целую секцию. В установках с
+большим объёмом это одна из оптимизаций, которые ценят больше всего.</p>
+<p>Предварительное условие — табличное пространство на таблицу, то есть
+включённый <code>innodb_file_per_table</code>. Без него секционирование не имеет смысла.
+Операция делается через <code>ALTER TABLE</code>, который объявляет секции по диапазону
+по отметке времени данных; процедура и полный синтаксис — в <a href="../6.5-base-de-datos-de-historico/">6.5 (База
+исторических данных)</a>. Там же и
+<strong>автоматическое</strong> секционирование исторических данных, которое является
+рекомендованным путём, когда не нужно контролировать процесс вручную: оно
+настраивается из веб-консоли и не требует писать SQL. Ручное секционирование —
+для того, кто предпочитает этот контроль или хочет разбить активную базу
+данных, которую автоматическое не покрывает.</p>
+<p>Стоит, впрочем, трактовать это как операцию администрирования, а не как
+настройку на пять минут: её нужно планировать с окном обслуживания и свежей
+резервной копией, а в 6.5 есть предупреждения о цене, сопровождающие
+процедуру. Схема, к которой она применяется, и конкретные имена таблицы и
+столбца — в <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/">10.1 (Схема базы
+данных)</a> и <a href="../../parte-10/10.2-referencia-de-tablas/">10.2 (Справочник
+таблиц)</a>.</p>
+<h2 id="краткая-справка-и-границы-с-другими-главами">Краткая справка и границы с другими главами<a class="headerlink" href="#краткая-справка-и-границы-с-другими-главами" title="Permanent link">¶</a></h2>
+<p>Для завершения — шпаргалка. Сначала параметры движка и значение, применяемое
+Pandora FMS, чтобы держать их под рукой:</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Значение</th>
+<th>Параметр</th>
+<th>Значение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>innodb_buffer_pool_size</code></td>
+<td>25 % или 40 % RAM, в зависимости от системы</td>
+<td><code>max_allowed_packet</code></td>
+<td><code>64M</code></td>
+</tr>
+<tr>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td><code>90</code></td>
+<td><code>innodb_file_per_table</code></td>
+<td>Включён</td>
+</tr>
+<tr>
+<td><code>innodb_flush_log_at_trx_commit</code></td>
+<td><code>0</code> (в высокой доступности — <code>2</code>)</td>
+<td><code>innodb_flush_method</code></td>
+<td><code>O_DIRECT</code></td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td><code>64M</code> или <code>512M</code>, в зависимости от системы</td>
+<td><code>innodb_log_buffer_size</code></td>
+<td><code>16M</code></td>
+</tr>
+<tr>
+<td><code>innodb_io_capacity</code></td>
+<td><code>100</code>, <code>300</code> или <code>1000</code>, в зависимости от системы</td>
+<td><code>thread_cache_size</code></td>
+<td><code>8</code> или <code>32</code>, в зависимости от системы</td>
+</tr>
+<tr>
+<td><code>thread_stack</code></td>
+<td><code>256K</code></td>
+<td><code>max_connections</code></td>
+<td><code>100</code> или <code>300</code>, в зависимости от системы</td>
+</tr>
+<tr>
+<td><code>key_buffer_size</code></td>
+<td><code>4M</code></td>
+<td><code>sql_mode</code></td>
+<td>Пусто</td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td><code>128K</code></td>
+<td><code>read_rnd_buffer_size</code></td>
+<td><code>128K</code></td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td><code>1M</code></td>
+<td><code>join_buffer_size</code></td>
+<td><code>4M</code></td>
+</tr>
+</tbody>
+</table>
+<p>И команды этой главы — коротким списком, чтобы скопировать:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Найти файл конфигурации, который применяет движок</span>
+mysqld<span class="w"> </span>--help<span class="w"> </span>--verbose<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+
+<span class="c1"># Измерить нагрузку на систему</span>
+vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1">-- Посмотреть значения движка на ходу</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'innodb%'</span><span class="p">;</span>
+
+<span class="c1">-- Измерить фрагментацию таблиц</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">ENGINE</span><span class="p">,</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">data_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">data_free</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">+</span><span class="n">DATA_LENGTH</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">frag_ratio</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_TYPE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BASE TABLE'</span>
+<span class="w">   </span><span class="k">AND</span><span class="w"> </span><span class="n">DATA_FREE</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">frag_ratio</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+
+<span class="c1">-- Оптимизировать таблицы, которым это нужно, и освежить движок</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="err">таблица</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">FLUSH</span><span class="w"> </span><span class="n">TABLES</span><span class="p">;</span>
+
+<span class="c1">-- Проверить индексы таблицы</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="err">таблица</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+<p>Разделение с другими главами, чтобы вы не искали там, где этого нет:</p>
+<table>
+<thead>
+<tr>
+<th>Тема</th>
+<th>Глава</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>База исторических данных, срок хранения, очистка и автоматическое секционирование</td>
+<td><a href="../6.5-base-de-datos-de-historico/">6.5 (База исторических данных)</a></td>
+</tr>
+<tr>
+<td>Резервное копирование, восстановление и пересборка базы данных</td>
+<td><a href="../6.8-backup-y-restore/">6.8 (Резервное копирование и восстановление)</a></td>
+</tr>
+<tr>
+<td>Высокая доступность, бинарная репликация и её <code>my.cnf</code></td>
+<td><a href="../6.9-alta-disponibilidad-ha/">6.9 (Высокая доступность (HA))</a></td>
+</tr>
+<tr>
+<td>Перечень опций веб-консоли</td>
+<td><a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/">9.2 (Полный справочник по конфигурации консоли)</a></td>
+</tr>
+<tr>
+<td>Справочник конфигурации сервера</td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3 (Полный справочник по конфигурации сервера)</a></td>
+</tr>
+<tr>
+<td>Общая диагностика и инциденты</td>
+<td><a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13 (Диагностика проблем с Pandora)</a></td>
+</tr>
+<tr>
+<td>Расчёт размеров и инструменты оценки ёмкости</td>
+<td><a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">9.14 (Анализ объёмов и проектирование систем высокой ёмкости)</a></td>
+</tr>
+<tr>
+<td>Схема и справочник таблиц</td>
+<td><a href="../../parte-10/10.1-esquema-de-la-base-de-datos/">10.1 (Схема базы данных)</a> и <a href="../../parte-10/10.2-referencia-de-tablas/">10.2 (Справочник таблиц)</a></td>
+</tr>
+<tr>
+<td>Частые вопросы о сервере и базе данных</td>
+<td><a href="../../parte-12/12.2-servidor-y-base-de-datos/">12.2 (Сервер и база данных)</a> и <a href="../../parte-12/12.8-entornos-grandes/">12.8 (Большие среды)</a></td>
+</tr>
+</tbody>
+</table>
+<p>Мысль, которая резюмирует главу, — та же, с которой она открывалась: Pandora
+FMS не оптимизирует базу данных за вас. Она даёт диагностику, обслуживание,
+которое очищает и проверяет, и документацию, чтобы вы держали её в порядке.
+Остальное — ремесло администратора: измерять прежде, чем трогать, понимать,
+что делает каждый параметр, не полагаться на кнопку, которой не существует, и
+знать, когда таблица уже слишком велика для оптимизации и её нужно
+пересобирать.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  К началу
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440", "clipboard.copy": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432 \u0431\u0443\u0444\u0435\u0440", "search.result.more.one": "\u0415\u0449\u0451 1 \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.more.other": "\u0415\u0449\u0451 # \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.none": "\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e", "search.result.one": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e 1 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435", "search.result.other": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439: #", "search.result.placeholder": "\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043f\u0435\u0447\u0430\u0442\u0430\u0442\u044c \u0434\u043b\u044f \u043f\u043e\u0438\u0441\u043a\u0430", "search.result.term.missing": "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442", "select.version": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0435\u0440\u0441\u0438\u044e"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

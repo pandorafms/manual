@@ -14,15 +14,17 @@
 | es | `<version>/llms.txt` | `<version>/` |
 | en | `<version>/en/llms.txt` | `<version>/en/` |
 | fr | `<version>/fr/llms.txt` | `<version>/fr/` |
+| ru | `<version>/ru/llms.txt` | `<version>/ru/` |
+| ja | `<version>/ja/llms.txt` | `<version>/ja/` |
 
 ## Organisation du site
 
 | Élément | Détail |
 | --- | --- |
-| Langues | es (racine de la version), en (`en/`), fr (`fr/`) |
+| Langues | es (racine de la version), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
 | Versions | `develop` (quotidienne), `N` (figée, immuable), alias `latest` et `lts` |
 | Markdown brut | À côté de chaque page : `<chemin>.md` en plus de `<chemin>/index.html` |
-| Même chapitre dans une autre langue | Même chemin relatif sous `en/` ou `fr/` |
+| Même chapitre dans une autre langue | Même chemin relatif sous `en/`, `fr/`, `ru/` ou `ja/` |
 | Où il est servi aujourd'hui | `https://raw.githubusercontent.com/pandorafms/manual/main/` (GitHub) ; `https://pandorafms.com/docs/manual/latest/` quand le serveur le permettra |
 
 | Partie | Chemin |
@@ -274,7 +276,7 @@
 | Terminologie | Toujours utiliser le terme canonique du tableau ci-dessous ; anciens noms et synonymes dans le glossaire ([A2](a2-glosario-de-terminos.md)) |
 | Identifiants du code | Ni traduits ni renommés : tables, jetons, fichiers et clés sont cités tels quels |
 | Intégrations (plugins) | Pointer vers `https://pandorafms.com/docs/integrations/latest/<langue>/` ; ne pas citer le dépôt |
-| Captures d'écran | Console en anglais dans les trois éditions |
+| Captures d'écran | Console en anglais dans les cinq éditions |
 | API v2 d'une console | La spécification exacte de sa version se trouve à `<console>/api/v2/swagger.json` et son Swagger UI à `<console>/api/documentation/` ; la référence du manuel est celle de la version publiée |
 | Langue de la réponse | Celle de l'utilisateur ; ouvrir l'édition dans cette langue |
 

@@ -1,5 +1,9 @@
 # Pandora FMS — Documentación de producto
 
+!!! info "¿Usas la versión LTS 777.x u 800.x?"
+    Esta es la documentación nueva y todavía está creciendo. La de tu versión está en el
+    [manual clásico](https://pandorafms.com/legacy_manual/).
+
 Pandora FMS es una plataforma de monitorización: vigila servidores, redes,
 aplicaciones y servicios, y avisa cuando algo se sale de lo normal antes de
 que lo note el usuario final. Lo hace con **EndPoints** instalados dentro de

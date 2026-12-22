@@ -1,0 +1,8199 @@
+<!DOCTYPE html><html lang="ru" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Документация продукта Pandora FMS">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ru/parte-9/9.10-creacion-de-extensiones-de-consola/">
+      
+      
+        <link rel="prev" href="../9.9-creacion-de-plugins-remotos/">
+      
+      
+        <link rel="next" href="../9.11-referencia-completa-del-cli-de-administracion/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="fr">
+        
+          <link rel="alternate" href="./" hreflang="ru">
+        
+          <link rel="alternate" href="../../../ja/parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>10. Создание расширений консоли - Pandora FMS — Документация продукта</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#создание-расширений-консоли" class="md-skip">
+          Перейти к содержанию
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>В разработке.</strong> Эта документация всё ещё пишется:
+      содержание может быть неполным или меняться без предупреждения.
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    Вы просматриваете версию, которая не является текущей (версия старше
+    последней опубликованной).
+    <a href="../../../..">
+      <strong>Перейти к последней опубликованной версии.</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-header__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — Документация продукта
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              10. Создание расширений консоли
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на тёмную тему" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Переключить на тёмную тему" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на светлую тему" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Переключить на светлую тему" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Выберите язык">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ja/parte-9/9.10-creacion-de-extensiones-de-consola/" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Поиск" placeholder="Поиск" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Поиск">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Очистить" aria-label="Очистить" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Инициализация поиска
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Навигация" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-nav__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — Документация продукта
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Главная
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 01. Быстрый старт
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 01. Быстрый старт
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Введение и архитектура
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Политика версий и поддержки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обновления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Лицензирование
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Мониторинг с помощью EndPoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Менеджер учётных данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматический мониторинг и обнаружение с помощью Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обнаружение сети с помощью Host &amp; Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Задачи консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг SNMP-ловушек
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Мониторинг трафика NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Коллекции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Политики мониторинга
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мониторинг приложений
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Мониторинг контейнеров и оркестраторов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Мониторинг пользовательского опыта (UX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Мониторинг облачных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Мониторинг виртуализированных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Мониторинг IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Мониторинг API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Сбор и мониторинг логов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. Общая конфигурация модулей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Общая конфигурация агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Веб-мониторинг
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Инвентаризация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Удалённое управление с помощью RC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматическое распространение программного обеспечения
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Удалённое выполнение скриптов и команд
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Патчинг систем
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Управление конфигурацией сетевых устройств (NCM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Управление IP-адресами (IPAM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Плановые простои
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Интеграция активов с ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 04. Управление пользователями и правами
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 04. Управление пользователями и правами
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Группы, пользователи, профили и теги
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Внешняя аутентификация и централизованный доступ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Расширенная безопасность и видимость (advanced ACL)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Рекомендации по именованию и тегированию
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Дашборды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2">
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Отчёты
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Отчёты
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. Обзор отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. Динамические отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. Устаревшие отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. Типы элементов устаревших отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Мониторинг бизнеса и сервисов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Централизованная консоль событий
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Оповещения и уведомления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Визуальные консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Топологические карты сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Управление инцидентами / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Предиктивный анализ и планирование ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Карты GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мобильное приложение
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Распределённые архитектуры
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Спутниковые серверы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Автоматическое распространение и установка агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. База исторических данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Механизмы самостоятельного развёртывания
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Оптимизация базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Резервное копирование и восстановление
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Высокая доступность (HA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Архитектура безопасности Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Анализ уязвимостей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг безопасности
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Внутренний аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Динамические интеграции IoC (MISP) и создание собственных правил
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Соответствие требованиям: NIS2, ISO 27001 и ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Безопасная конфигурация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Введение и установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Использование чата
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматизация задач
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Безопасность
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Полный справочник по конфигурации EndPoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Полный справочник по конфигурации консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Полный справочник по конфигурации сервера
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Полный справочник по Tentacle (сервер и клиент)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Шифрование базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг кластеров
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Создание плагинов Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Создание локальных плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Создание удалённых плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Создание расширений консоли
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Создание расширений консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#что-такое-расширение-а-что-нет" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что такое расширение, а что нет
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#как-консоль-загружает-расширение" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как консоль загружает расширение
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#типы-расширений" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Типы расширений
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#структура-файлов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Структура файлов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-расширений" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API расширений
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API расширений">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#идентификаторы-родительского-меню" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Идентификаторы родительского меню
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#переводы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Переводы
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#расширения-в-command-center" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Расширения в Command Center
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#пример-модули-в-критическом-состоянии" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Пример: модули в критическом состоянии
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#пример-с-компонентами-панель-состояния" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Пример с компонентами: панель состояния
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Пример с компонентами: панель состояния">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#страница-и-регистрация" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Страница и регистрация
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#данные-и-права" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Данные и права
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#карточки-счётчиков" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Карточки счётчиков
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#график" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        График
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#таблица-с-фильтрами" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Таблица с фильтрами
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#строки-по-ajax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Строки по AJAX
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#стили" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Стили
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#установка-расширения-в-окружении" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Установка расширения в окружении
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Установка расширения в окружении">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#требования" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Требования
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#менеджер-расширений" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Менеджер расширений
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#загрузка-пакета-zip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Загрузка пакета .zip
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#marketplace-готовые-расширения" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marketplace: готовые расширения
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#хорошие-практики-и-типичные-ошибки" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Хорошие практики и типичные ошибки
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Полный справочник по CLI администрирования (pandora_manage)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Расширенное автоматическое обнаружение: IPMI и собственные задачи разведки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Диагностика проблем с Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Анализ объёмов и проектирование систем высокой ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Справочник команд CLI администрирования
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10_15" id="__nav_10_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. Справочник команд CLI администрирования
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 10. База данных
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 10. База данных
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Схема базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Справочник таблиц
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 11. Технические приложения
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 11. Технические приложения
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Обновление версий PHP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Глоссарий терминов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Совместимость и миграция на новую архитектуру серверов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Расширение мастеров SNMP и WMI собственными компонентами
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Настройка fprobe для Netflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Обновление с LTS 777 до 800
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Руководство по документации для ИИ-агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Кластер OpenSearch: безопасность, балансировка нагрузки с HAProxy и миграция данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Формат XML-файлов данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Что это за FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Сервер и база данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Агенты и системы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Веб-консоль и лицензии
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Модули и сеть
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Оповещения и события
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Отчёты, логи и почта
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Большие среды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Автоматизация и плагины
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14">
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Первые шаги и аутентификация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Соглашения API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Примеры использования
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Справочник эндпоинтов
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_4" id="__nav_14_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Справочник эндпоинтов
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. CLI API v2 (pandora-cli)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Справочник команд CLI
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_6" id="__nav_14_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Справочник команд CLI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#что-такое-расширение-а-что-нет" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что такое расширение, а что нет
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#как-консоль-загружает-расширение" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как консоль загружает расширение
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#типы-расширений" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Типы расширений
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#структура-файлов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Структура файлов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-расширений" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API расширений
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="API расширений">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#идентификаторы-родительского-меню" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Идентификаторы родительского меню
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#переводы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Переводы
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#расширения-в-command-center" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Расширения в Command Center
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#пример-модули-в-критическом-состоянии" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Пример: модули в критическом состоянии
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#пример-с-компонентами-панель-состояния" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Пример с компонентами: панель состояния
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Пример с компонентами: панель состояния">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#страница-и-регистрация" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Страница и регистрация
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#данные-и-права" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Данные и права
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#карточки-счётчиков" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Карточки счётчиков
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#график" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        График
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#таблица-с-фильтрами" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Таблица с фильтрами
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#строки-по-ajax" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Строки по AJAX
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#стили" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Стили
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#установка-расширения-в-окружении" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Установка расширения в окружении
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Установка расширения в окружении">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#требования" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Требования
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#менеджер-расширений" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Менеджер расширений
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#загрузка-пакета-zip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Загрузка пакета .zip
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#marketplace-готовые-расширения" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Marketplace: готовые расширения
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#хорошие-практики-и-типичные-ошибки" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Хорошие практики и типичные ошибки
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="создание-расширений-консоли">Создание расширений консоли<a class="headerlink" href="#создание-расширений-консоли" title="Permanent link">¶</a></h1>
+<p>Расширение консоли — это PHP-файл, который кладут в каталог <code>enterprise/extensions</code>
+веб-консоли и который консоль загружает, чтобы добавить собственную страницу или
+действие. Не нужно трогать ядро и ничего перекомпилировать: файл копируют, страницу
+перезагружают, и пункт появляется в меню.</p>
+<p>В этом же и главная опасность. Расширение выполняется внутри консоли, с её сессией,
+её правами и её учётными данными базы данных. Небрежность в проверке доступа
+оставляет страницу открытой для любого; медленный запрос заметен при каждой загрузке.
+Дальше объясняется, как работает механизм, какие функции есть для регистрации
+расширения, полный пример и как установить его в окружении Pandora FMS — как вручную,
+так и из Marketplace.</p>
+<p>Эта глава охватывает <strong>разработку</strong> расширений. Удалённые плагины, которые выполняет
+сервер, находятся в <a href="../9.9-creacion-de-plugins-remotos/">9.9 · Создание удалённых плагинов</a>;
+локальные плагины EndPoint — в
+<a href="../9.8-creacion-de-plugins-locales/">9.8 · Создание локальных плагинов</a>; пакеты <code>.disco</code>
+для Discovery — в
+<a href="../9.7-creacion-de-plugins-de-discovery/">9.7 · Создание плагинов Discovery</a>. Что можно
+установить из Marketplace в виде модуля, политики или пакета <code>.disco</code>, находится в
+<a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/">2.12 · Мониторинг приложений</a>.</p>
+<h2 id="что-такое-расширение-а-что-нет">Что такое расширение, а что нет<a class="headerlink" href="#что-такое-расширение-а-что-нет" title="Permanent link">¶</a></h2>
+<p>Расширение добавляет интерфейс консоли: ссылку в меню, вкладку в карточке агента или
+функцию, которая выполняется при входе в систему. Что рисует эта страница — дело того,
+кто её пишет; консоль только передаёт ей управление и позволяет использовать свои
+функции.</p>
+<p>Не стоит путать четыре механизма расширения, которые есть в продукте:</p>
+<table>
+<thead>
+<tr>
+<th>Механизм</th>
+<th>Что добавляет</th>
+<th>Где выполняется</th>
+<th>Где документируется</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Расширение консоли</td>
+<td>Новую страницу или действие внутри веб-консоли.</td>
+<td>На сервере консоли, внутри сессии пользователя.</td>
+<td>Эта глава.</td>
+</tr>
+<tr>
+<td>Удалённый плагин</td>
+<td>Команду, которая возвращает значение для модуля.</td>
+<td>На сервере Heavy.</td>
+<td><a href="../9.9-creacion-de-plugins-remotos/">9.9</a>.</td>
+</tr>
+<tr>
+<td>Локальный плагин</td>
+<td>Команду, которую выполняет EndPoint и возвращает модули в XML.</td>
+<td>На мониторируемой машине.</td>
+<td><a href="../9.8-creacion-de-plugins-locales/">9.8</a>.</td>
+</tr>
+<tr>
+<td>Пакет <code>.disco</code></td>
+<td>Мастер Discovery с формой и исполняемыми файлами.</td>
+<td>На сервере Discovery.</td>
+<td><a href="../9.7-creacion-de-plugins-de-discovery/">9.7</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>API расширений <strong>не заморожен</strong>. Сам код это предупреждает, и подписи изменились с тех
+пор, как была опубликована старая документация: сегодня есть параметры версии, подменю
+и ACL, которых раньше не было. Расширение, написанное сегодня, может потребовать
+доработки после крупного обновления консоли. Версию учитывают при регистрации
+расширения и проверяют после обновления.</p>
+<h2 id="как-консоль-загружает-расширение">Как консоль загружает расширение<a class="headerlink" href="#как-консоль-загружает-расширение" title="Permanent link">¶</a></h2>
+<p>Путь состоит из четырёх шагов, и их стоит уяснить, потому что они объясняют почти всё
+странное поведение.</p>
+<ol>
+<li><strong>Сканирование.</strong> При запуске консоли <code>config_process.php</code> обходит
+   <code>enterprise/extensions</code> и регистрирует каждый найденный файл <code>.php</code> с пустой
+   карточкой в <code>$config['extensions']</code>. Подкаталоги игнорируются, и есть четыре
+   зарезервированных имени, которые никогда не загружаются как расширение:
+   <code>update_manager.php</code>, <code>ipam.php</code>, <code>translate_string.php</code> и <code>files_repo.php</code>.</li>
+<li><strong>Загрузка.</strong> При каждом запросе <code>index.php</code> включает все обнаруженные файлы. При
+   включении каждое расширение выполняет свой код верхнего уровня и вызывает функции
+   <code>extensions_add_*</code>, чтобы зарегистрироваться.</li>
+<li><strong>Меню.</strong> Меню «Операция» и «Администрирование» читают эту регистрацию и рисуют
+   ссылку со значком, версией и ACL, которые объявило расширение.</li>
+<li><strong>Щелчок.</strong> Ссылка указывает на <code>index.php?sec=extensions</code>, с путём расширения в
+   <code>sec2</code>. <code>index.php</code> распознаёт, что страница — расширение, и вместо включения файла
+   ядра вызывает зарегистрированную функцию обратного вызова.</li>
+</ol>
+<p>Отсюда три практических следствия:</p>
+<ul>
+<li><strong>Ничего не нужно перезапускать.</strong> Достаточно перезагрузить страницу, чтобы консоль
+  обнаружила новое расширение.</li>
+<li><strong>Код верхнего уровня выполняется всегда</strong>, при каждом запросе, даже если никто не
+  открывает расширение. Если там делается запрос к базе данных или запись в журнал, это
+  происходит на всех страницах консоли.</li>
+<li><strong>Обратный вызов сам печатает свою страницу.</strong> Консоль не добавляет заголовок,
+  навигационную цепочку и контейнер: расширение вызывает <code>ui_print_standard_header()</code> и
+  рисует то, что ему нужно.</li>
+</ul>
+<p>Карточка, которую консоль хранит для каждого расширения, содержит такие поля, и они
+заполняются вызовами регистрации:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Кто заполняет</th>
+<th>Для чего используется</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operation_menu</code></td>
+<td><code>extensions_add_operation_menu_option()</code></td>
+<td>Ссылка в меню «Операция», с именем, родителем, значком, версией и ACL.</td>
+</tr>
+<tr>
+<td><code>godmode_menu</code></td>
+<td><code>extensions_add_godmode_menu_option()</code></td>
+<td>Ссылка в меню «Администрирование», с обязательной ACL.</td>
+</tr>
+<tr>
+<td><code>main_function</code></td>
+<td><code>extensions_add_main_function()</code></td>
+<td>Функция, которая выполняется при нажатии ссылки «Операция».</td>
+</tr>
+<tr>
+<td><code>godmode_function</code></td>
+<td><code>extensions_add_godmode_function()</code></td>
+<td>Функция, которая выполняется при нажатии ссылки «Администрирование».</td>
+</tr>
+<tr>
+<td><code>login_function</code></td>
+<td><code>extensions_add_login_function()</code></td>
+<td>Функция, которая выполняется после успешного входа в систему.</td>
+</tr>
+<tr>
+<td><code>extension_ope_tab</code></td>
+<td><code>extensions_add_opemode_tab_agent()</code></td>
+<td>Вкладка в представлении операций агента.</td>
+</tr>
+<tr>
+<td><code>extension_god_tab</code></td>
+<td><code>extensions_add_godmode_tab_agent()</code></td>
+<td>Вкладка в представлении редактирования агента.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="типы-расширений">Типы расширений<a class="headerlink" href="#типы-расширений" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Тип</th>
+<th>Где появляется</th>
+<th>Как объявляется</th>
+<th>Что рисует</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Страница «Операции»</td>
+<td>В меню «Операция», под указанным родителем.</td>
+<td><code>extensions_add_operation_menu_option()</code> и <code>extensions_add_main_function()</code>.</td>
+<td>Основную функцию.</td>
+</tr>
+<tr>
+<td>Страница администрирования</td>
+<td>В меню «Администрирование», с обязательной ACL.</td>
+<td><code>extensions_add_godmode_menu_option()</code> и <code>extensions_add_godmode_function()</code>.</td>
+<td>Функцию администрирования.</td>
+</tr>
+<tr>
+<td>Невидимое расширение</td>
+<td>Ни в одном меню.</td>
+<td>Без пункта меню; только код верхнего уровня или <code>extensions_add_login_function()</code>.</td>
+<td>Ничего или то, что делает само.</td>
+</tr>
+<tr>
+<td>Вкладка операций агента</td>
+<td>В заголовке представления операций агента.</td>
+<td><code>extensions_add_opemode_tab_agent()</code>.</td>
+<td>Функцию вкладки.</td>
+</tr>
+<tr>
+<td>Вкладка редактирования агента</td>
+<td>В заголовке представления редактирования агента.</td>
+<td><code>extensions_add_godmode_tab_agent()</code>.</td>
+<td>Функцию вкладки.</td>
+</tr>
+<tr>
+<td>Хук входа в систему</td>
+<td>Нигде; выполняется при входе.</td>
+<td><code>extensions_add_login_function()</code>.</td>
+<td>То, что делает функция, без интерфейса.</td>
+</tr>
+</tbody>
+</table>
+<p>У «невидимого» расширения нет флага, который бы его отмечал: оно невидимо, потому что
+не регистрирует пункт меню. Его используют для задач обслуживания, для загрузки стилей
+или для привязки ко входу в систему, не засоряя навигацию.</p>
+<h2 id="структура-файлов">Структура файлов<a class="headerlink" href="#структура-файлов" title="Permanent link">¶</a></h2>
+<p>Каждое расширение — это основной файл <code>&lt;имя&gt;.php</code> в <code>enterprise/extensions/</code> и,
+необязательно, подкаталог <code>&lt;имя&gt;/</code> с тем, что ему нужно: значок меню, таблицы стилей,
+JavaScript, изображения, переводы или вспомогательные классы.</p>
+<div class="highlight"><pre><span></span><code>pandora_console/
+└── enterprise/
+    └── extensions/
+        ├── critical_modules.php
+        └── critical_modules/
+            └── icon_menu.png
+</code></pre></div>
+<p>Подкаталог не обязателен, но рекомендован: консоль игнорирует каталоги при
+сканировании, так что всё, что туда положат, не спутается с расширением. Значок меню
+рисуется в 18×18 пикселей и указывается относительным путём от каталога расширений —
+<code>critical_modules/icon_menu.png</code> в примере.</p>
+<p>Имя файла — главное. URL расширения строится из имени файла без расширения <code>.php</code>, а
+путь значка — из подкаталога. Переименование файла ломает сохранённые ссылки и
+указатели.</p>
+<h2 id="api-расширений">API расширений<a class="headerlink" href="#api-расширений" title="Permanent link">¶</a></h2>
+<p>Это функции, которые расширение вызывает, чтобы зарегистрироваться. Все они вызываются
+на верхнем уровне файла, после объявления функций, и ни одна ничего не возвращает.</p>
+<div class="tabla-api">
+<table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Текущая подпись</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extensions_add_operation_menu_option</code></td>
+<td><code>($name, $fatherId = null, $icon = null, $version = 'N/A', $subfatherId = null, $acl = 'AR')</code></td>
+<td>Добавляет ссылку в меню «Операция».</td>
+</tr>
+<tr>
+<td><code>extensions_add_godmode_menu_option</code></td>
+<td><code>($name, $acl, $fatherId = null, $icon = null, $version = 'N/A', $subfatherId = null)</code></td>
+<td>Добавляет ссылку в меню «Администрирование»; ACL обязательна.</td>
+</tr>
+<tr>
+<td><code>extensions_add_main_function</code></td>
+<td><code>($function_name)</code></td>
+<td>Задаёт функцию, которая выполняется при нажатии ссылки «Операция».</td>
+</tr>
+<tr>
+<td><code>extensions_add_godmode_function</code></td>
+<td><code>($function_name)</code></td>
+<td>Задаёт функцию, которая выполняется при нажатии ссылки «Администрирование».</td>
+</tr>
+<tr>
+<td><code>extensions_add_login_function</code></td>
+<td><code>($function_name)</code></td>
+<td>Задаёт функцию, которая выполняется после успешного входа в систему.</td>
+</tr>
+<tr>
+<td><code>extensions_add_opemode_tab_agent</code></td>
+<td><code>($tabId, $tabName, $tabIcon, $tabFunction, $version = 'N/A', $acl = 'AR')</code></td>
+<td>Добавляет вкладку в представление операций агента.</td>
+</tr>
+<tr>
+<td><code>extensions_add_godmode_tab_agent</code></td>
+<td><code>($tabId, $tabName, $tabIcon, $tabFunction, $version = 'N/A', $acl = 'AW')</code></td>
+<td>Добавляет вкладку в представление редактирования агента.</td>
+</tr>
+<tr>
+<td><code>extensions_add_translation_string_function</code></td>
+<td><code>($translate_function_name)</code></td>
+<td>Регистрирует собственную функцию перевода, к которой <code>___()</code> обращается до перехода к <code>__()</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Одна деталь, которая кусается: имя <code>extensions_add_opemode_tab_agent</code> несёт
+историческую опечатку («opemode», без «r»), и так остаётся. Именно это имя нужно
+вызывать.</p>
+<h3 id="идентификаторы-родительского-меню">Идентификаторы родительского меню<a class="headerlink" href="#идентификаторы-родительского-меню" title="Permanent link">¶</a></h3>
+<p>Второй аргумент пункта «Операция» и третий пункта «Администрирование» — это
+идентификатор меню, в котором висит расширение. Если идентификатора не существует,
+пункт не рисуется и никакого предупреждения нет: расширение как будто не загрузилось.</p>
+<p>В «Операции» допустимые сегодня идентификаторы:</p>
+<table>
+<thead>
+<tr>
+<th>Идентификатор</th>
+<th>Меню</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>estado</code></td>
+<td>Monitoring.</td>
+</tr>
+<tr>
+<td><code>network</code></td>
+<td>Topology maps.</td>
+</tr>
+<tr>
+<td><code>reporting</code></td>
+<td>Reporting.</td>
+</tr>
+<tr>
+<td><code>eventos</code></td>
+<td>Events.</td>
+</tr>
+<tr>
+<td><code>workspace</code></td>
+<td>Workspace.</td>
+</tr>
+<tr>
+<td><code>dashboard</code></td>
+<td>Dashboard.</td>
+</tr>
+<tr>
+<td><code>logs</code></td>
+<td>Logs.</td>
+</tr>
+<tr>
+<td><code>SIEM</code></td>
+<td>SIEM.</td>
+</tr>
+<tr>
+<td><code>ITSM</code></td>
+<td>ITSM.</td>
+</tr>
+<tr>
+<td><code>links</code></td>
+<td>Links.</td>
+</tr>
+</tbody>
+</table>
+<p>В «Администрировании»:</p>
+<table>
+<thead>
+<tr>
+<th>Идентификатор</th>
+<th>Меню</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gagente</code></td>
+<td>Agents.</td>
+</tr>
+<tr>
+<td><code>gmodules</code></td>
+<td>Modules.</td>
+</tr>
+<tr>
+<td><code>galertas</code></td>
+<td>Alerts.</td>
+</tr>
+<tr>
+<td><code>gusuarios</code></td>
+<td>Users.</td>
+</tr>
+<tr>
+<td><code>gservers</code></td>
+<td>Servers.</td>
+</tr>
+<tr>
+<td><code>gsetup</code></td>
+<td>Settings.</td>
+</tr>
+<tr>
+<td><code>gextensions</code></td>
+<td>Admin tools.</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>Tools.</td>
+</tr>
+</tbody>
+</table>
+<p>Названия из старой документации (<code>gmassive</code>, <code>godgismaps</code>, <code>glog</code>, <code>gdbman</code>, <code>gpolicies</code>,
+<code>gserver</code> в единственном числе) в меню больше не существуют. Расширение, написанное под
+них, загружается, но не появляется.</p>
+<p>Если родителя не указать, пункт «Администрирование» размещается в подменю **Admin tools</p>
+<blockquote>
+<p>Extension manager**, рядом с менеджером расширений и загрузчиком расширений. Это
+естественное место для отдельного инструмента администрирования.</p>
+</blockquote>
+<h3 id="переводы">Переводы<a class="headerlink" href="#переводы" title="Permanent link">¶</a></h3>
+<p>Тексты интерфейса оборачиваются в <code>__()</code>, как и в остальной консоли, а имя меню тоже:
+меню применяет <code>__()</code> к зарегистрированному имени, так что достаточно написать исходную
+строку и добавить её в файлы языка, если хочется перевода.</p>
+<p>Расширение, которое приносит свой каталог, может использовать <code>___()</code>, который сначала
+ищет функцию, зарегистрированную через <code>extensions_add_translation_string_function()</code>, а
+если она ничего не возвращает, обращается к <code>__()</code>. Это удобство для распространения
+расширения с его переводами внутри подкаталога, не трогая файлы языка продукта. Для
+внутреннего расширения достаточно <code>__()</code>.</p>
+<h3 id="расширения-в-command-center">Расширения в Command Center<a class="headerlink" href="#расширения-в-command-center" title="Permanent link">¶</a></h3>
+<p>У Command Center свой вариант расширения. Он объявляется двумя другими функциями,
+вместо функций обычной консоли:</p>
+<div class="tabla-api">
+<table>
+<thead>
+<tr>
+<th>Функция</th>
+<th>Подпись</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extensions_add_meta_menu_option</code></td>
+<td><code>($name, $acl, $fatherId = null, $icon = null, $version = 'N/A', $subfatherId = null)</code></td>
+<td>Добавляет пункт в меню Command Center.</td>
+</tr>
+<tr>
+<td><code>extensions_add_meta_function</code></td>
+<td><code>($function_name)</code></td>
+<td>Задаёт функцию, которая выполняется при его нажатии.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Экран Command Center описан в <a href="../../parte-6/6.3-command-center/">6.3 · Command Center</a>.
+Путь расширения разрешается относительно <code>enterprise/extensions/&lt;имя&gt;</code>, так что
+расширение, которое хотят видеть в обеих консолях, регистрирует обе пары функций:
+обычную и <code>meta</code>. Без Command Center эти две функции не действуют.</p>
+<h2 id="пример-модули-в-критическом-состоянии">Пример: модули в критическом состоянии<a class="headerlink" href="#пример-модули-в-критическом-состоянии" title="Permanent link">¶</a></h2>
+<p>Пример показывает минимум, нужный расширению «Операция»: страницу, которая перечисляет
+модули в критическом состоянии, с их агентом и именем. Он служит, чтобы увидеть
+регистрацию в меню, проверку доступа, запрос к базе данных и печать таблицы функциями
+консоли.</p>
+<div class="highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
+
+<span class="sd">/**</span>
+<span class="sd"> * Pandora FMS - https://pandorafms.com</span>
+<span class="sd"> * ==================================================</span>
+<span class="sd"> * Copyright (c) 2005-2024 Pandora FMS SLU</span>
+<span class="sd"> *</span>
+<span class="sd"> * This program is free software; you can redistribute it and/or</span>
+<span class="sd"> * modify it under the terms of the GNU General Public License</span>
+<span class="sd"> * as published by the Free Software Foundation for version 2.</span>
+<span class="sd"> */</span>
+
+<span class="sd">/**</span>
+<span class="sd"> * Print every module in critical status, with its agent and module name.</span>
+<span class="sd"> */</span>
+<span class="k">function</span> <span class="nf">extension_critical_modules</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="k">global</span> <span class="nv">$config</span><span class="p">;</span>
+
+    <span class="nx">check_login</span><span class="p">();</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">check_acl</span><span class="p">(</span><span class="nv">$config</span><span class="p">[</span><span class="s1">'id_user'</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'AR'</span><span class="p">))</span> <span class="p">{</span>
+        <span class="nx">db_pandora_audit</span><span class="p">(</span>
+            <span class="nx">AUDIT_LOG_ACL_VIOLATION</span><span class="p">,</span>
+            <span class="s1">'Trying to access the critical modules extension'</span>
+        <span class="p">);</span>
+        <span class="k">include</span> <span class="s1">'general/noaccess.php'</span><span class="p">;</span>
+        <span class="k">return</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="nx">ui_print_standard_header</span><span class="p">(</span>
+        <span class="nx">__</span><span class="p">(</span><span class="s1">'Critical modules'</span><span class="p">),</span>
+        <span class="s1">'images/extensions.png'</span><span class="p">,</span>
+        <span class="k">false</span><span class="p">,</span>
+        <span class="s1">''</span><span class="p">,</span>
+        <span class="k">false</span><span class="p">,</span>
+        <span class="p">[],</span>
+        <span class="p">[</span>
+            <span class="p">[</span><span class="s1">'link'</span> <span class="o">=&gt;</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="nx">__</span><span class="p">(</span><span class="s1">'Monitoring'</span><span class="p">)],</span>
+            <span class="p">[</span><span class="s1">'link'</span> <span class="o">=&gt;</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="nx">__</span><span class="p">(</span><span class="s1">'Critical modules'</span><span class="p">)],</span>
+        <span class="p">]</span>
+    <span class="p">);</span>
+
+    <span class="c1">// Group 0 in check_acl() only means "in any group": restrict the data too.</span>
+    <span class="c1">// -1 matches nothing when the user has no group.</span>
+    <span class="nv">$groups</span> <span class="o">=</span> <span class="nb">array_keys</span><span class="p">(</span><span class="nx">users_get_groups</span><span class="p">(</span><span class="nv">$config</span><span class="p">[</span><span class="s1">'id_user'</span><span class="p">],</span> <span class="s1">'AR'</span><span class="p">,</span> <span class="k">false</span><span class="p">));</span>
+    <span class="nv">$groups</span> <span class="o">=</span> <span class="nb">implode</span><span class="p">(</span><span class="s1">','</span><span class="p">,</span> <span class="nb">array_map</span><span class="p">(</span><span class="s1">'intval'</span><span class="p">,</span> <span class="p">(</span><span class="nv">$groups</span> <span class="o">?:</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])));</span>
+
+    <span class="nv">$sql</span> <span class="o">=</span> <span class="nb">sprintf</span><span class="p">(</span>
+        <span class="s1">'SELECT a.id_agente, a.alias, m.nombre AS modulo, e.last_status_change</span>
+<span class="s1">            FROM tagente a</span>
+<span class="s1">            INNER JOIN tagente_modulo m ON m.id_agente = a.id_agente</span>
+<span class="s1">            INNER JOIN tagente_estado e ON e.id_agente_modulo = m.id_agente_modulo</span>
+<span class="s1">            WHERE e.estado = 1</span>
+<span class="s1">              AND m.disabled = 0</span>
+<span class="s1">              AND m.delete_pending = 0</span>
+<span class="s1">              AND (a.id_grupo IN (%1$s) OR a.id_agente IN (</span>
+<span class="s1">                  SELECT id_agent FROM tagent_secondary_group</span>
+<span class="s1">                  WHERE id_group IN (%1$s)))</span>
+<span class="s1">            ORDER BY a.alias, m.nombre'</span><span class="p">,</span>
+        <span class="nv">$groups</span>
+    <span class="p">);</span>
+
+    <span class="nv">$rows</span> <span class="o">=</span> <span class="nx">db_get_all_rows_sql</span><span class="p">(</span><span class="nv">$sql</span><span class="p">);</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="k">empty</span><span class="p">(</span><span class="nv">$rows</span><span class="p">))</span> <span class="p">{</span>
+        <span class="nx">ui_print_info_message</span><span class="p">(</span><span class="nx">__</span><span class="p">(</span><span class="s1">'There are no modules in critical status.'</span><span class="p">));</span>
+        <span class="k">return</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="nv">$table</span> <span class="o">=</span> <span class="k">new</span> <span class="k">stdClass</span><span class="p">();</span>
+    <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">class</span> <span class="o">=</span> <span class="s1">'info_table'</span><span class="p">;</span>
+    <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">width</span> <span class="o">=</span> <span class="s1">'100%'</span><span class="p">;</span>
+    <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">head</span> <span class="o">=</span> <span class="p">[</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Agent'</span><span class="p">),</span> <span class="nx">__</span><span class="p">(</span><span class="s1">'Module'</span><span class="p">),</span> <span class="nx">__</span><span class="p">(</span><span class="s1">'Last status change'</span><span class="p">)];</span>
+    <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">data</span> <span class="o">=</span> <span class="p">[];</span>
+
+    <span class="k">foreach</span> <span class="p">(</span><span class="nv">$rows</span> <span class="k">as</span> <span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// The alias is the name people read; link it to the agent view.</span>
+        <span class="nv">$url</span> <span class="o">=</span> <span class="s1">'index.php?sec=estado&amp;sec2=operation/agentes/ver_agente&amp;id_agente='</span><span class="o">.</span><span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nv">$row</span><span class="p">[</span><span class="s1">'id_agente'</span><span class="p">];</span>
+
+        <span class="nv">$table</span><span class="o">-&gt;</span><span class="na">data</span><span class="p">[]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="nx">html_print_anchor</span><span class="p">([</span><span class="s1">'href'</span> <span class="o">=&gt;</span> <span class="nv">$url</span><span class="p">,</span> <span class="s1">'content'</span> <span class="o">=&gt;</span> <span class="nv">$row</span><span class="p">[</span><span class="s1">'alias'</span><span class="p">]],</span> <span class="k">true</span><span class="p">),</span>
+            <span class="nv">$row</span><span class="p">[</span><span class="s1">'modulo'</span><span class="p">],</span>
+            <span class="nx">ui_print_timestamp</span><span class="p">(</span><span class="nv">$row</span><span class="p">[</span><span class="s1">'last_status_change'</span><span class="p">],</span> <span class="k">true</span><span class="p">),</span>
+        <span class="p">];</span>
+    <span class="p">}</span>
+
+    <span class="k">echo</span> <span class="nx">html_print_table</span><span class="p">(</span><span class="nv">$table</span><span class="p">,</span> <span class="k">true</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="nx">extensions_add_operation_menu_option</span><span class="p">(</span>
+    <span class="nx">__</span><span class="p">(</span><span class="s1">'Critical modules'</span><span class="p">),</span>
+    <span class="s1">'estado'</span><span class="p">,</span>
+    <span class="s1">'critical_modules/icon_menu.png'</span><span class="p">,</span>
+    <span class="s1">'v1r1'</span>
+<span class="p">);</span>
+<span class="nx">extensions_add_main_function</span><span class="p">(</span><span class="s1">'extension_critical_modules'</span><span class="p">);</span>
+</code></pre></div>
+<p>Блок состоит из трёх частей, и порядок мало важен, кроме одной стилистической привычки:
+вызовы регистрации оставляют в конце, чтобы файл читался так же, как остальные.</p>
+<p><strong>Заголовок и проверка доступа.</strong> <code>global $config</code> даёт доступ к конфигурации консоли:
+пользователь, путь установки, язык и ещё десятки значений. <code>check_login()</code> прерывает
+выполнение, если сессии нет, а <code>check_acl()</code> с привилегией <code>AR</code> повторяет проверку меню,
+потому что маршрутизация <code>index.php</code> её не повторяет: если кто-то напишет URL вручную,
+без этой строки он увидит страницу. <code>db_pandora_audit()</code> оставляет попытку в журнале
+аудита, а <code>include 'general/noaccess.php'</code> рисует предупреждение об отказе в доступе.</p>
+<p><strong>Фильтр по группам.</strong> ACL решает, пустят ли внутрь, а не что видно. С группой <code>0</code>
+<code>check_acl()</code> только подтверждает, что у пользователя есть привилегия в какой-либо
+группе, так что запрос без дополнений показал бы агентов всех групп.
+<code>users_get_groups()</code> возвращает группы, в которых у пользователя есть <code>AR</code>, и запрос
+ограничивается агентами, принадлежащими к ним, как к основной или второстепенной группе.
+Пример не применяет ограничения по тегам. Привилегии (<code>AR</code>, <code>AW</code>, <code>PM</code> и компания) —
+это биты профиля, описанные в
+<a href="../../parte-4/4.1-grupos-perfiles-y-tags/#профили">4.1 · Группы, пользователи, профили и теги</a>.</p>
+<p><strong>Запрос.</strong> <code>db_get_all_rows_sql()</code> возвращает массив строк или <code>false</code>. Состояние <code>1</code> —
+критическое в таблице состояний модуля; <code>disabled = 0</code> и <code>delete_pending = 0</code> отсеивают
+отключённые модули и те, что стоят в очереди удаления. Столбцы описаны в
+<a href="../../parte-10/10.2-referencia-de-tablas/">10.2 · Справочник таблиц</a>.</p>
+<p><strong>Таблица и заголовок.</strong> <code>ui_print_standard_header()</code> рисует заголовок, значок и
+навигационную цепочку, а <code>html_print_table()</code> рисует таблицу в стиле консоли; второй
+аргумент <code>true</code> заставляет её вернуть HTML вместо печати, и поэтому есть <code>echo</code>. Если
+критических модулей нет, <code>ui_print_info_message()</code> оставляет предупреждение, и функция
+завершается.</p>
+<p>Чтобы попробовать: копируют файл и значок, перезагружают консоль, и пункт <strong>Критические
+модули</strong> появляется в <strong>Мониторинг</strong> (строка <code>Critical modules</code> уже есть в каталоге
+консоли, так что <code>__()</code> её переводит). При нажатии должна показаться таблица, пустая
+или со строками, но без ошибок PHP. Если меню не появляется, проблема в идентификаторе
+родителя или в ACL; если появляется пустая страница — в ошибке PHP, которую нужно
+посмотреть в журнале веб-сервера.</p>
+<h2 id="пример-с-компонентами-панель-состояния">Пример с компонентами: панель состояния<a class="headerlink" href="#пример-с-компонентами-панель-состояния" title="Permanent link">¶</a></h2>
+<p>Предыдущий пример показывает механизм. Этот показывает, как сделать так, чтобы оно
+выглядело частью продукта: счётчики по состояниям, график, таблица с фильтрами,
+сортировкой и разбиением на страницы, и цветные метки. Каждая часть независима, и её
+можно скопировать в другое расширение. Файлов четыре; <code>functions.php</code> собирает в этом
+порядке блоки данных, карточек, графика и таблицы.</p>
+<p>Установленное, это должно выглядеть так:</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-09/extension-panel-estado.png" data-desc-position="bottom"><img alt="Панель состояния: счётчики по состояниям, график, таблица и разбиение на страницы, закреплённое внизу" src="../../../assets/img/parte-09/extension-panel-estado.png"></a></p>
+<div class="highlight"><pre><span></span><code>enterprise/extensions/
+├── status_panel.php
+└── status_panel/
+    ├── functions.php
+    ├── ajax.php
+    └── style.css
+</code></pre></div>
+<h3 id="страница-и-регистрация">Страница и регистрация<a class="headerlink" href="#страница-и-регистрация" title="Permanent link">¶</a></h3>
+<p>Основной файл только проверяет доступ и вызывает по функции на компонент. Убрать
+строку — убрать часть.</p>
+<p><code>status_panel.php</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
+<span class="sd">/**</span>
+<span class="sd"> * Status panel: module counters, a chart and a filterable table.</span>
+<span class="sd"> */</span>
+
+<span class="k">require_once</span> <span class="no">__DIR__</span><span class="o">.</span><span class="s1">'/status_panel/functions.php'</span><span class="p">;</span>
+
+
+<span class="sd">/**</span>
+<span class="sd"> * Main page of the extension.</span>
+<span class="sd"> */</span>
+<span class="k">function</span> <span class="nf">extension_status_panel</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="k">global</span> <span class="nv">$config</span><span class="p">;</span>
+
+    <span class="nx">check_login</span><span class="p">();</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">check_acl</span><span class="p">(</span><span class="nv">$config</span><span class="p">[</span><span class="s1">'id_user'</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'AR'</span><span class="p">))</span> <span class="p">{</span>
+        <span class="nx">db_pandora_audit</span><span class="p">(</span><span class="nx">AUDIT_LOG_ACL_VIOLATION</span><span class="p">,</span> <span class="s1">'Trying to access the status panel'</span><span class="p">);</span>
+        <span class="k">include</span> <span class="s1">'general/noaccess.php'</span><span class="p">;</span>
+        <span class="k">return</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="nx">ui_print_standard_header</span><span class="p">(</span>
+        <span class="nx">__</span><span class="p">(</span><span class="s1">'Status panel'</span><span class="p">),</span>
+        <span class="s1">'images/extensions.png'</span><span class="p">,</span>
+        <span class="k">false</span><span class="p">,</span>
+        <span class="s1">''</span><span class="p">,</span>
+        <span class="k">false</span><span class="p">,</span>
+        <span class="p">[],</span>
+        <span class="p">[</span>
+            <span class="p">[</span><span class="s1">'link'</span> <span class="o">=&gt;</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="nx">__</span><span class="p">(</span><span class="s1">'Monitoring'</span><span class="p">)],</span>
+            <span class="p">[</span><span class="s1">'link'</span> <span class="o">=&gt;</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'label'</span> <span class="o">=&gt;</span> <span class="nx">__</span><span class="p">(</span><span class="s1">'Status panel'</span><span class="p">)],</span>
+        <span class="p">]</span>
+    <span class="p">);</span>
+    <span class="nx">ui_require_css_file</span><span class="p">(</span><span class="s1">'style'</span><span class="p">,</span> <span class="s1">'enterprise/extensions/status_panel/'</span><span class="p">);</span>
+
+    <span class="nv">$totals</span> <span class="o">=</span> <span class="nx">status_panel_totals</span><span class="p">();</span>
+    <span class="nx">status_panel_cards</span><span class="p">(</span><span class="nv">$totals</span><span class="p">);</span>
+    <span class="nx">status_panel_chart</span><span class="p">(</span><span class="nv">$totals</span><span class="p">);</span>
+    <span class="nx">status_panel_table</span><span class="p">();</span>
+<span class="p">}</span>
+
+
+<span class="nx">extensions_add_operation_menu_option</span><span class="p">(</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Status panel'</span><span class="p">),</span> <span class="s1">'estado'</span><span class="p">,</span> <span class="k">null</span><span class="p">,</span> <span class="s1">'v1r1'</span><span class="p">);</span>
+<span class="nx">extensions_add_main_function</span><span class="p">(</span><span class="s1">'extension_status_panel'</span><span class="p">);</span>
+</code></pre></div>
+<h3 id="данные-и-права">Данные и права<a class="headerlink" href="#данные-и-права" title="Permanent link">¶</a></h3>
+<p>Список состояний даёт каждому метку и цвет, так что карточки, график и таблица не могут
+разойтись. <code>status_panel_scope()</code> применяет фильтр по группам один раз для всех
+запросов.</p>
+<p>Модули, у которых ещё нет данных, прибавляются к неинициализированным, чтобы карточки
+сходились с таблицей. Защита в начале не даёт выполнить файл, запросив его по URL.</p>
+<p><code>status_panel/functions.php</code>, заголовок и данные:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
+<span class="sd">/**</span>
+<span class="sd"> * Helpers shared by the page and the AJAX endpoint.</span>
+<span class="sd"> */</span>
+
+<span class="k">use</span> <span class="nx">PandoraFMS\Modules\Shared\Services\FilterMenu\FilterMenu</span><span class="p">;</span>
+
+<span class="k">global</span> <span class="nv">$config</span><span class="p">;</span>
+
+<span class="c1">// Refuse to run when requested directly by URL.</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$config</span><span class="p">[</span><span class="s1">'homedir'</span><span class="p">]))</span> <span class="p">{</span>
+    <span class="k">exit</span><span class="p">;</span>
+<span class="p">}</span>
+
+
+<span class="sd">/**</span>
+<span class="sd"> * Label and color of each module status.</span>
+<span class="sd"> */</span>
+<span class="k">function</span> <span class="nf">status_panel_statuses</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="nx">AGENT_MODULE_STATUS_CRITICAL_BAD</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Critical'</span><span class="p">),</span> <span class="nx">COL_CRITICAL</span><span class="p">],</span>
+        <span class="nx">AGENT_MODULE_STATUS_WARNING</span>      <span class="o">=&gt;</span> <span class="p">[</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Warning'</span><span class="p">),</span> <span class="nx">COL_WARNING</span><span class="p">],</span>
+        <span class="nx">AGENT_MODULE_STATUS_UNKNOWN</span>      <span class="o">=&gt;</span> <span class="p">[</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Unknown'</span><span class="p">),</span> <span class="nx">COL_UNKNOWN</span><span class="p">],</span>
+        <span class="nx">AGENT_MODULE_STATUS_NORMAL</span>       <span class="o">=&gt;</span> <span class="p">[</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Normal'</span><span class="p">),</span> <span class="nx">COL_NORMAL</span><span class="p">],</span>
+        <span class="nx">AGENT_MODULE_STATUS_NOT_INIT</span>     <span class="o">=&gt;</span> <span class="p">[</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Not init'</span><span class="p">),</span> <span class="nx">COL_NOTINIT</span><span class="p">],</span>
+    <span class="p">];</span>
+<span class="p">}</span>
+
+
+<span class="sd">/**</span>
+<span class="sd"> * Modules with no data yet are shown as not initialized.</span>
+<span class="sd"> */</span>
+<span class="k">function</span> <span class="nf">status_panel_status</span><span class="p">(</span><span class="nv">$status</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="k">return</span> <span class="p">((</span><span class="nx">int</span><span class="p">)</span> <span class="nv">$status</span> <span class="o">===</span> <span class="nx">AGENT_MODULE_STATUS_NO_DATA</span><span class="p">)</span> <span class="o">?</span> <span class="nx">AGENT_MODULE_STATUS_NOT_INIT</span> <span class="o">:</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nv">$status</span><span class="p">;</span>
+<span class="p">}</span>
+
+
+<span class="sd">/**</span>
+<span class="sd"> * FROM and WHERE clauses limited to the groups of the current user.</span>
+<span class="sd"> */</span>
+<span class="k">function</span> <span class="nf">status_panel_scope</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="k">global</span> <span class="nv">$config</span><span class="p">;</span>
+
+    <span class="nv">$groups</span> <span class="o">=</span> <span class="nb">array_keys</span><span class="p">(</span><span class="nx">users_get_groups</span><span class="p">(</span><span class="nv">$config</span><span class="p">[</span><span class="s1">'id_user'</span><span class="p">],</span> <span class="s1">'AR'</span><span class="p">,</span> <span class="k">false</span><span class="p">));</span>
+    <span class="nv">$groups</span> <span class="o">=</span> <span class="nb">implode</span><span class="p">(</span><span class="s1">','</span><span class="p">,</span> <span class="nb">array_map</span><span class="p">(</span><span class="s1">'intval'</span><span class="p">,</span> <span class="p">(</span><span class="nv">$groups</span> <span class="o">?:</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])));</span>
+
+    <span class="k">return</span> <span class="nb">sprintf</span><span class="p">(</span>
+        <span class="s1">'FROM tagente a</span>
+<span class="s1">         INNER JOIN tagente_modulo m ON m.id_agente = a.id_agente</span>
+<span class="s1">         INNER JOIN tagente_estado e ON e.id_agente_modulo = m.id_agente_modulo</span>
+<span class="s1">         WHERE a.disabled = 0</span>
+<span class="s1">           AND m.disabled = 0</span>
+<span class="s1">           AND m.delete_pending = 0</span>
+<span class="s1">           AND (a.id_grupo IN (%1$s) OR a.id_agente IN (</span>
+<span class="s1">               SELECT id_agent FROM tagent_secondary_group</span>
+<span class="s1">               WHERE id_group IN (%1$s)))'</span><span class="p">,</span>
+        <span class="nv">$groups</span>
+    <span class="p">);</span>
+<span class="p">}</span>
+
+
+<span class="sd">/**</span>
+<span class="sd"> * Number of modules in each status.</span>
+<span class="sd"> */</span>
+<span class="k">function</span> <span class="nf">status_panel_totals</span><span class="p">()</span>
+<span class="p">{</span>
+    <span class="nv">$totals</span> <span class="o">=</span> <span class="nb">array_fill_keys</span><span class="p">(</span><span class="nb">array_keys</span><span class="p">(</span><span class="nx">status_panel_statuses</span><span class="p">()),</span> <span class="mi">0</span><span class="p">);</span>
+    <span class="nv">$rows</span> <span class="o">=</span> <span class="nx">db_get_all_rows_sql</span><span class="p">(</span>
+        <span class="s1">'SELECT e.estado, COUNT(*) AS total '</span><span class="o">.</span><span class="nx">status_panel_scope</span><span class="p">()</span><span class="o">.</span><span class="s1">' GROUP BY e.estado'</span>
+    <span class="p">);</span>
+
+    <span class="k">foreach</span> <span class="p">((</span><span class="nv">$rows</span> <span class="o">?:</span> <span class="p">[])</span> <span class="k">as</span> <span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+        <span class="nv">$status</span> <span class="o">=</span> <span class="nx">status_panel_status</span><span class="p">(</span><span class="nv">$row</span><span class="p">[</span><span class="s1">'estado'</span><span class="p">]);</span>
+        <span class="k">if</span> <span class="p">(</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$totals</span><span class="p">[</span><span class="nv">$status</span><span class="p">]))</span> <span class="p">{</span>
+            <span class="nv">$totals</span><span class="p">[</span><span class="nv">$status</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nv">$row</span><span class="p">[</span><span class="s1">'total'</span><span class="p">];</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+
+    <span class="k">return</span> <span class="nv">$totals</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<h3 id="карточки-счётчиков">Карточки счётчиков<a class="headerlink" href="#карточки-счётчиков" title="Permanent link">¶</a></h3>
+<p>Свой HTML и почти ничего больше. Находится в <code>functions.php</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="x">/**</span>
+<span class="x"> * Counter cards.</span>
+<span class="x"> */</span>
+<span class="x">function status_panel_cards(array $totals)</span>
+<span class="x">{</span>
+<span class="x">    echo '&lt;div class="status-panel-cards"&gt;';</span>
+
+<span class="x">    foreach (status_panel_statuses() as $status =&gt; [$label, $color]) {</span>
+<span class="x">        printf(</span>
+<span class="x">            '&lt;div class="status-panel-card" style="border-top-color: %s"&gt;&lt;b&gt;%d&lt;/b&gt;&lt;span&gt;%s&lt;/span&gt;&lt;/div&gt;',</span>
+<span class="x">            $color,</span>
+<span class="x">            $totals[$status],</span>
+<span class="x">            $label</span>
+<span class="x">        );</span>
+<span class="x">    }</span>
+
+<span class="x">    echo '&lt;/div&gt;';</span>
+<span class="x">}</span>
+</code></pre></div>
+<h3 id="график">График<a class="headerlink" href="#график" title="Permanent link">¶</a></h3>
+<p><code>ring_graph()</code> рисует кольцо с теми же итогами и теми же цветами. В <code>functions.php</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="x">/**</span>
+<span class="x"> * Doughnut chart with the same totals.</span>
+<span class="x"> */</span>
+<span class="x">function status_panel_chart(array $totals)</span>
+<span class="x">{</span>
+<span class="x">    $data = [];</span>
+<span class="x">    $labels = [];</span>
+<span class="x">    $colors = [];</span>
+
+<span class="x">    foreach (status_panel_statuses() as $status =&gt; [$label, $color]) {</span>
+<span class="x">        $data[] = $totals[$status];</span>
+<span class="x">        $labels[] = $label;</span>
+<span class="x">        $colors[] = $color;</span>
+<span class="x">    }</span>
+
+<span class="x">    $chart = ring_graph(</span>
+<span class="x">        $data,</span>
+<span class="x">        [</span>
+<span class="x">            'labels' =&gt; $labels,</span>
+<span class="x">            'colors' =&gt; $colors,</span>
+<span class="x">            'legend' =&gt; ['display' =&gt; true, 'position' =&gt; 'right', 'align' =&gt; 'center'],</span>
+<span class="x">            'width'  =&gt; 420,</span>
+<span class="x">            'height' =&gt; 220,</span>
+<span class="x">        ]</span>
+<span class="x">    );</span>
+
+<span class="x">    echo '&lt;div class="status-panel-chart"&gt;'.$chart.'&lt;/div&gt;';</span>
+<span class="x">}</span>
+</code></pre></div>
+<h3 id="таблица-с-фильтрами">Таблица с фильтрами<a class="headerlink" href="#таблица-с-фильтрами" title="Permanent link">¶</a></h3>
+<p>Форма не над таблицей: она собирается через <code>FilterMenu</code>, боковую панель, которую
+используют современные представления консоли, с кнопкой <strong>Filters</strong> и сводкой
+отфильтрованного сверху. <code>ui_print_datatable()</code> даёт таблицу, сортировку и разбиение на
+страницы; с <code>dom_elements</code> и контейнером <code>fixed_action_buttons</code> разбиение закрепляется в
+низу страницы, как в представлении агента. <code>id</code> контейнера должен начинаться с
+<code>principal_action_buttons_</code>: от этого префикса зависит стиль панели. В <code>functions.php</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="x">/**</span>
+<span class="x"> * Side filter menu and the summary shown above the table.</span>
+<span class="x"> */</span>
+<span class="x">function status_panel_filters()</span>
+<span class="x">{</span>
+<span class="x">    global $config;</span>
+
+<span class="x">    $statuses = [];</span>
+<span class="x">    foreach (status_panel_statuses() as $status =&gt; [$label]) {</span>
+<span class="x">        $statuses[$status] = $label;</span>
+<span class="x">    }</span>
+
+<span class="x">    $groups = users_get_groups($config['id_user'], 'AR', false);</span>
+
+<span class="x">    $menu = new FilterMenu('filter-menu-status-panel');</span>
+<span class="x">    $general = $menu-&gt;createTab(__('General'), 'general');</span>
+
+<span class="x">    $general-&gt;addRow(</span>
+<span class="x">        new_html_print_label_input_block(</span>
+<span class="x">            __('Free search'),</span>
+<span class="x">            new_html_print_input_text('search', '', '', 30, 255, true)</span>
+<span class="x">        )</span>
+<span class="x">    );</span>
+<span class="x">    $menu-&gt;addSummaryItem(__('Free search'), 'text-search')-&gt;setDefaultValue('');</span>
+
+<span class="x">    $general-&gt;addRow(</span>
+<span class="x">        new_html_print_label_input_block(</span>
+<span class="x">            __('Status'),</span>
+<span class="x">            new_html_print_select($statuses, 'status', -1, '', __('All'), -1, true, false, false)</span>
+<span class="x">        )</span>
+<span class="x">    );</span>
+<span class="x">    $menu-&gt;addSummaryItem(__('Status'), 'status')-&gt;setDefaultValue(-1);</span>
+
+<span class="x">    $general-&gt;addRow(</span>
+<span class="x">        new_html_print_label_input_block(</span>
+<span class="x">            __('Group'),</span>
+<span class="x">            new_html_print_select($groups, 'group', 0, '', __('All'), 0, true)</span>
+<span class="x">        )</span>
+<span class="x">    );</span>
+<span class="x">    $menu-&gt;addSummaryItem(__('Group'), 'group')-&gt;setDefaultValue(0);</span>
+
+<span class="x">    $menu-&gt;createFooter(</span>
+<span class="x">        new_html_print_submit_button(__('Filter'), 'srcbutton', false, ['icon' =&gt; 'search'], true)</span>
+<span class="x">    );</span>
+
+<span class="x">    return [</span>
+<span class="x">        'menu'    =&gt; $menu-&gt;renderMenu(),</span>
+<span class="x">        'summary' =&gt; html_print_side_filter_summary(</span>
+<span class="x">            $menu-&gt;renderSummary(null, 'filter-menu-summary-main-page'),</span>
+<span class="x">            true,</span>
+<span class="x">            'p_filter_top'</span>
+<span class="x">        ),</span>
+<span class="x">    ];</span>
+<span class="x">}</span>
+
+
+<span class="x">/**</span>
+<span class="x"> * Table with sorting and pagination, filtered from the side menu.</span>
+<span class="x"> */</span>
+<span class="x">function status_panel_table()</span>
+<span class="x">{</span>
+<span class="x">    $filters = status_panel_filters();</span>
+
+<span class="x">    echo $filters['summary'];</span>
+
+<span class="x">    ui_print_datatable(</span>
+<span class="x">        [</span>
+<span class="x">            'id'           =&gt; 'status_panel',</span>
+<span class="x">            'class'        =&gt; 'info_table p_datatable',</span>
+<span class="x">            'style'        =&gt; 'width: 100%',</span>
+<span class="x">            'columns'      =&gt; ['status', 'agent', 'module', 'since'],</span>
+<span class="x">            'column_names' =&gt; [__('Status'), __('Agent'), __('Module'), __('Last status change')],</span>
+<span class="x">            'ajax_url'     =&gt; 'enterprise/extensions/status_panel/ajax',</span>
+<span class="x">            'order'        =&gt; ['field' =&gt; 'since', 'direction' =&gt; 'desc'],</span>
+<span class="x">            'dom_elements' =&gt; 'rtilp',</span>
+<span class="x">            'csv'          =&gt; 0,</span>
+<span class="x">            'filter_menu'  =&gt; [</span>
+<span class="x">                'html'      =&gt; '&lt;div class="p_filter"&gt;'.$filters['menu'].'&lt;/div&gt;',</span>
+<span class="x">                'button_id' =&gt; 'button-srcbutton',</span>
+<span class="x">            ],</span>
+<span class="x">            // The pagination moves to the bar fixed at the bottom of the page.</span>
+<span class="x">            // The id must start with principal_action_buttons_ to get its style.</span>
+<span class="x">            'action_buttons_container' =&gt; 'principal_action_buttons_status_panel',</span>
+<span class="x">        ]</span>
+<span class="x">    );</span>
+
+<span class="x">    html_print_action_buttons(</span>
+<span class="x">        [],</span>
+<span class="x">        [</span>
+<span class="x">            'id'    =&gt; 'principal_action_buttons_status_panel',</span>
+<span class="x">            'class' =&gt; 'fixed_action_buttons',</span>
+<span class="x">        ]</span>
+<span class="x">    );</span>
+<span class="x">}</span>
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-09/extension-panel-estado-filtros.png" data-desc-position="bottom"><img alt="Панель состояния с открытым боковым меню фильтров" src="../../../assets/img/parte-09/extension-panel-estado-filtros.png"></a></p>
+<h3 id="строки-по-ajax">Строки по AJAX<a class="headerlink" href="#строки-по-ajax" title="Permanent link">¶</a></h3>
+<p>Таблица запрашивает свои строки у <code>ajax.php</code>, который загружает файл, указанный в
+<code>ajax_url</code>. Это ещё одна входная дверь, поэтому он сам проверяет сессию, ACL и группы.
+Значения фильтра приходят в <code>filter</code>; текст экранируется, а столбец сортировки берётся
+из закрытого списка.</p>
+<p>Тексты, приходящие из базы данных, уже закодированы и печатаются как есть; значение из
+другого источника экранируется через <code>io_safe_input()</code> перед печатью. Фильтр <strong>Group</strong>
+сравнивает только основную группу агента, а панель не применяет ограничения по тегам.
+Один запрос возвращает максимум 1000 строк, в том числе с <strong>All</strong>.</p>
+<p><code>status_panel/ajax.php</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">&lt;?php</span>
+<span class="sd">/**</span>
+<span class="sd"> * Rows of the status panel table, requested through ajax.php.</span>
+<span class="sd"> */</span>
+
+<span class="k">global</span> <span class="nv">$config</span><span class="p">;</span>
+
+<span class="c1">// Refuse to run when requested directly by URL.</span>
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$config</span><span class="p">[</span><span class="s1">'homedir'</span><span class="p">]))</span> <span class="p">{</span>
+    <span class="k">exit</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">require_once</span> <span class="no">__DIR__</span><span class="o">.</span><span class="s1">'/functions.php'</span><span class="p">;</span>
+
+<span class="nx">check_login</span><span class="p">();</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nx">check_acl</span><span class="p">(</span><span class="nv">$config</span><span class="p">[</span><span class="s1">'id_user'</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="s1">'AR'</span><span class="p">))</span> <span class="p">{</span>
+    <span class="nx">db_pandora_audit</span><span class="p">(</span><span class="nx">AUDIT_LOG_ACL_VIOLATION</span><span class="p">,</span> <span class="s1">'Trying to access the status panel data'</span><span class="p">);</span>
+    <span class="k">return</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="nv">$filter</span> <span class="o">=</span> <span class="nx">get_parameter</span><span class="p">(</span><span class="s1">'filter'</span><span class="p">,</span> <span class="p">[]);</span>
+<span class="nv">$start</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nx">get_parameter</span><span class="p">(</span><span class="s1">'start'</span><span class="p">,</span> <span class="mi">0</span><span class="p">));</span>
+<span class="nv">$length</span> <span class="o">=</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nx">get_parameter</span><span class="p">(</span><span class="s1">'length'</span><span class="p">,</span> <span class="nv">$config</span><span class="p">[</span><span class="s1">'block_size'</span><span class="p">]);</span>
+<span class="c1">// "All" arrives as -1: never return more than 1000 rows in one request.</span>
+<span class="nv">$length</span> <span class="o">=</span> <span class="p">(</span><span class="nv">$length</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span> <span class="o">?</span> <span class="nb">min</span><span class="p">(</span><span class="nv">$length</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span> <span class="o">:</span> <span class="mi">1000</span><span class="p">;</span>
+
+<span class="nv">$statuses</span> <span class="o">=</span> <span class="nx">status_panel_statuses</span><span class="p">();</span>
+<span class="nv">$scope</span> <span class="o">=</span> <span class="nx">status_panel_scope</span><span class="p">();</span>
+<span class="nv">$where</span> <span class="o">=</span> <span class="s1">''</span><span class="p">;</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="nb">isset</span><span class="p">(</span><span class="nv">$statuses</span><span class="p">[</span><span class="nv">$filter</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span> <span class="o">??</span> <span class="o">-</span><span class="mi">1</span><span class="p">]))</span> <span class="p">{</span>
+    <span class="nv">$status</span> <span class="o">=</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nv">$filter</span><span class="p">[</span><span class="s1">'status'</span><span class="p">];</span>
+    <span class="nv">$where</span> <span class="o">.=</span> <span class="p">(</span><span class="nv">$status</span> <span class="o">===</span> <span class="nx">AGENT_MODULE_STATUS_NOT_INIT</span><span class="p">)</span>
+        <span class="o">?</span> <span class="s1">' AND e.estado IN ('</span><span class="o">.</span><span class="nx">AGENT_MODULE_STATUS_NO_DATA</span><span class="o">.</span><span class="s1">','</span><span class="o">.</span><span class="nv">$status</span><span class="o">.</span><span class="s1">')'</span>
+        <span class="o">:</span> <span class="s1">' AND e.estado = '</span><span class="o">.</span><span class="nv">$status</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="k">empty</span><span class="p">(</span><span class="nv">$filter</span><span class="p">[</span><span class="s1">'group'</span><span class="p">]))</span> <span class="p">{</span>
+    <span class="nv">$where</span> <span class="o">.=</span> <span class="s1">' AND a.id_grupo = '</span><span class="o">.</span><span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nv">$filter</span><span class="p">[</span><span class="s1">'group'</span><span class="p">];</span>
+<span class="p">}</span>
+
+<span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="k">empty</span><span class="p">(</span><span class="nv">$filter</span><span class="p">[</span><span class="s1">'search'</span><span class="p">]))</span> <span class="p">{</span>
+    <span class="nv">$text</span> <span class="o">=</span> <span class="nx">db_escape_string_sql</span><span class="p">(</span><span class="nv">$filter</span><span class="p">[</span><span class="s1">'search'</span><span class="p">]);</span>
+    <span class="nv">$where</span> <span class="o">.=</span> <span class="s2">" AND (a.alias LIKE '%"</span><span class="o">.</span><span class="nv">$text</span><span class="o">.</span><span class="s2">"%' OR m.nombre LIKE '%"</span><span class="o">.</span><span class="nv">$text</span><span class="o">.</span><span class="s2">"%')"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Only these column names can reach the ORDER BY clause.</span>
+<span class="nv">$sortable</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s1">'status'</span> <span class="o">=&gt;</span> <span class="s1">'e.estado'</span><span class="p">,</span>
+    <span class="s1">'agent'</span>  <span class="o">=&gt;</span> <span class="s1">'a.alias'</span><span class="p">,</span>
+    <span class="s1">'module'</span> <span class="o">=&gt;</span> <span class="s1">'m.nombre'</span><span class="p">,</span>
+    <span class="s1">'since'</span>  <span class="o">=&gt;</span> <span class="s1">'e.last_status_change'</span><span class="p">,</span>
+<span class="p">];</span>
+<span class="nv">$order</span> <span class="o">=</span> <span class="nx">get_datatable_order</span><span class="p">(</span><span class="k">true</span><span class="p">);</span>
+<span class="nv">$column</span> <span class="o">=</span> <span class="nv">$sortable</span><span class="p">[</span><span class="nv">$order</span><span class="p">[</span><span class="s1">'field'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">]</span> <span class="o">??</span> <span class="s1">'e.last_status_change'</span><span class="p">;</span>
+<span class="nv">$direction</span> <span class="o">=</span> <span class="p">((</span><span class="nv">$order</span><span class="p">[</span><span class="s1">'direction'</span><span class="p">]</span> <span class="o">??</span> <span class="s1">''</span><span class="p">)</span> <span class="o">===</span> <span class="s1">'asc'</span><span class="p">)</span> <span class="o">?</span> <span class="s1">'ASC'</span> <span class="o">:</span> <span class="s1">'DESC'</span><span class="p">;</span>
+<span class="nv">$limit</span> <span class="o">=</span> <span class="nb">sprintf</span><span class="p">(</span><span class="s1">' LIMIT %d, %d'</span><span class="p">,</span> <span class="nv">$start</span><span class="p">,</span> <span class="nv">$length</span><span class="p">);</span>
+
+<span class="nv">$rows</span> <span class="o">=</span> <span class="nx">db_get_all_rows_sql</span><span class="p">(</span>
+    <span class="s1">'SELECT a.id_agente, a.alias, m.nombre, e.estado, e.last_status_change '</span><span class="o">.</span><span class="nv">$scope</span><span class="o">.</span><span class="nv">$where</span><span class="o">.</span><span class="s1">' ORDER BY '</span><span class="o">.</span><span class="nv">$column</span><span class="o">.</span><span class="s1">' '</span><span class="o">.</span><span class="nv">$direction</span><span class="o">.</span><span class="nv">$limit</span>
+<span class="p">);</span>
+
+<span class="nv">$data</span> <span class="o">=</span> <span class="p">[];</span>
+<span class="k">foreach</span> <span class="p">((</span><span class="nv">$rows</span> <span class="o">?:</span> <span class="p">[])</span> <span class="k">as</span> <span class="nv">$row</span><span class="p">)</span> <span class="p">{</span>
+    <span class="p">[</span><span class="nv">$label</span><span class="p">,</span> <span class="nv">$color</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="nv">$statuses</span><span class="p">[</span><span class="nx">status_panel_status</span><span class="p">(</span><span class="nv">$row</span><span class="p">[</span><span class="s1">'estado'</span><span class="p">])]</span> <span class="o">??</span> <span class="p">[</span><span class="nx">__</span><span class="p">(</span><span class="s1">'Other'</span><span class="p">),</span> <span class="nx">COL_UNKNOWN</span><span class="p">]);</span>
+    <span class="nv">$url</span> <span class="o">=</span> <span class="s1">'index.php?sec=estado&amp;sec2=operation/agentes/ver_agente&amp;id_agente='</span><span class="o">.</span><span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nv">$row</span><span class="p">[</span><span class="s1">'id_agente'</span><span class="p">];</span>
+
+    <span class="nv">$data</span><span class="p">[]</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="s1">'status'</span> <span class="o">=&gt;</span> <span class="s1">'&lt;span class="status-panel-badge" style="background: '</span><span class="o">.</span><span class="nv">$color</span><span class="o">.</span><span class="s1">'"&gt;'</span><span class="o">.</span><span class="nv">$label</span><span class="o">.</span><span class="s1">'&lt;/span&gt;'</span><span class="p">,</span>
+        <span class="s1">'agent'</span>  <span class="o">=&gt;</span> <span class="nx">html_print_anchor</span><span class="p">([</span><span class="s1">'href'</span> <span class="o">=&gt;</span> <span class="nv">$url</span><span class="p">,</span> <span class="s1">'content'</span> <span class="o">=&gt;</span> <span class="nv">$row</span><span class="p">[</span><span class="s1">'alias'</span><span class="p">]],</span> <span class="k">true</span><span class="p">),</span>
+        <span class="s1">'module'</span> <span class="o">=&gt;</span> <span class="nv">$row</span><span class="p">[</span><span class="s1">'nombre'</span><span class="p">],</span>
+        <span class="s1">'since'</span>  <span class="o">=&gt;</span> <span class="nx">ui_print_timestamp</span><span class="p">(</span><span class="nv">$row</span><span class="p">[</span><span class="s1">'last_status_change'</span><span class="p">],</span> <span class="k">true</span><span class="p">),</span>
+    <span class="p">];</span>
+<span class="p">}</span>
+
+<span class="k">echo</span> <span class="nb">json_encode</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="s1">'data'</span>            <span class="o">=&gt;</span> <span class="nv">$data</span><span class="p">,</span>
+        <span class="s1">'recordsTotal'</span>    <span class="o">=&gt;</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nx">db_get_value_sql</span><span class="p">(</span><span class="s1">'SELECT COUNT(*) '</span><span class="o">.</span><span class="nv">$scope</span><span class="p">),</span>
+        <span class="s1">'recordsFiltered'</span> <span class="o">=&gt;</span> <span class="p">(</span><span class="nx">int</span><span class="p">)</span> <span class="nx">db_get_value_sql</span><span class="p">(</span><span class="s1">'SELECT COUNT(*) '</span><span class="o">.</span><span class="nv">$scope</span><span class="o">.</span><span class="nv">$where</span><span class="p">),</span>
+    <span class="p">]</span>
+<span class="p">);</span>
+</code></pre></div>
+<h3 id="стили">Стили<a class="headerlink" href="#стили" title="Permanent link">¶</a></h3>
+<p>Фоны, границы и тексты берутся из переменных темы, так что панель следует светлой и
+тёмной теме. Цвета состояний — это цвета продукта.</p>
+<p><code>status_panel/style.css</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">.</span><span class="nc">status-panel-cards</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">    </span><span class="k">flex-wrap</span><span class="p">:</span><span class="w"> </span><span class="kc">wrap</span><span class="p">;</span>
+<span class="w">    </span><span class="k">gap</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="kt">px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status-panel-card</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">flex</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="mi">160</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">border</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--border-color</span><span class="p">);</span>
+<span class="w">    </span><span class="k">border-top</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="kt">px</span><span class="w"> </span><span class="kc">solid</span><span class="p">;</span>
+<span class="w">    </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">8</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">background</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--background-main-color</span><span class="p">);</span>
+<span class="w">    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="nf">var</span><span class="p">(</span><span class="nv">--text-color</span><span class="p">);</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status-panel-card</span><span class="w"> </span><span class="nt">b</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">block</span><span class="p">;</span>
+<span class="w">    </span><span class="k">font-size</span><span class="p">:</span><span class="w"> </span><span class="mi">32</span><span class="kt">px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status-panel-chart</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">flex</span><span class="p">;</span>
+<span class="w">    </span><span class="k">justify-content</span><span class="p">:</span><span class="w"> </span><span class="kc">center</span><span class="p">;</span>
+<span class="w">    </span><span class="k">margin-bottom</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="kt">px</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="p">.</span><span class="nc">status-panel-badge</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">display</span><span class="p">:</span><span class="w"> </span><span class="kc">inline-block</span><span class="p">;</span>
+<span class="w">    </span><span class="k">padding</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="kt">px</span><span class="w"> </span><span class="mi">10</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">border-radius</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="kt">px</span><span class="p">;</span>
+<span class="w">    </span><span class="k">color</span><span class="p">:</span><span class="w"> </span><span class="mh">#fff</span><span class="p">;</span>
+<span class="w">    </span><span class="k">font-weight</span><span class="p">:</span><span class="w"> </span><span class="kc">bold</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Чтобы установить, копируют четыре файла, соблюдая дерево, и перезагружают консоль.
+Пункт <strong>Status panel</strong> появляется в <strong>Мониторинг</strong>.</p>
+<h2 id="установка-расширения-в-окружении">Установка расширения в окружении<a class="headerlink" href="#установка-расширения-в-окружении" title="Permanent link">¶</a></h2>
+<p>Есть три пути, и все три заканчиваются в <code>enterprise/extensions/</code>; меняется то, откуда
+берутся файлы.</p>
+<table>
+<thead>
+<tr>
+<th>Путь</th>
+<th>Источник</th>
+<th>Когда используется</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ручное копирование</td>
+<td>Локальная копия файлов.</td>
+<td>Разработка и собственные расширения.</td>
+</tr>
+<tr>
+<td><strong>Extension uploader</strong></td>
+<td><code>.zip</code>, загруженный через браузер.</td>
+<td>Передача расширения в другую установку.</td>
+</tr>
+<tr>
+<td>Marketplace</td>
+<td>Загрузка с <code>marketplace.pandorafms.com</code>.</td>
+<td>Уже опубликованные расширения.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="требования">Требования<a class="headerlink" href="#требования" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Требование</th>
+<th>Детали</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Путь расширений</td>
+<td><code>/var/www/html/pandora_console/enterprise/extensions</code> в пакетной установке; в ручной установке — соответствующий.</td>
+</tr>
+<tr>
+<td>Пользователь веб-сервера</td>
+<td><code>apache</code> в пакетах для RHEL, Rocky и AlmaLinux; <code>www-data</code> в Debian и Ubuntu.</td>
+</tr>
+<tr>
+<td>Права</td>
+<td>Чтение для пользователя веб-сервера на файл и подкаталог. Копии, сделанной от <code>root</code>, обычно нужен <code>chown</code>.</td>
+</tr>
+<tr>
+<td>Запись</td>
+<td>Пользователю веб-сервера запись в <code>enterprise/extensions/</code> нужна только если менеджер будет использоваться для включения, отключения или удаления.</td>
+</tr>
+<tr>
+<td>Браузер</td>
+<td>Перезагрузить страницу; перезапускать Apache или сервер не нужно.</td>
+</tr>
+<tr>
+<td>Менеджер</td>
+<td>Пользователь-администратор консоли для <strong>Admin tools &gt; Extension manager</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p>Ручное копирование, с пользователем пакетов:</p>
+<div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>cp<span class="w"> </span>-r<span class="w"> </span>critical_modules.php<span class="w"> </span>critical_modules<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>/var/www/html/pandora_console/enterprise/extensions/
+sudo<span class="w"> </span>chown<span class="w"> </span>-R<span class="w"> </span>apache:apache<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>/var/www/html/pandora_console/enterprise/extensions/critical_modules*
+</code></pre></div>
+<p>С этой копией расширение загружается при следующем запросе. Ничего регистрировать в базе
+данных не нужно: регистрация живёт в памяти и перестраивается при каждой загрузке.</p>
+<h3 id="менеджер-расширений">Менеджер расширений<a class="headerlink" href="#менеджер-расширений" title="Permanent link">¶</a></h3>
+<p><strong>Admin tools &gt; Extension manager &gt; Extension manager view</strong> перечисляет всё, что
+консоль обнаружила, включено оно или нет. Каждая строка показывает файл, объявленную
+версию, какие функции и меню он регистрирует, и доступные действия.</p>
+<table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Отключить</td>
+<td>Перемещает файл <code>.php</code> в <code>enterprise/extensions/disabled/</code>. Консоль перестаёт его загружать, но не удаляет.</td>
+</tr>
+<tr>
+<td>Включить</td>
+<td>Возвращает его в <code>enterprise/extensions/</code>.</td>
+</tr>
+<tr>
+<td>Удалить</td>
+<td>Перемещает его в <code>enterprise/extensions/ext_backup/</code>. Не удаляет с диска.</td>
+</tr>
+</tbody>
+</table>
+<p>Этот нюанс важен при аудите: «удалить» из консоли — значит архивировать. Если нужно,
+чтобы файл исчез по-настоящему, его убирают вручную.</p>
+<h3 id="загрузка-пакета-zip">Загрузка пакета <code>.zip</code><a class="headerlink" href="#загрузка-пакета-zip" title="Permanent link">¶</a></h3>
+<p><strong>Admin tools &gt; Extension manager &gt; Extension uploader</strong> принимает один <code>.zip</code> и
+распаковывает его в <code>enterprise/extensions/</code>. Архив должен содержать файлы в корне, а не
+внутри папки-обёртки: он распаковывается как есть. <code>.zip</code> со структурой
+<code>critical_modules/critical_modules.php</code> оставляет расширение на уровень ниже, и консоль
+его не увидит.</p>
+<p>Загрузка требует быть администратором, проверяет токен CSRF и проверяет пути записей
+архива, чтобы никакой <code>.zip</code> не мог записать за пределы каталога расширений. Если
+распаковка не удалась, предупреждение — <strong>Fail to upload extension</strong>, а попытка остаётся
+в журнале аудита.</p>
+<h2 id="marketplace-готовые-расширения">Marketplace: готовые расширения<a class="headerlink" href="#marketplace-готовые-расширения" title="Permanent link">¶</a></h2>
+<p>Консоль приносит раздел <strong>Marketplace</strong> в меню «Администрирование», который подключается
+к <code>https://marketplace.pandorafms.com/api</code>. У него четыре вкладки: <strong>Start</strong>, <strong>Search</strong>,
+<strong>Downloads</strong> и <strong>Setup</strong>. Последняя позволяет настроить прокси, если у консоли нет
+прямого выхода в интернет; без подключения Marketplace предупреждает и искать нечего.</p>
+<p>Каталог не только из модулей. Типы, которые консоль распознаёт:</p>
+<table>
+<thead>
+<tr>
+<th>Тип</th>
+<th>Что это</th>
+<th>Что делает консоль при установке</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discovery</td>
+<td>Пакет <code>.disco</code> с мастером обнаружения.</td>
+<td>Регистрирует его как приложение Discovery.</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>Политика мониторинга.</td>
+<td>Импортирует её как политику.</td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>Панель.</td>
+<td>Создаёт её в консоли.</td>
+</tr>
+<tr>
+<td>Visual Console</td>
+<td>Визуальная консоль.</td>
+<td>Создаёт её в консоли.</td>
+</tr>
+<tr>
+<td>Report</td>
+<td>Отчёт.</td>
+<td>Создаёт его в консоли.</td>
+</tr>
+<tr>
+<td>RMM script</td>
+<td>Скрипт для RMM.</td>
+<td>Регистрирует его как скрипт.</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Коллекция изображений.</td>
+<td>Копирует их в репозиторий.</td>
+</tr>
+<tr>
+<td>MIB</td>
+<td>Файл MIB.</td>
+<td>Оставляет его доступным для SNMP.</td>
+</tr>
+<tr>
+<td>Extension</td>
+<td>Расширение консоли, упакованное в <code>.zip</code>.</td>
+<td>Распаковывает его в <code>enterprise/extensions/</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Чтобы установить расширение: его находят, открывают его карточку, нажимают загрузку, и
+консоль кладёт его в <code>enterprise/extensions/</code>; расширение появляется в менеджере при
+следующей загрузке. Загрузки регистрируются в <strong>Downloads</strong> с их состоянием, и оттуда их
+можно повторить или удалить.</p>
+<p>Установка вместо написания оправдана, когда расширение решает общую задачу и уже
+поддерживается: визуальная консоль, панель инвентаризации, конкретная интеграция. Перед
+установкой стоит посмотреть, кто её подписывает, какую версию она объявляет, какой ACL
+просит и какой код приносит; в конце концов она будет работать внутри консоли, с её
+учётными данными. И стоит знать, что расширение из Marketplace живёт в
+<code>enterprise/extensions/</code>, так что попадает в резервную копию консоли, как любая другая
+кастомизация.</p>
+<h2 id="хорошие-практики-и-типичные-ошибки">Хорошие практики и типичные ошибки<a class="headerlink" href="#хорошие-практики-и-типичные-ошибки" title="Permanent link">¶</a></h2>
+<ul>
+<li><strong>Проверять доступ внутри обратного вызова.</strong> Меню скрывает пункт, но не защищает URL.
+  <code>check_login()</code> и <code>check_acl()</code>, с соответствующим <code>db_pandora_audit()</code>, в первой строке
+  функции.</li>
+<li><strong>Фильтровать то, что показывается.</strong> Значение <code>$acl</code> открывает дверь, но не обрезает
+  данные: каждый запрос ограничивается группами пользователя через <code>users_get_groups()</code>.</li>
+<li><strong>Не оставлять тяжёлую работу на верхнем уровне.</strong> Этот код выполняется на каждой
+  странице консоли, для всех пользователей.</li>
+<li><strong>Защищать собственные формы.</strong> Если расширение принимает данные,
+  <code>html_print_csrf_hidden()</code> при отрисовке и <code>validate_csrf_code()</code> при обработке.</li>
+<li><strong>Закрывать прямую дверь.</strong> Вспомогательные файлы подкаталога можно запросить по URL:
+  пусть они начинаются с проверки, что консоль загружена.</li>
+<li><strong>Экранировать данные через <code>db_escape_string_sql()</code> и не склеивать SQL с вводом
+  пользователя.</strong> <code>db_get_all_rows_sql()</code> ничего не экранирует; функции
+  <code>mysql_real_escape_string()</code> и её родственники в современном PHP отброшены.</li>
+<li><strong>Не предполагать пути и <code>sec</code>/<code>sec2</code>.</strong> <code>$config['homedir']</code> даёт путь консоли, а путь
+  страницы берётся из запроса через <code>get_parameter()</code>, чтобы форма продолжала работать,
+  если расширение переедет.</li>
+<li><strong>Разделять файл, когда он растёт.</strong> Консоль загружает только <code>.php</code> верхнего уровня;
+  помощники, представления и конечные точки AJAX идут в подкаталог расширения.
+  Расширение с несколькими вкладками или собственным AJAX организуется в один входной
+  файл и несколько вспомогательных.</li>
+<li><strong>Использовать помощники консоли</strong> (<code>ui_print_standard_header()</code>, <code>html_print_*()</code>,
+  <code>__()</code>) вместо собственного HTML и не перерисовывать элементы управления консоли: их
+  высота, рамка и типографика принадлежат продукту.</li>
+<li><strong>Считаться со светлой и тёмной темой.</strong> Фон и текст берутся из переменных темы
+  (<code>ui_get_theme()</code>, <code>var(--text-color)</code>), никогда из фиксированных цветов, которые
+  работают только в одной.</li>
+<li><strong>Версионировать расширение.</strong> Четвёртый аргумент пункта меню виден в менеджере и
+  экономит споры при обновлении.</li>
+<li><strong>Проверять после обновления консоли.</strong> API может измениться; расширение, которое
+  работало вчера, сегодня может не загрузиться.</li>
+</ul>
+<p>И ошибки, которые повторяются чаще всего:</p>
+<table>
+<thead>
+<tr>
+<th>Симптом</th>
+<th>Обычная причина</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Пункт не появляется в меню.</td>
+<td>Несуществующий идентификатор родителя или ACL, который пользователь не выполняет.</td>
+</tr>
+<tr>
+<td>Пустая страница при нажатии.</td>
+<td>Ошибка PHP в расширении; смотреть журнал веб-сервера.</td>
+</tr>
+<tr>
+<td>Расширение не появляется в менеджере.</td>
+<td>Файл не в <code>enterprise/extensions/</code>, не заканчивается на <code>.php</code> или пользователь сервера не может его прочитать.</td>
+</tr>
+<tr>
+<td>Значок отображается битым.</td>
+<td>Неверно написанный относительный путь или не скопированный подкаталог.</td>
+</tr>
+<tr>
+<td>Всё перестаёт загружаться после обновления.</td>
+<td>Обновление заменило каталог консоли; расширение нужно скопировать снова.</td>
+</tr>
+<tr>
+<td><code>.zip</code> загружается, но не появляется.</td>
+<td>Архив нёс папку-обёртку, и расширение осталось на уровень ниже.</td>
+</tr>
+<tr>
+<td>Собственная форма отвечает «Sorry! I can't find the page!».</td>
+<td><code>sec</code> или <code>sec2</code> закодированы вручную; их нужно брать из запроса через <code>get_parameter()</code>.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  К началу
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440", "clipboard.copy": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432 \u0431\u0443\u0444\u0435\u0440", "search.result.more.one": "\u0415\u0449\u0451 1 \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.more.other": "\u0415\u0449\u0451 # \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.none": "\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e", "search.result.one": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e 1 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435", "search.result.other": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439: #", "search.result.placeholder": "\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043f\u0435\u0447\u0430\u0442\u0430\u0442\u044c \u0434\u043b\u044f \u043f\u043e\u0438\u0441\u043a\u0430", "search.result.term.missing": "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442", "select.version": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0435\u0440\u0441\u0438\u044e"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

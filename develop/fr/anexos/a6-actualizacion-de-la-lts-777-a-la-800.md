@@ -41,7 +41,7 @@ installée, le paquet actuel, la version du MR et le *build* se lisent dans
 | Prérequis | Détail |
 |---|---|
 | Version de départ | 777.x, avec ou sans correctifs. Noter la version et le paquet affichés par **À propos** avant de toucher à quoi que ce soit |
-| Système d'exploitation, base de données et PHP | Ceux de la version 800. La matrice en vigueur se trouve dans [Prérequis du serveur](../parte-1/1.1-instalacion.md#requisitos-del-servidor) et dans [Politique de versions et de support](../parte-1/1.3-versiones-y-estabilidad.md) |
+| Système d'exploitation, base de données et PHP | Ceux de la version 800. La matrice en vigueur se trouve dans [Prérequis du serveur](../parte-1/1.1-instalacion.md#exigences-du-serveur) et dans [Politique de versions et de support](../parte-1/1.3-versiones-y-estabilidad.md) |
 | Espace disque | Au moins 15 Go libres pour le processus de mise à jour |
 | Accès à la console | Utilisateur administrateur |
 | Accès au serveur | SSH ou terminal local sur la machine de Pandora FMS |

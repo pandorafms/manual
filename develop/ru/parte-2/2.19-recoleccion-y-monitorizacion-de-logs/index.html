@@ -1,0 +1,7882 @@
+<!DOCTYPE html><html lang="ru" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Документация продукта Pandora FMS">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ru/parte-2/2.19-recoleccion-y-monitorizacion-de-logs/">
+      
+      
+        <link rel="prev" href="../2.18-monitorizacion-de-apis/">
+      
+      
+        <link rel="next" href="../2.20-configuracion-comun-de-los-modulos/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="fr">
+        
+          <link rel="alternate" href="./" hreflang="ru">
+        
+          <link rel="alternate" href="../../../ja/parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>19. Сбор и мониторинг логов - Pandora FMS — Документация продукта</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#сбор-и-мониторинг-логов" class="md-skip">
+          Перейти к содержанию
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>В разработке.</strong> Эта документация всё ещё пишется:
+      содержание может быть неполным или меняться без предупреждения.
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    Вы просматриваете версию, которая не является текущей (версия старше
+    последней опубликованной).
+    <a href="../../../..">
+      <strong>Перейти к последней опубликованной версии.</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-header__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — Документация продукта
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              19. Сбор и мониторинг логов
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на тёмную тему" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Переключить на тёмную тему" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на светлую тему" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Переключить на светлую тему" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Выберите язык">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ja/parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Поиск" placeholder="Поиск" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Поиск">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Очистить" aria-label="Очистить" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Инициализация поиска
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Навигация" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-nav__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — Документация продукта
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Главная
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 01. Быстрый старт
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 01. Быстрый старт
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Введение и архитектура
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Политика версий и поддержки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обновления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Лицензирование
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Мониторинг с помощью EndPoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Менеджер учётных данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматический мониторинг и обнаружение с помощью Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обнаружение сети с помощью Host &amp; Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Задачи консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг SNMP-ловушек
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Мониторинг трафика NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Коллекции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Политики мониторинга
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мониторинг приложений
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Мониторинг контейнеров и оркестраторов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Мониторинг пользовательского опыта (UX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Мониторинг облачных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Мониторинг виртуализированных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Мониторинг IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Мониторинг API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Сбор и мониторинг логов
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Сбор и мониторинг логов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#как-это-работает" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как это работает
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#предварительные-требования" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Предварительные требования
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#настройка-сборщика-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Настройка сборщика логов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#когда-opensearch-не-отвечает" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Когда OpenSearch не отвечает
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сбор-логов-с-помощью-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сбор логов с помощью EndPoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Сбор логов с помощью EndPoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#логи-в-текстовом-виде" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Логи в текстовом виде
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#кодировка-логов-из-файлов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Кодировка логов из файлов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дополнительные-опции-редактора-модулей-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дополнительные опции редактора модулей логов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#события-ms-windows-с-module_logchannel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        События MS Windows с module_logchannel
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="События MS Windows с module_logchannel">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#module_source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_source
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_source_type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_source_type
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_eventtype" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_eventtype
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_eventcode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_eventcode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_application
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#события-windows-и-sysmon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        События Windows и Sysmon
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-fms-syslog-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora FMS Syslog Server
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pandora FMS Syslog Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#фильтры-на-уровне-сервера-pandora-fms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Фильтры на уровне сервера Pandora FMS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#интерфейс-opensearch-log-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Интерфейс OpenSearch: Log Viewer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Интерфейс OpenSearch: Log Viewer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#расширенное-отображение-и-поиск" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Расширенное отображение и поиск
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#многострочные-записи-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Многострочные записи логов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#частые-фильтры" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Частые фильтры
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#сохранённые-фильтры-как-закреплённые-элементы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сохранённые фильтры как закреплённые элементы
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-source-в-карточке-агента" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log Source в карточке агента
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#мониторинг-самого-движка-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мониторинг самого движка логов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#права-доступа" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Права доступа
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. Общая конфигурация модулей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Общая конфигурация агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Веб-мониторинг
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Инвентаризация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Удалённое управление с помощью RC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматическое распространение программного обеспечения
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Удалённое выполнение скриптов и команд
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Патчинг систем
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Управление конфигурацией сетевых устройств (NCM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Управление IP-адресами (IPAM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Плановые простои
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Интеграция активов с ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 04. Управление пользователями и правами
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 04. Управление пользователями и правами
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Группы, пользователи, профили и теги
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Внешняя аутентификация и централизованный доступ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Расширенная безопасность и видимость (advanced ACL)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Рекомендации по именованию и тегированию
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Дашборды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2">
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Отчёты
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Отчёты
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. Обзор отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. Динамические отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. Устаревшие отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. Типы элементов устаревших отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Мониторинг бизнеса и сервисов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Централизованная консоль событий
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Оповещения и уведомления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Визуальные консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Топологические карты сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Управление инцидентами / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Предиктивный анализ и планирование ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Карты GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мобильное приложение
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Распределённые архитектуры
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Спутниковые серверы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Автоматическое распространение и установка агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. База исторических данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Механизмы самостоятельного развёртывания
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Оптимизация базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Резервное копирование и восстановление
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Высокая доступность (HA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Архитектура безопасности Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Анализ уязвимостей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг безопасности
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Внутренний аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Динамические интеграции IoC (MISP) и создание собственных правил
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Соответствие требованиям: NIS2, ISO 27001 и ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Безопасная конфигурация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Введение и установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Использование чата
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматизация задач
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Безопасность
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Полный справочник по конфигурации EndPoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Полный справочник по конфигурации консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Полный справочник по конфигурации сервера
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Полный справочник по Tentacle (сервер и клиент)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Шифрование базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг кластеров
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Создание плагинов Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Создание локальных плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Создание удалённых плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Создание расширений консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Полный справочник по CLI администрирования (pandora_manage)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Расширенное автоматическое обнаружение: IPMI и собственные задачи разведки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Диагностика проблем с Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Анализ объёмов и проектирование систем высокой ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Справочник команд CLI администрирования
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10_15" id="__nav_10_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. Справочник команд CLI администрирования
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 10. База данных
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 10. База данных
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Схема базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Справочник таблиц
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 11. Технические приложения
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 11. Технические приложения
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Обновление версий PHP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Глоссарий терминов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Совместимость и миграция на новую архитектуру серверов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Расширение мастеров SNMP и WMI собственными компонентами
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Настройка fprobe для Netflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Обновление с LTS 777 до 800
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Руководство по документации для ИИ-агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Кластер OpenSearch: безопасность, балансировка нагрузки с HAProxy и миграция данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Формат XML-файлов данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Что это за FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Сервер и база данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Агенты и системы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Веб-консоль и лицензии
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Модули и сеть
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Оповещения и события
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Отчёты, логи и почта
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Большие среды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Автоматизация и плагины
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14">
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Первые шаги и аутентификация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Соглашения API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Примеры использования
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Справочник эндпоинтов
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_4" id="__nav_14_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Справочник эндпоинтов
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. CLI API v2 (pandora-cli)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Справочник команд CLI
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_6" id="__nav_14_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Справочник команд CLI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#как-это-работает" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как это работает
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#предварительные-требования" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Предварительные требования
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#настройка-сборщика-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Настройка сборщика логов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#когда-opensearch-не-отвечает" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Когда OpenSearch не отвечает
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сбор-логов-с-помощью-endpoints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сбор логов с помощью EndPoints
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Сбор логов с помощью EndPoints">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#логи-в-текстовом-виде" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Логи в текстовом виде
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#кодировка-логов-из-файлов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Кодировка логов из файлов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дополнительные-опции-редактора-модулей-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дополнительные опции редактора модулей логов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#события-ms-windows-с-module_logchannel" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        События MS Windows с module_logchannel
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="События MS Windows с module_logchannel">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#module_source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_source
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_source_type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_source_type
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_eventtype" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_eventtype
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_eventcode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_eventcode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module_application" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_application
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#события-windows-и-sysmon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        События Windows и Sysmon
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-fms-syslog-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora FMS Syslog Server
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Pandora FMS Syslog Server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#фильтры-на-уровне-сервера-pandora-fms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Фильтры на уровне сервера Pandora FMS
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#интерфейс-opensearch-log-viewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Интерфейс OpenSearch: Log Viewer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Интерфейс OpenSearch: Log Viewer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#расширенное-отображение-и-поиск" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Расширенное отображение и поиск
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#многострочные-записи-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Многострочные записи логов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#частые-фильтры" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Частые фильтры
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#сохранённые-фильтры-как-закреплённые-элементы" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сохранённые фильтры как закреплённые элементы
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-source-в-карточке-агента" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log Source в карточке агента
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#мониторинг-самого-движка-логов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мониторинг самого движка логов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#права-доступа" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Права доступа
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="сбор-и-мониторинг-логов">Сбор и мониторинг логов<a class="headerlink" href="#сбор-и-мониторинг-логов" title="Permanent link">¶</a></h1>
+<p><em>Логи</em> — это тот файл, в который никто не смотрит, пока в три часа ночи
+что-нибудь не загорится и не придётся восстанавливать, что произошло. Pandora
+FMS собирает их из всех источников, которые вы ему укажете, — журнал событий
+Windows, текстовые файлы половины Unix-систем, <em>syslog</em> любого
+оборудования —, и складывает в одну консоль, упорядочив по моменту
+поступления. В этой главе рассказывается, как включается такой сбор, как
+запрашиваются логи у каждого EndPoint и что потом с ними можно делать.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-welcome_page.png" data-desc-position="bottom"><img alt="Начальная страница сбора логов в Pandora FMS" src="../../media-wiki/wiki/pfms-log_monitoring-welcome_page.png"></a></p>
+<p>Pandora FMS не хранит логи в своей базе данных мониторинга. Он складывает их в
+<strong>OpenSearch</strong> — поисковый движок, рассчитанный на текст, — и поэтому первое
+требование, ещё до того как что-либо трогать в консоли, — иметь этот движок
+доступным. Остальная часть главы исходит из того, что он уже есть; установке и
+настройке движка посвящено отдельное техническое приложение, а развёртывание
+кластером описано в разделе
+<a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/">Кластер OpenSearch: безопасность, балансировка с HAProxy и миграция данных</a>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-opensearch.png" data-desc-position="bottom"><img alt="OpenSearch — движок, в котором Pandora FMS хранит логи" src="../../media-wiki/wiki/pfms-log_monitoring-opensearch.png"></a></p>
+<div class="admonition note">
+<p class="admonition-title">Чего здесь нет</p>
+<p>Мониторинг неструктурированных логов — это не SIEM. Pandora FMS хранит
+текст как есть, не разбирая его, и предоставляет его в ваше распоряжение
+для поиска. Если нужно коррелировать события и запускать <em>rules</em>, это
+<a href="../../parte-7/7.2-siem/">Pandora SIEM</a>, который опирается на те же самые
+данные.</p>
+</div>
+<h2 id="как-это-работает">Как это работает<a class="headerlink" href="#как-это-работает" title="Permanent link">¶</a></h2>
+<p>Цепочка состоит из четырёх звеньев, и их стоит чётко представлять, потому что
+каждое может отказать само по себе.</p>
+<ol>
+<li><strong>EndPoint</strong> читает журнал событий или текстовый файл и помещает логи в
+   необработанном виде — в формате <em>RAW</em> — внутрь XML-отчёта, который и так
+   обычно отправляет. Отдельный канал не нужен.</li>
+<li><strong>Data Server</strong> Pandora FMS получает этот XML, в котором идут одновременно
+   мониторинг и логи. При обработке он разделяет одно и другое.</li>
+<li><strong>Ссылки</strong> на отчитавшийся EndPoint и на источник лога сохраняются в
+   основной базе данных. А текст лога — нет: текст отправляется в OpenSearch.</li>
+<li>OpenSearch его индексирует. Pandora FMS создаёт <strong>новый индекс каждый день</strong>
+   для каждого экземпляра, с именем вида
+   <code>pandorafms-&lt;идентификатор&gt;-&lt;год.месяц.день&gt;</code>, плюс вспомогательный индекс
+   источников, оканчивающийся на <code>-sources</code>.</li>
+</ol>
+<p>Сервер разбивает полученное содержимое по переводам строки, так что каждая
+физическая строка превращается в документ OpenSearch. Исключение —
+<strong>события Windows</strong>, которые приходят уже блоком и сохраняются целиком.
+Начиная с версии 806, сразу после такого разбиения сервер заменяет в каждой
+записи все вхождения литерала <code>{{\n}}</code> на настоящий перевод строки. Замена
+идёт после разбиения, поэтому новых документов не создаёт: логическая запись
+по-прежнему остаётся документом. Именно это позволяет многострочной записи
+выглядеть в просмотрщике одним блоком (см. <a href="#многострочные-записи-логов">Многострочные записи
+логов</a>).</p>
+<p>Логи передаются по сети в закодированном виде, чтобы необычный формат не сломал
+транспорт. Если нужно, чтобы они шли ещё и зашифрованными, используется
+<a href="../../parte-9/9.4-referencia-completa-de-tentacle/">шифрованный Tentacle</a>; для
+логов ничего особенного делать не нужно — это тот же защищённый транспорт,
+который применяется к остальной части XML.</p>
+<p>Задача обслуживания сервера удаляет старую информацию по истечении заданного
+вами интервала (по умолчанию — <strong>30 дней</strong>). Это не удаление наугад: сервер
+убирает документы по дате, а когда индекс остаётся пустым, удаляет и его.</p>
+<p><strong>Syslog Server</strong> — это короткий путь. Вместо того чтобы ждать, пока EndPoint
+прочитает файл и отправит его, этот компонент читает <em>syslog</em> машины, на
+которой живёт сервер, и обрабатывает его на месте. Для больших объёмов
+<em>syslog</em> он заметно быстрее и позволяет распределять нагрузку: несколько
+EndPoint с одной стороны и несколько удалённых <em>syslog</em>-серверов с другой.</p>
+<h2 id="предварительные-требования">Предварительные требования<a class="headerlink" href="#предварительные-требования" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Требование</th>
+<th>Подробности</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenSearch</td>
+<td>Установлен, запущен и доступен с сервера Pandora FMS. Без него логи негде хранить.</td>
+</tr>
+<tr>
+<td>Сборщик <em>логов</em></td>
+<td>Включён в веб-консоли (следующий раздел). Если он отключён, модули типа <em>log</em> просто отбрасываются.</td>
+</tr>
+<tr>
+<td><code>rsyslog</code></td>
+<td>Только если вы собираетесь использовать <strong>Syslog Server</strong>; устанавливается на сервере и, при необходимости, на клиентах, которые отправляют.</td>
+</tr>
+<tr>
+<td>Порты</td>
+<td>Порт поискового движка (по умолчанию <code>9200</code>) для сборщика и <code>514</code> (TCP и UDP) для сбора <em>syslog</em>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="настройка-сборщика-логов">Настройка сборщика логов<a class="headerlink" href="#настройка-сборщика-логов" title="Permanent link">¶</a></h2>
+<p>Меню <strong>Management → Settings → System Settings → Log collector</strong> (<em>Управление →
+Настройки → Настройки системы → Сборщик логов</em>). Включается он параметром
+<strong>Activate Log Collector</strong> и подтверждается кнопкой <strong>Update</strong>. Пока вы его не
+включите, этот экран показывает только переключатель.</p>
+<p>При включении появляются <strong>OpenSearch options</strong> — параметры, которые связывают
+консоль с движком:</p>
+<table>
+<thead>
+<tr>
+<th>Параметр</th>
+<th>Для чего служит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OpenSearch IP</strong></td>
+<td>Адрес или имя сервера OpenSearch.</td>
+</tr>
+<tr>
+<td><strong>Use https</strong></td>
+<td>Включите, если движок слушает по HTTPS.</td>
+</tr>
+<tr>
+<td><strong>OpenSearch Port</strong></td>
+<td>TCP-порт; по умолчанию <code>9200</code>.</td>
+</tr>
+<tr>
+<td><strong>Number of logs viewed</strong></td>
+<td>Сколько записей показывает просмотрщик <em>логов</em>; по умолчанию <code>50</code>.</td>
+</tr>
+<tr>
+<td><strong>Days to purge old information</strong></td>
+<td>Через сколько дней удалять собранное; по умолчанию <code>30</code>.</td>
+</tr>
+<tr>
+<td><strong>Basic authentication</strong></td>
+<td>Пользователь (<strong>User</strong>) и пароль (<strong>Password</strong>), если движок их требует. Очень рекомендуется их задать.</td>
+</tr>
+</tbody>
+</table>
+<p>Сам экран сообщает, идёт ли соединение: <strong>OpenSearch is running.</strong> — когда всё
+сходится, <strong>Unauthorized</strong> — когда учётные данные неверны, и <strong>There is no
+OpenSearch defined. Empty ip or port.</strong> — когда не хватает адреса или порта.
+Этот индикатор — самый быстрый способ понять, проблема в настройке или в сети.</p>
+<div class="admonition warning">
+<p class="admonition-title">Index configuration: трогайте, только если знаете, что делаете</p>
+<p>Блок <strong>Index configuration</strong> меняет то, как OpenSearch строит индекс.
+Неправильная настройка может дестабилизировать систему, поэтому не
+меняйте его из любопытства. Кроме того, изменения шаблона применяются
+<strong>начиная со следующего индекса</strong>: уже проиндексированное они не
+переписывают.</p>
+</div>
+<p>Параметры блока <strong>Index configuration</strong> такие:</p>
+<ul>
+<li><strong>Indexing size</strong>: максимальная длина в символах, которую OpenSearch
+  индексирует от каждой строки как полное значение (<em>keyword</em>). Строки, которые
+  её превышают, всё равно сохраняются и доступны для поиска по словам, но
+  выпадают из поиска по регулярному выражению (режим REGEX). По умолчанию
+  <code>2000</code>.</li>
+<li><strong>Number of shards</strong>: первичные фрагменты индекса; по умолчанию <code>1</code>.
+  Задаётся только при создании индекса: в уже закрытом индексе его не
+  изменить.</li>
+<li><strong>Number of replicas</strong>: реплики каждого фрагмента; по умолчанию <code>0</code>.
+  Значение <code>0</code> экономит диск, но перезапуск узла оставляет информацию без
+  доступности на время, а повреждение превращается в невосполнимую потерю.</li>
+<li><strong>Auto expand replicas</strong>: подстраивает реплики только по числу узлов, с
+  диапазоном вида <code>0-1</code> или <code>all</code> в качестве потолка. Если правила размещения
+  не позволяют разместить все реплики, кластер может остаться в состоянии
+  <code>YELLOW</code>.</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-collector.png" data-desc-position="bottom"><img alt="Сборщик логов включён и подключён к OpenSearch, с индикатором «OpenSearch is running.» и данными подключения к движку" src="../../../assets/img/parte-02/logs-log-collector.png"></a></p>
+<h2 id="когда-opensearch-не-отвечает">Когда OpenSearch не отвечает<a class="headerlink" href="#когда-opensearch-не-отвечает" title="Permanent link">¶</a></h2>
+<p>Сборщик логов может застревать в ожидании соединения с OpenSearch на каждом
+модуле логов. Чтобы этого избежать, сервер содержит настраиваемую
+автоматическую паузу:</p>
+<ul>
+<li><strong><code>log_collector_cooldown</code></strong>: сколько секунд длится пауза. <code>0</code> (значение по
+  умолчанию) её отключает; в примере файла <code>pandora_server.conf</code> он идёт
+  закомментированным со значением <code>300</code>.</li>
+</ul>
+<p>Когда соединение не удаётся или OpenSearch возвращает ошибку 500 и выше, сервер
+ставит сборщик на паузу на это время. Во время паузы приходящие модули логов
+<strong>отбрасываются</strong>, а не ставятся в очередь. По истечении времени сервер снова
+пробует соединение; если снова не выходит, ждёт опять. Когда OpenSearch
+отвечает, сборщик возобновляется автоматически.</p>
+<p>Смена состояния порождает два события, которые видны в консоли событий с
+источником <code>log_collector</code>:</p>
+<ul>
+<li><strong>Предупреждение</strong> при постановке на паузу: «OpenSearch is unreachable. Log
+  collector paused; the connection will be retried every N seconds.».</li>
+<li><strong>Информационное</strong> при восстановлении: «OpenSearch is reachable again. Log
+  collector resumed.».</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-cooldown-eventos.png" data-desc-position="bottom"><img alt="События о недоступности и восстановлении OpenSearch в консоли событий" src="../../../assets/img/parte-02/logs-cooldown-eventos.png"></a></p>
+<p>Кроме того, сервер оставляет следы в своём логе при уровне подробности 3.</p>
+<p>Пауза внутренняя: она <strong>не меняет</strong> переключатель <strong>Activate Log Collector</strong> в
+консоли и не требует, чтобы сервер был мастером <code>pandora_ha</code>. На экране
+сборщика для этого значения нет поля; оно настраивается на сервере (см.
+<a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3 · Полный справочник по конфигурации
+сервера</a>).</p>
+<h2 id="сбор-логов-с-помощью-endpoints">Сбор логов с помощью EndPoints<a class="headerlink" href="#сбор-логов-с-помощью-endpoints" title="Permanent link">¶</a></h2>
+<p>Реальный сбор выполняют <strong>EndPoints</strong>, как в Windows, так и в Unix (Linux,
+macOS, Solaris, HPUX, AIX, BSD…). Чтобы завести модули через мастер <strong>Module
+log collection</strong>, сборщик должен быть уже настроен, а если вы собираетесь
+добавлять модули типа <strong>Windows event channel</strong>, EndPoint должен быть под
+Windows. Остальные модули и их общие токены — в разделе <a href="../2.1-monitorizacion-con-endpoints/">Мониторинг с помощью
+EndPoints</a> и в <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/">полном справочнике по
+конфигурации
+EndPoint</a>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-manage_agents-module_log_collection-785_version.png" data-desc-position="bottom"><img alt="Мастер Module log collection для заведения модулей логов" src="../../media-wiki/wiki/pfms-manage_agents-module_log_collection-785_version.png"></a></p>
+<p>Тот сбор, который идёт в комплекте с продуктом (EndPoints Unix, Windows и Go, а
+также включённые <em>плагины</em>), отправляет <strong>одну физическую строку на запись</strong> и
+не склеивает строки одной логической записи; исключение — события Windows,
+которые сохраняются блоком. Чтобы запись отображалась блоком, нужен собственный
+сбор (например, специально написанный <em>плагин</em>), который знает, где она
+начинается и заканчивается, отправляет её одной строкой и кодирует внутренние
+переводы строки маркером <code>{{\n}}</code>. Механизм и его ограничения описаны в разделе
+<a href="#многострочные-записи-логов">Многострочные записи логов</a>; написать такой
+<em>плагин</em> — отдельная задача. Без маркера всё ведёт себя точно так же, как
+раньше.</p>
+<h3 id="логи-в-текстовом-виде">Логи в текстовом виде<a class="headerlink" href="#логи-в-текстовом-виде" title="Permanent link">¶</a></h3>
+<p>Чтобы наблюдать за текстовым файлом, используется модуль типа <code>log</code> с токеном
+<code>module_regexp</code>, который указывает на путь к файлу. Пример модуля в Linux:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name Syslog
+module_description Сбор файла системных сообщений
+module_type log
+module_regexp /var/log/messages
+module_pattern .*
+module_pattern_exclude DEBUG
+module_end
+</code></pre></div>
+<p>В Windows синтаксис тот же, меняется только путь:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name Apache_log
+module_description Сбор лога Apache
+module_type log
+module_regexp C:\server\logs\apache.log
+module_source_type apache
+module_pattern .*
+module_end
+</code></pre></div>
+<p><code>module_pattern</code> фильтрует нужные вам строки, а <code>module_pattern_exclude</code>
+исключает ненужные. Другие примеры из практики:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name apache_access
+module_type log
+module_regexp /var/log/httpd/access_log
+module_pattern .*
+module_pattern_exclude \s200\s|\s301\s
+module_source_type web-log
+module_end
+
+module_begin
+module_name Audit denied
+module_type log
+module_regexp /var/log/audit/audit.log
+module_pattern denied
+module_end
+
+module_begin
+module_name Secure
+module_type log
+module_regexp /var/log/secure
+module_pattern Failed|failure|invalid|denied|accepted|root
+module_end
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title"><code>module_type log</code> не сохраняет в базу данных</p>
+<p>Модуль с <code>module_type log</code> не хранится как обычный модуль: он отправляется
+в сборщик <em>логов</em>. Если сборщик отключён, <strong>информация отбрасывается</strong>.
+Это причина номер один ситуации «модуль я добавил, а ничего не вижу».</p>
+</div>
+<p>Когда-то сбор в Linux делался через <em>плагины</em>. Начиная с версии 781 это
+рекомендуемый метод; <em>плагины</em> остались как наследие.</p>
+<h3 id="кодировка-логов-из-файлов">Кодировка логов из файлов<a class="headerlink" href="#кодировка-логов-из-файлов" title="Permanent link">¶</a></h3>
+<p>Лог, записанный в однобайтовой кодировке (например, CP1251), не является
+корректным UTF-8. Сборщик отбрасывает строки, которые не может проиндексировать,
+а поскольку отправка идёт блоками, теряется блок целиком. Видимой ошибки нет:
+эти строки просто не появляются в просмотрщике.</p>
+<p>Начиная с версии 806 модули логов из файлов могут объявлять кодировку файла.
+EndPoint преобразует каждую строку в UTF-8 <strong>до</strong> применения <code>module_pattern</code> и
+<code>module_pattern_exclude</code> и до кодирования содержимого, которое уходит в XML.
+Серверу изменения не нужны: он всегда получает корректный UTF-8. Блок
+<code>&lt;log_module&gt;</code> тоже не объявляет кодировку файла; <code>&lt;encoding&gt;base64&lt;/encoding&gt;</code> —
+это транспортная кодировка, а не кодировка файла.</p>
+<p>Обе директивы идут внутри блока и действуют только на модули логов из файлов
+(<code>module_type log</code> + <code>module_regexp</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Директива</th>
+<th>Значения</th>
+<th>По умолчанию</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module_log_charset</code></td>
+<td><code>utf-8</code>, <code>auto</code> или однобайтовая кодировка (<code>cp1251</code>, <code>cp1252</code>, <code>iso-8859-1</code>, <code>koi8-r</code>…)</td>
+<td><code>utf-8</code></td>
+<td>Указывает, как интерпретировать байты файла.</td>
+</tr>
+<tr>
+<td><code>module_log_charset_fallback</code></td>
+<td>Список однобайтовых кодировок через запятую</td>
+<td><code>cp1251,cp1252</code></td>
+<td>Только с <code>auto</code>: порядок, в котором они проверяются.</td>
+</tr>
+</tbody>
+</table>
+<p>С <code>module_log_charset</code>:</p>
+<ul>
+<li><code>utf-8</code> ничего не преобразует. Это прежнее поведение и значение по умолчанию в
+  обоих агентах.</li>
+<li><code>auto</code> решает <strong>построчно</strong>. Если строка уже корректный UTF-8, она остаётся
+  как есть; если нет, перебирается список <code>module_log_charset_fallback</code> и
+  побеждает первая кодировка, которая определяет <strong>все</strong> байты строки. Если не
+  подходит ни одна, берётся последняя, а неопределённые байты заменяются на
+  <code>U+FFFD</code>.</li>
+<li>Явная кодировка преобразует <strong>всегда</strong> из неё, не глядя на содержимое.</li>
+<li><code>module_log_charset_fallback</code> действует только с <code>auto</code>. Если он задан без
+  <code>auto</code>, агент предупреждает и использует <code>utf-8</code>.</li>
+<li>Неизвестная кодировка агента не останавливает: он предупреждает и использует
+  <code>utf-8</code>.</li>
+</ul>
+<p>Принимаются однобайтовые кодировки: <code>cp437</code>, <code>cp850</code>, <code>cp852</code>, <code>cp855</code>,
+<code>cp858</code>, <code>cp860</code>, <code>cp862</code>, <code>cp863</code>, <code>cp865</code>, <code>cp866</code>, <code>cp1250</code>–<code>cp1258</code>,
+<code>iso-8859-1</code>–<code>iso-8859-10</code>, <code>iso-8859-13</code>–<code>iso-8859-16</code>, <code>koi8-r</code>, <code>koi8-u</code>,
+<code>macintosh</code> и <code>macintosh-cyrillic</code>. А также их обычные псевдонимы
+(<code>windows-1251</code>, <code>latin1</code>, <code>koi8r</code>, <code>mac</code>, <code>windows-cyrillic</code>…).</p>
+<p><strong>EndPoint Linux (агент Go).</strong> Директивы действуют в <code>pandora_agent.conf</code> и в
+файлах <code>include</code>. Применяются только к <code>module_type log</code>; другие модули,
+использующие <code>module_regexp</code> (<code>generic_data</code>, <code>generic_data_string</code>…),
+по-прежнему читают байты как есть. Если у байта нет соответствия в выбранной
+кодировке, он заменяется на <code>U+FFFD</code>, строка всё равно отправляется, а агент
+пишет в свой лог <strong>одно предупреждение на файл и запуск</strong>. При <code>debug 1</code> лог
+добавляет сводку:</p>
+<div class="highlight"><pre><span></span><code>log charset auto in /var/log/app.log: 0 utf-8, 1 converted from cp1251
+</code></pre></div>
+<p>Пример модуля:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp /var/log/app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1252
+module_end
+</code></pre></div>
+<p>EndPoint Perl в Unix эти директивы не читает; преобразование есть только в
+агенте Go.</p>
+<p><strong>EndPoint Windows (<code>PandoraAgent.exe</code>).</strong> Директивы те же и ведут себя так же.
+Применяются только к <code>module_regexp</code>, а не к <code>module_logchannel</code> и не к
+<code>module_logevent</code>: эти каналы уже преобразуют сообщение из UTF-16 в UTF-8.
+Четыре собственные детали:</p>
+<ul>
+<li>Ключи в <code>.conf</code> различают регистр: записываются строчными буквами.</li>
+<li>Если директива повторяется, используется <strong>первое</strong> вхождение (в агенте Go
+  используется последнее).</li>
+<li>Предупреждения идут в <code>pandora_agent.log</code>; сводка при <code>debug 1</code> — в
+  <code>pandora_debug.log</code>.</li>
+<li>Пролог XML по-прежнему объявляет <code>ISO-8859-1</code>, но содержимое base64 уже в
+  UTF-8 и индексируется правильно.</li>
+</ul>
+<p>Консоль записывает <code>.conf</code> в UTF-8; если править его вручную в ANSI, шаблон с
+не-ASCII символами может перестать совпадать. Пример с путём Windows:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name app_log
+module_type log
+module_regexp C:\logs\app.log
+module_pattern .*
+module_source_type app_errors
+module_log_charset auto
+module_log_charset_fallback cp1251,cp1252
+module_end
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Значение по умолчанию проблему не решает</p>
+<p><code>module_log_charset</code> по умолчанию равен <code>utf-8</code>. Лог в CP1251 продолжает
+терять строки, пока вы не настроите модуль с <code>auto</code> или с правильной
+кодировкой.</p>
+</div>
+<p>Ограничения, которые стоит иметь в виду:</p>
+<ul>
+<li>Принимаются только однобайтовые кодировки. UTF-16 и многобайтовые не
+  декодируются.</li>
+<li>Список по умолчанию (<code>cp1251,cp1252</code>) рассчитан на кириллицу. <code>café</code> в
+  Latin-1 читается как <code>cafй</code>, если не поставить <code>cp1252</code> первым.</li>
+<li>Шаблоны с не-ASCII символами записываются в UTF-8. Преобразование происходит
+  до фильтра, поэтому шаблон в UTF-8 тоже совпадает с преобразованным текстом.</li>
+</ul>
+<p><em>Плагин</em> Advanced Log Parser настраивается отдельно: его ключи — <code>charset</code> и
+<code>charset_fallback</code>, по умолчанию <code>auto</code>. <a href="https://pandorafms.com/docs/integrations/latest/plugins/advanced-log-parser/">Руководство по
+плагину</a>
+описывает его параметры. Ключи агента — <code>module_log_charset</code> и
+<code>module_log_charset_fallback</code>; не смешивайте одни с другими.</p>
+<h3 id="дополнительные-опции-редактора-модулей-логов">Дополнительные опции редактора модулей логов<a class="headerlink" href="#дополнительные-опции-редактора-модулей-логов" title="Permanent link">¶</a></h3>
+<p>В консоли нет отдельного поля для кодировки. Директивы пишутся в
+<strong>Дополнительные опции</strong> (<em>Additional options</em>) — свободное текстовое поле в
+конце формы модулей логов:</p>
+<ul>
+<li>В EndPoint — на вкладке <strong>Сбор журналов модуля</strong> (<em>Module log collection</em>).</li>
+<li>В политике — на той же вкладке в редакторе политики.</li>
+</ul>
+<p>Поле содержит весь блок, <strong>кроме</strong> того, для чего в форме уже есть своё поле.
+При сохранении консоль добавляет эти строки перед <code>module_end</code>; пустые строки и
+разделители <code>module_begin</code>/<code>module_end</code> отбрасываются. Если поле пустое и в
+прежнем блоке не было лишних директив, блок выходит таким же, как раньше; если
+они были, при очистке поля они удаляются.</p>
+<p>При редактировании первое вхождение каждой директивы со своим полем
+загружается в это поле, а остальные директивы (<code>module_interval</code>,
+<code>module_description</code>, <code>module_log_charset</code>…) сохраняются в <strong>Дополнительные
+опции</strong>.</p>
+<p><strong>Комментарии.</strong> В редакторе политик комментарии блока сохраняются. В редакторе
+агентов при сохранении включённого модуля строки, начинающиеся с <code>#</code>,
+раскомментируются, так что комментарий в этом поле превращается в активную
+строку; не используйте их там.</p>
+<p><strong>Состояние.</strong> Переключатель <strong>Включено</strong> в модальном окне вычисляется по
+первой непустой строке блока. Поведение списка политик подробно описано в
+<a href="../2.10-politicas-de-monitorizacion/#21010-модули-сбора-журналов">2.10.10</a>.</p>
+<p>Это действует для обоих режимов редактора — файла и канала событий Windows.
+Кодировка имеет смысл только в режиме файла.</p>
+<p>Для лога в CP1251 достаточно написать в <strong>Дополнительные опции</strong>:</p>
+<div class="highlight"><pre><span></span><code>module_log_charset auto
+module_log_charset_fallback cp1252
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-module-additional-options-agent.png" data-desc-position="bottom"><img alt="Поле Additional options в редакторе Log collection агента, с module_log_charset auto и module_log_charset_fallback cp1252" src="../../../assets/img/parte-02/logs-log-module-additional-options-agent.png"></a></p>
+<p>API политик предлагает те же значения в виде структурированных полей; они
+описаны в
+<a href="../2.10-politicas-de-monitorizacion/#21010-модули-сбора-журналов">2.10.10</a>.</p>
+<h3 id="события-ms-windows-с-module_logchannel">События MS Windows с <code>module_logchannel</code><a class="headerlink" href="#события-ms-windows-с-module_logchannel" title="Permanent link">¶</a></h3>
+<p>В Windows, помимо файлов, можно читать <strong>журнал событий</strong>. Для этого есть
+<code>module_logchannel</code>, который пришёл на смену прежнему <code>module_logevent</code>.
+Последний по-прежнему работает для совместимости, но с версии LTS 2025 не
+поддерживается и имеет смысл только в старых системах Microsoft (Windows 7,
+Windows 2003 или более ранних). В современной Windows — <code>module_logchannel</code>.</p>
+<p>Общий формат такой:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name MyEvent
+module_type log
+module_logchannel
+module_source &lt;logName&gt;
+module_eventtype &lt;уровень события (необязательно)&gt;
+module_eventcode &lt;идентификатор события (необязательно)&gt;
+module_application &lt;источник (необязательно)&gt;
+module_pattern &lt;подстрока для поиска (необязательно)&gt;
+module_source_type &lt;тип лога для SIEM (необязательно)&gt;
+module_end
+</code></pre></div>
+<p>Есть два предупреждения, которые стоит прочитать, прежде чем воевать с
+фильтрами. Первое: учитываются только события <strong>позже последнего запуска</strong>
+EndPoint. При первом запуске не собирается всё, что уже было в журнале;
+отправка начинается с этого момента. Второе: имена параметров различают
+регистр, так что копируйте их как есть.</p>
+<h4 id="module_source"><code>module_source</code><a class="headerlink" href="#module_source" title="Permanent link">¶</a></h4>
+<p>Это источник, порождающий событие: старая классификация Windows NT (Система,
+Приложение, Безопасность…). Не путайте его с <code>module_application</code>, который
+определяет приложение. Можно использовать то или другое, но одно из двух
+обязательно.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-module_source.png" data-desc-position="bottom"><img alt="Выбор источника события в модуле сбора логов" src="../../media-wiki/wiki/pfms-log_monitoring-module_source.png"></a></p>
+<p>Хотя просмотрщик событий показывает их переведёнными — «Система»,
+«Приложение», «Безопасность» —, здесь <strong>они пишутся по-английски</strong>: <code>System</code>,
+<code>Application</code>, <code>Security</code>. Длинные имена копируются как есть, без перевода:</p>
+<div class="highlight"><pre><span></span><code>Microsoft-Windows-DeviceManagement-Enterprise-Diagnostics-Provider/Administración
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-module_source_long_name.png" data-desc-position="bottom"><img alt="Пример источника события с длинным именем" src="../../media-wiki/wiki/pfms-log_monitoring-module_source_long_name.png"></a></p>
+<h4 id="module_source_type"><code>module_source_type</code><a class="headerlink" href="#module_source_type" title="Permanent link">¶</a></h4>
+<p>Это тип <em>лога</em>, который потребляют <em>decoders</em> и <em>rules</em> SIEM. Если его
+опустить, используется <code>syslog</code> по умолчанию. Типы, с которыми обычно работает
+инструмент, — <code>syslog</code>, <code>ids</code>, <code>web-log</code>, <code>squid</code>, <code>host-information</code> и
+<code>ossec</code>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Не все типы активны по умолчанию</p>
+<p>Движок decoders не содержит все эти типы готовыми к работе. В установке по
+умолчанию активны <code>ossec</code> (события Windows), <code>web-log</code>, <code>ids</code>, <code>firewall</code> и
+<code>syslog</code>; <code>squid</code> и <code>windows</code> лежат в папке отключённых decoders, а
+<code>host-information</code> как такового не существует. Прежде чем выбирать тип,
+проверьте, какие decoders у вас активны, в <a href="../../parte-7/7.2-siem/">главе о
+SIEM</a>.</p>
+</div>
+<p>Для SIEM события Windows обрабатываются через <code>ossec</code>. Этот пример собирает все
+события безопасности:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_logchannel
+module_name Security_Events
+module_type log
+module_source Security
+module_source_type ossec
+module_end
+</code></pre></div>
+<h4 id="module_eventtype"><code>module_eventtype</code><a class="headerlink" href="#module_eventtype" title="Permanent link">¶</a></h4>
+<p>Необязательный фильтр по уровню события. Значения — как в просмотрщике
+событий:</p>
+<table>
+<thead>
+<tr>
+<th>Код</th>
+<th>Тип события</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Успешный аудит</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Критическое</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Ошибка</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Предупреждение</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Информация</td>
+</tr>
+</tbody>
+</table>
+<p>Чтобы оставить только предупреждения безопасности:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_logchannel
+module_name Security_Events_Warning
+module_type log
+module_source Security
+module_eventtype 3
+module_source_type ossec
+module_end
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-module_eventtype_01.png" data-desc-position="bottom"><img alt="Тип события в просмотрщике событий Windows" src="../../media-wiki/wiki/pfms-log_monitoring-module_eventtype_01.png"></a>
+<a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-module_eventtype_02.png" data-desc-position="bottom"><img alt="Выбранный уровень события в свойствах" src="../../media-wiki/wiki/pfms-log_monitoring-module_eventtype_02.png"></a></p>
+<h4 id="module_eventcode"><code>module_eventcode</code><a class="headerlink" href="#module_eventcode" title="Permanent link">¶</a></h4>
+<p>Необязательный фильтр по <strong>идентификатору события</strong> — тому <code>eventID</code>, который
+видно в просмотрщике. Это самый точный из всех фильтров. Этот пример берёт
+только события с идентификатором <code>4798</code>:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_logchannel
+module_name Security_Events_4798
+module_type log
+module_source Security
+module_eventcode 4798
+module_source_type ossec
+module_end
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-module_eventcode.png" data-desc-position="bottom"><img alt="Идентификатор события (eventID) в просмотрщике событий Windows" src="../../media-wiki/wiki/pfms-log_monitoring-module_eventcode.png"></a></p>
+<h4 id="module_application"><code>module_application</code><a class="headerlink" href="#module_application" title="Permanent link">¶</a></h4>
+<p>Источник события, необязательно. Чтобы получить точное имя поставщика, выберите
+событие в просмотрщике Windows, откройте <strong>Свойства</strong> и скопируйте поле <strong>Full
+name</strong>. Если в имени есть пробелы, <strong>не заключайте его в кавычки</strong>. Например:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name Pandora_Events_Windows
+module_type log
+module_logchannel
+module_application Pandora FMS
+module_source Application
+module_end
+</code></pre></div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-log_monitoring-module_application.png" data-desc-position="bottom"><img alt="Полное имя поставщика события в свойствах" src="../../media-wiki/wiki/pfms-log_monitoring-module_application.png"></a></p>
+<p>Для справки: чаще всего встречаются поставщики самой операционной системы
+(<code>Microsoft-Windows-Winlogon</code>, <code>Microsoft-Windows-Security-Auditing</code>,
+<code>Microsoft-Windows-WindowsUpdateClient</code>, <code>Microsoft-Windows-TaskScheduler</code>…),
+поставщики приложений и служб (<code>MSSQLSERVER</code>, <code>Windows Defender</code>, <code>Windows
+Firewall</code>, <code>VSS</code>…), полезные для расширенной диагностики
+(<code>Microsoft-Windows-Kernel-General</code>, <code>Microsoft-Windows-DistributedCOM</code>,
+<code>Microsoft-Windows-Ntfs</code>…) и сторонние (<code>VMware Tools</code>, <code>Oracle Database</code>,
+<code>Symantec Endpoint Protection</code>, <code>TeamViewer</code>, <code>Apache Service</code>…). У каждого
+приложения свой, и их сотни.</p>
+<h3 id="события-windows-и-sysmon">События Windows и Sysmon<a class="headerlink" href="#события-windows-и-sysmon" title="Permanent link">¶</a></h3>
+<p><strong>Sysmon</strong> (System Monitor) — бесплатная утилита Microsoft из пакета
+Sysinternals, которая подробно регистрирует действия, которые обычный
+просмотрщик событий пропускает: создание и запуск процессов, входящие и
+исходящие сетевые соединения, изменения в реестре Windows, загрузку DLL, доступ
+к файлам, внедрение кода в легитимные процессы. Это обычный материал при
+попытках вторжения и боковом перемещении, и потому он так интересен в
+кибербезопасности.</p>
+<p>Работает она, устанавливая драйвер в режиме <em>kernel</em>, который пишет в
+просмотрщик событий. Pandora FMS собирает его как ещё один канал EndPoint
+Windows и отправляет на сервер. Сочетание Sysmon + Pandora FMS + Pandora SIEM
+даёт видимость гораздо выше, чем традиционный журнал: раннее обнаружение
+сложных атак, автоматические оповещения о событиях, которые вы определите, и
+историю, пригодную для корреляции при форензике или аудите.</p>
+<p>Sysmon входит в пакет <em>Sysinternals Suite</em>, и его файл конфигурации
+немаленький: мониторить «всё» бьёт по производительности машины и системы,
+которая получает данные. Для событий Sysmon нужно использовать <strong>этот</strong> модуль,
+с точно такими именем и типом:</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name WinEvtLog
+module_type log
+module_logchannel
+module_source Microsoft-Windows-Sysmon/Operational
+module_source_type windows
+module_end
+</code></pre></div>
+<p>Здесь <code>module_source_type windows</code> заменяет <code>ossec</code>, а имя <code>WinEvtLog</code> — то,
+которого ждут <em>rules</em> Pandora SIEM.</p>
+<div class="admonition warning">
+<p class="admonition-title">Sysmon не идёт готовым по умолчанию</p>
+<p>Канал Sysmon нужно включить и донастроить его decoders и правила; в свежей
+установке decoders и правила <code>windows</code>/<code>sysmon</code> отключены, а активен канал
+Windows <code>ossec</code>. Не считайте, что достаточно добавить модуль, чтобы увидеть
+события, обработанные SIEM: проверьте decoders и правила в <a href="../../parte-7/7.2-siem/">Pandora
+SIEM</a>.</p>
+</div>
+<h2 id="pandora-fms-syslog-server">Pandora FMS Syslog Server<a class="headerlink" href="#pandora-fms-syslog-server" title="Permanent link">¶</a></h2>
+<p><strong>Syslog Server</strong> позволяет Pandora FMS анализировать <em>syslog</em> машины, на
+которой находится сервер, и сохранять его в OpenSearch. Его преимущество в том,
+что он объединяет источники, не требуя EndPoint на каждой машине: любое
+оборудование, умеющее экспортировать <em>syslog</em>, может присылать ему сообщения. И
+ещё удобство: <strong>каждый хост, от которого приходят логи, автоматически создаёт
+себе агента</strong>, если его не было.</p>
+<p>Установка <code>rsyslog</code> нужна и на сервере, и на клиентах:</p>
+<div class="highlight"><pre><span></span><code>dnf<span class="w"> </span>install<span class="w"> </span>rsyslog
+</code></pre></div>
+<p>На сервере отредактируйте <code>/etc/rsyslog.conf</code> и включите прослушивание по
+<strong>TCP</strong> и <strong>UDP</strong>:</p>
+<div class="highlight"><pre><span></span><code># Приём syslog по UDP
+module(load="imudp")
+input(type="imudp" port="514")
+
+# Приём syslog по TCP
+module(load="imtcp")
+input(type="imtcp" port="514")
+</code></pre></div>
+<p>Перезапустите службу и проверьте, что порт <code>514</code> слушает:</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>restart<span class="w"> </span>rsyslog
+netstat<span class="w"> </span>-ltnp
+</code></pre></div>
+<p>На клиенте в его <code>/etc/rsyslog.conf</code> включите пересылку на сервер (замените
+<code>remote-host</code> на реальный адрес):</p>
+<div class="highlight"><pre><span></span><code>action(type="omfwd" Target="remote-host" Port="514" Protocol="tcp")
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Предел в 8 KB и фантомные источники</p>
+<p>По умолчанию <code>rsyslog</code> режет сообщения на 8 KB. Более длинный <em>лог</em>
+распадается на несколько записей, и следующие теряют имя хоста, что создаёт
+новые источники — и агентов —, которых не существует. Чтобы этого
+избежать, поднимите максимальный размер:</p>
+<div class="highlight"><pre><span></span><code>$MaxMessageSize 512k
+</code></pre></div>
+<p>И, если можете, создавайте агентов с <strong>alias as name</strong>, равным <em>hostname</em>
+клиента: так они не дублируются.</p>
+</div>
+<p>Чтобы включить эту возможность на сервере Pandora FMS, отредактируйте
+<code>pandora_server.conf</code>:</p>
+<div class="highlight"><pre><span></span><code># Включить (1) или отключить (0) Syslog-сервер Pandora FMS
+syslogserver 1
+
+# Абсолютный путь к входному файлу, который читает Syslog Server
+syslog_file /var/log/messages
+
+# Число потоков Syslog Server
+syslog_threads 2
+
+# Максимальное число строк в очереди Syslog Server
+syslog_max 65535
+</code></pre></div>
+<p>И, разумеется, нужно сказать устройству или клиенту, чтобы он отправлял свои
+логи на сервер. Без этого сервер слушает в пустоту.</p>
+<h3 id="фильтры-на-уровне-сервера-pandora-fms">Фильтры на уровне сервера Pandora FMS<a class="headerlink" href="#фильтры-на-уровне-сервера-pandora-fms" title="Permanent link">¶</a></h3>
+<p>Сервер может просеивать входящее двумя токенами <code>pandora_server.conf</code>.
+<code>syslog_whitelist</code> <strong>пропускает только</strong> то, что совпадает с регулярным
+выражением, и отбрасывает остальное. <code>syslog_blacklist</code> <strong>отбрасывает</strong>
+совпадающее и пропускает остальное. Оба по умолчанию отключены.</p>
+<p>Белый список применяется первым — он уменьшает работу чёрного —, а чёрный, в
+конце. Выражение различает регистр: <code>windows</code> — это не <code>Windows</code>. И есть две
+ловушки:</p>
+<ul>
+<li>Если включить <code>syslog_whitelist</code> <strong>без</strong> выражения, не проходит <strong>ничего</strong>. С
+  выражением <code>.*</code> из примера проходит всё.</li>
+<li>Если включить <code>syslog_blacklist</code> <strong>без</strong> выражения, не блокируется ничего.</li>
+</ul>
+<h2 id="интерфейс-opensearch-log-viewer">Интерфейс OpenSearch: Log Viewer<a class="headerlink" href="#интерфейс-opensearch-log-viewer" title="Permanent link">¶</a></h2>
+<p>Когда сборщик работает и данные внутри, всё смотрят через <strong>Operation → Logs →
+Log viewer</strong> (<em>Операция → Logs → Просмотрщик логов</em>). Экран показывает
+вхождения за единицу времени и позволяет фильтровать по дате, группе, агенту,
+источнику и ключевому слову.</p>
+<p>Поле <strong>Search</strong> — самое полезное. Оно сочетается с режимом поиска (<strong>Search
+mode</strong>), у которого четыре варианта:</p>
+<ul>
+<li><strong>Exact match</strong>: <em>лог</em> <strong>содержит</strong> точную строку.</li>
+<li><strong>All words</strong>: содержит <strong>все</strong> слова, в любом порядке. Это режим по
+  умолчанию.</li>
+<li><strong>Any word</strong>: содержит <strong>какое-либо</strong> из слов, в любом порядке.</li>
+<li><strong>REGEX</strong>: обращается с текстом как с регулярным выражением.</li>
+</ul>
+<p>Если вы отметите показ <strong>контекста</strong>, просмотрщик покажет ещё и соседние строки
+результата, которые часто объясняют больше, чем сама строка.</p>
+<p>При пустом поле <strong>Search</strong> фильтра по содержимому нет: просмотрщик перечисляет
+все записи периода с заданными вами фильтрами даты, агента и источника.
+Напишите термин (имя агента, слово из сообщения) только чтобы сузить
+результаты.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-viewer.png" data-desc-position="bottom"><img alt="Вид Log Viewer с записями агента и их источником" src="../../../assets/img/parte-02/logs-log-viewer.png"></a></p>
+<h3 id="расширенное-отображение-и-поиск">Расширенное отображение и поиск<a class="headerlink" href="#расширенное-отображение-и-поиск" title="Permanent link">¶</a></h3>
+<p>На вкладке <strong>Advanced options</strong> можно изменить вид и превратить логи в графики.
+<strong>Display mode</strong> решает, показываются текстовые записи или график. Для графика
+нужно выбрать <strong>модель захвата</strong> (<strong>Use capture model</strong>): набор регулярных
+выражений и идентификаторов, которые извлекают значения из каждой строки.</p>
+<p>Модель по умолчанию — <strong>Apache log model</strong>: она понимает <code>access_log</code> Apache в
+стандартном формате и рисует время отклика, сгруппированное по странице и коду
+ответа. В комплекте есть ещё несколько моделей, и вы можете создавать свои
+кнопками редактирования и создания.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-advanced-options.png" data-desc-position="bottom"><img alt="Вкладка Advanced options просмотрщика логов, с режимом отображения, порядком и моделью захвата" src="../../../assets/img/parte-02/logs-advanced-options.png"></a></p>
+<h3 id="многострочные-записи-логов">Многострочные записи логов<a class="headerlink" href="#многострочные-записи-логов" title="Permanent link">¶</a></h3>
+<p><em>Stack trace</em> в одну строку не помещается. Как и запрос с его XML-ответом, или
+исключение с двадцатью кадрами стека. До версии 806 просмотрщик разбивал такие
+записи на строку на каждую физическую строку; с версии 806 он может показывать
+их как то, что они есть, — одним блоком, если сбор его об этом просит.</p>
+<p>Сервер не угадывает, где запись начинается и кончается: это решает сбор. Чтобы
+запись отображалась целиком, сбор должен отправить её как <strong>одну физическую
+строку</strong> и внутри неё закодировать каждый внутренний перевод строки литеральным
+маркером <code>{{\n}}</code> (две фигурные скобки, обратная косая черта, <code>n</code> и две
+фигурные скобки). Маркер именно такой: <code>{{/n}}</code> не работает.</p>
+<p>После этого сервер делает три вещи, в таком порядке:</p>
+<ol>
+<li>Разбивает полученное содержимое по переводам строки, как всегда, и получает
+   по одной строке на запись.</li>
+<li>Заменяет в каждой строке <strong>все</strong> вхождения <code>{{\n}}</code> на настоящий перевод
+   строки.</li>
+<li>Индексирует запись как <strong>один документ</strong> OpenSearch, с переводами строки
+   внутри содержимого.</li>
+</ol>
+<p>Поскольку замена идёт после разбиения, новые документы не появляются:
+логическая запись по-прежнему остаётся одним документом. Просмотрщик выводит
+содержимое внутри <code>&lt;pre&gt;</code> с переносом строк (<code>pre-wrap</code>), так что переводы
+строки видны как есть, так же как и в событиях Windows.</p>
+<p>Например, сбор отправляет такую строку:</p>
+<div class="highlight"><pre><span></span><code>2026-06-11 16:49:57 ERROR Обработка запроса 471{{\n}}  at Service.Process (Service.cs:120){{\n}}  at Host.Run (Host.cs:45)
+</code></pre></div>
+<p>И просмотрщик показывает одну запись из трёх строк:</p>
+<div class="highlight"><pre><span></span><code>2026-06-11 16:49:57 ERROR Обработка запроса 471
+  at Service.Process (Service.cs:120)
+  at Host.Run (Host.cs:45)
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Что не меняется</p>
+<ul>
+<li>Включённый в комплект сбор по-прежнему отправляет одну строку на запись,
+  и сервер разбивает её так же. Без маркера просмотрщик выглядит точно так
+  же, как раньше.</li>
+<li>Нет ни миграции данных, ни изменения маппинга, ни новых индексов:
+  существующие продолжают использоваться.</li>
+<li><strong>События Windows</strong> и раньше сохранялись одним документом и через
+  разбиение не проходят; их поведение не меняется.</li>
+<li>Нет ни одного нового параметра настройки, и не нужен перезапуск, отличный
+  от обычного обновления сервера.</li>
+<li>Одна запись — одно событие. Если строка случайно содержит литерал
+  <code>{{\n}}</code>, он тоже превратится в перевод строки; это маловероятно, но
+  знать об этом стоит.</li>
+<li>Все строки блока разделяют дату цикла сбора, а не дату каждой строки.</li>
+</ul>
+</div>
+<div class="admonition tip">
+<p class="admonition-title">Группировка в просмотрщике — не решение</p>
+<p>Группировка по агенту, источнику и дате в самом просмотрщике была
+отброшена. <code>@timestamp</code> — это время цикла сбора, так что такая группировка
+объединила бы все записи запуска, а не одну логическую запись. Поэтому
+группировка — обязанность сбора.</p>
+</div>
+<p>Для SIEM запись приходит уже декодированной: одно событие с его переводами
+строки, и <em>decoders</em> и <em>rules</em> применяются к блоку целиком, а не к каждой
+строке. Это объясняется в разделе
+<a href="../../parte-7/7.2-siem/#сбор-логов-для-siem">SIEM</a>.</p>
+<h3 id="частые-фильтры">Частые фильтры<a class="headerlink" href="#частые-фильтры" title="Permanent link">¶</a></h3>
+<p>Если вы повторяете одну и ту же комбинацию фильтров, сохраните её: <strong>Save
+filter</strong>, даёте имя и <strong>Save</strong>. Потом её можно достать через <strong>Load filter</strong>,
+выбрав в списке. Сохранённый фильтр можно перезаписать текущими изменениями.</p>
+<p>В <strong>Operation → Logs → Filters</strong> эти фильтры администрируются: их
+редактируют, удаляют по одному или группой и создают новые.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../media-wiki/wiki/pfms-monitoring-log_viewer-frequently_filters_2.png" data-desc-position="bottom"><img alt="Сохранение часто используемого фильтра в Log Viewer" src="../../media-wiki/wiki/pfms-monitoring-log_viewer-frequently_filters_2.png"></a></p>
+<h3 id="сохранённые-фильтры-как-закреплённые-элементы">Сохранённые фильтры как закреплённые элементы<a class="headerlink" href="#сохранённые-фильтры-как-закреплённые-элементы" title="Permanent link">¶</a></h3>
+<p>Система закрепления Pandora FMS позволяет держать <strong>Log viewer</strong> под рукой в
+меню, с уже заданными фильтрами. Делается это кнопкой-булавкой рядом с
+заголовком раздела. При повторной загрузке фильтра булавка появляется
+отключённой, и если нажать её, закрепление снимается. Закреплённые элементы
+независимы от частых фильтров; они друг другу не мешают.</p>
+<h2 id="log-source-в-карточке-агента">Log Source в карточке агента<a class="headerlink" href="#log-source-в-карточке-агента" title="Permanent link">¶</a></h2>
+<p>Каждый агент, отправляющий <em>логи</em>, сообщает об этом в своей карточке (см.
+<a href="../2.21-configuracion-comun-de-los-agentes/#вкладки-представления-агента">2.21, Общая конфигурация
+агентов</a>
+для остальных вкладок). В представлении агента появляется блок <strong>Logs</strong> со
+строкой на источник, где видны <strong>дата последнего обновления</strong> и кнопка
+<strong>Review</strong> (лупа), открывающая Log Viewer уже отфильтрованным по этому агенту и
+этому источнику. Это самый удобный способ перейти от «этот агент перестал
+присылать логи» к «вот его последние сообщения».</p>
+<p>По умолчанию и блок, и просмотрщик работают с <strong>последними 24 часами</strong>;
+меняется при необходимости.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/logs-log-sources-agent.png" data-desc-position="bottom"><img alt="Блок Logs в карточке агента, с источником Syslog, последним обновлением и кнопкой Review" src="../../../assets/img/parte-02/logs-log-sources-agent.png"></a></p>
+<h2 id="мониторинг-самого-движка-логов">Мониторинг самого движка логов<a class="headerlink" href="#мониторинг-самого-движка-логов" title="Permanent link">¶</a></h2>
+<p>А что если замолчит сам движок? Когда сборщик включён, сервер Pandora FMS
+наблюдает за собой: он создаёт набор модулей по OpenSearch и добавляет их в
+свой <strong>агент самоконтроля</strong> (<code>pandora.internals</code> по умолчанию). Они видны как
+любой другой модуль в <strong>Resources → Manage agents</strong> (<em>Ресурсы → Управление
+агентами</em>), внутри этого агента.</p>
+<p>Их четырнадцать, не считая обычных внутренних модулей сервера:</p>
+<table>
+<thead>
+<tr>
+<th>Модуль</th>
+<th>Что измеряет</th>
+<th>Значения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Log server connection</strong></td>
+<td>Соединение с движком</td>
+<td><code>1</code> подключено; <code>0</code> нет соединения</td>
+</tr>
+<tr>
+<td><strong>Total sources</strong></td>
+<td>Различные источники с <em>логами</em></td>
+<td>Целое число (<code>0</code> или больше)</td>
+</tr>
+<tr>
+<td><strong>Total documents</strong></td>
+<td>Хранимые документы (строки)</td>
+<td>Целое число (<code>0</code> или больше)</td>
+</tr>
+<tr>
+<td><strong>Opensearch nodes online</strong></td>
+<td>Узлы, отвечающие в кластере</td>
+<td>Целое число (<code>0</code> или больше)</td>
+</tr>
+<tr>
+<td><strong>Opensearch CPU %</strong></td>
+<td>CPU кластера</td>
+<td><code>0</code>–<code>100</code> %</td>
+</tr>
+<tr>
+<td><strong>Opensearch available memory</strong></td>
+<td>Свободная память системы</td>
+<td><code>0</code>–<code>100</code> %</td>
+</tr>
+<tr>
+<td><strong>Opensearch JVM heap usage</strong></td>
+<td>Использование кучи (<em>heap</em>) JVM</td>
+<td><code>0</code>–<code>100</code> %</td>
+</tr>
+<tr>
+<td><strong>Opensearch Disk usage</strong></td>
+<td>Используемый диск</td>
+<td><code>0</code>–<code>100</code> %</td>
+</tr>
+<tr>
+<td><strong>Opensearch Total shards</strong></td>
+<td>Заполнение ёмкости фрагментов по узлам</td>
+<td><code>0</code>–<code>100</code> % (может превысить <code>100</code>, если фрагментов больше ёмкости)</td>
+</tr>
+<tr>
+<td><strong>Opensearch Index Health</strong></td>
+<td>Состояние самого свежего индекса</td>
+<td><code>green</code>, <code>yellow</code> или <code>red</code></td>
+</tr>
+<tr>
+<td><strong>Opensearch Index Status</strong></td>
+<td>Статус самого свежего индекса</td>
+<td><code>open</code> или <code>close</code></td>
+</tr>
+<tr>
+<td><strong>Opensearch daily index</strong></td>
+<td>Самый свежий индекс — сегодняшний</td>
+<td><code>0</code> да; <code>1</code> нет</td>
+</tr>
+<tr>
+<td><strong>Opensearch index deletion</strong></td>
+<td>Очистка старых индексов</td>
+<td><code>0</code> в норме; <code>1</code> очистка не идёт</td>
+</tr>
+<tr>
+<td><strong>Longest data archived</strong></td>
+<td>Дата самых старых данных</td>
+<td>Дата <code>ГГГГ-ММ-ДД ЧЧ:ММ:СС</code></td>
+</tr>
+</tbody>
+</table>
+<p>С этим обнаруживается то, что действительно болит: что движок перестал
+принимать <em>логи</em>. Чтобы узнать об этом, не глядя вручную, поставьте
+оповещение на любой из этих модулей, как на любой другой
+(<a href="../../parte-5/5.5-alertas-y-notificaciones/">Оповещения и уведомления</a>).</p>
+<h2 id="права-доступа">Права доступа<a class="headerlink" href="#права-доступа" title="Permanent link">¶</a></h2>
+<p>Просмотрщик подчиняется обычным правам на агентов. Чтобы его открыть, нужно
+право <strong>чтения агентов</strong> (<code>AR</code>). Без него экран не показывается. Поиск, кроме
+того, учитывает группы, на которые у пользователя есть право чтения, как и в
+остальной веб-консоли.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  К началу
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440", "clipboard.copy": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432 \u0431\u0443\u0444\u0435\u0440", "search.result.more.one": "\u0415\u0449\u0451 1 \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.more.other": "\u0415\u0449\u0451 # \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.none": "\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e", "search.result.one": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e 1 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435", "search.result.other": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439: #", "search.result.placeholder": "\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043f\u0435\u0447\u0430\u0442\u0430\u0442\u044c \u0434\u043b\u044f \u043f\u043e\u0438\u0441\u043a\u0430", "search.result.term.missing": "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442", "select.version": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0435\u0440\u0441\u0438\u044e"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

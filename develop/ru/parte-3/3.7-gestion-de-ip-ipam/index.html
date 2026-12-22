@@ -1,0 +1,8178 @@
+<!DOCTYPE html><html lang="ru" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Документация продукта Pandora FMS">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ru/parte-3/3.7-gestion-de-ip-ipam/">
+      
+      
+        <link rel="prev" href="../3.6-gestion-de-configuracion-de-equipos-de-red-ncm/">
+      
+      
+        <link rel="next" href="../3.8-paradas-planificadas/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-3/3.7-gestion-de-ip-ipam/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-3/3.7-gestion-de-ip-ipam/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-3/3.7-gestion-de-ip-ipam/" hreflang="fr">
+        
+          <link rel="alternate" href="./" hreflang="ru">
+        
+          <link rel="alternate" href="../../../ja/parte-3/3.7-gestion-de-ip-ipam/" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>7. Управление IP-адресами (IPAM) - Pandora FMS — Документация продукта</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#управление-ip-адресами-ipam" class="md-skip">
+          Перейти к содержанию
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>В разработке.</strong> Эта документация всё ещё пишется:
+      содержание может быть неполным или меняться без предупреждения.
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    Вы просматриваете версию, которая не является текущей (версия старше
+    последней опубликованной).
+    <a href="../../../..">
+      <strong>Перейти к последней опубликованной версии.</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-header__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — Документация продукта
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              7. Управление IP-адресами (IPAM)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на тёмную тему" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Переключить на тёмную тему" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на светлую тему" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Переключить на светлую тему" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Выберите язык">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-3/3.7-gestion-de-ip-ipam/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-3/3.7-gestion-de-ip-ipam/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-3/3.7-gestion-de-ip-ipam/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ja/parte-3/3.7-gestion-de-ip-ipam/" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Поиск" placeholder="Поиск" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Поиск">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Очистить" aria-label="Очистить" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Инициализация поиска
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Навигация" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-nav__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — Документация продукта
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Главная
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 01. Быстрый старт
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 01. Быстрый старт
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Введение и архитектура
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Политика версий и поддержки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обновления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Лицензирование
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Мониторинг с помощью EndPoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Менеджер учётных данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматический мониторинг и обнаружение с помощью Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обнаружение сети с помощью Host &amp; Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Задачи консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг SNMP-ловушек
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Мониторинг трафика NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Коллекции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Политики мониторинга
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мониторинг приложений
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Мониторинг контейнеров и оркестраторов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Мониторинг пользовательского опыта (UX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Мониторинг облачных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Мониторинг виртуализированных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Мониторинг IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Мониторинг API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Сбор и мониторинг логов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. Общая конфигурация модулей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Общая конфигурация агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Веб-мониторинг
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Инвентаризация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Удалённое управление с помощью RC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматическое распространение программного обеспечения
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Удалённое выполнение скриптов и команд
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Патчинг систем
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Управление конфигурацией сетевых устройств (NCM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Управление IP-адресами (IPAM)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Управление IP-адресами (IPAM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#что-такое-ipam-и-где-он-находится" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что такое IPAM и где он находится
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#требования-и-права-доступа" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Требования и права доступа
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#структура-меню" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Структура меню
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сети" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сети
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Сети">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#список-сетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Список сетей
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#создание-и-редактирование-сети" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Создание и редактирование сети
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#просмотр-адресов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Просмотр адресов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#окно-сведений-об-ip-адресе" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Окно сведений об IP-адресе
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#массовое-редактирование" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Массовое редактирование
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дерево-сетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дерево сетей
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#скрипт-распознавания" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Скрипт распознавания
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vlan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VLAN
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VLAN">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#список-и-форма" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Список и форма
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дерево-vlan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дерево VLAN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#мастер-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мастер SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#суперсеть" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Суперсеть
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Суперсеть">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#список-и-форма_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Список и форма
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дерево-суперсетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дерево суперсетей
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#местоположение-и-сайты" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Местоположение и сайты
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Местоположение и сайты">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#местоположение" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Местоположение
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#сайты" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сайты
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#калькулятор-подсетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Калькулятор подсетей
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сетевые-инструменты-ping-ssh-и-pandora-rc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сетевые инструменты: Ping, SSH и Pandora RC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#карта-сети-ipam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Карта сети IPAM
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Карта сети IPAM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#как-её-читать" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как её читать
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#как-ей-пользоваться" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как ей пользоваться
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#охват" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Охват
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#настройка-порогов-карты" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Настройка порогов карты
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#поведение-и-ограничения" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Поведение и ограничения
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Плановые простои
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Интеграция активов с ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 04. Управление пользователями и правами
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 04. Управление пользователями и правами
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Группы, пользователи, профили и теги
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Внешняя аутентификация и централизованный доступ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Расширенная безопасность и видимость (advanced ACL)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Рекомендации по именованию и тегированию
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Дашборды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2">
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Отчёты
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Отчёты
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. Обзор отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. Динамические отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. Устаревшие отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. Типы элементов устаревших отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Мониторинг бизнеса и сервисов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Централизованная консоль событий
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Оповещения и уведомления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Визуальные консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Топологические карты сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Управление инцидентами / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Предиктивный анализ и планирование ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Карты GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мобильное приложение
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Распределённые архитектуры
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Спутниковые серверы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Автоматическое распространение и установка агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. База исторических данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Механизмы самостоятельного развёртывания
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Оптимизация базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Резервное копирование и восстановление
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Высокая доступность (HA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Архитектура безопасности Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Анализ уязвимостей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг безопасности
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Внутренний аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Динамические интеграции IoC (MISP) и создание собственных правил
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Соответствие требованиям: NIS2, ISO 27001 и ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Безопасная конфигурация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Введение и установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Использование чата
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматизация задач
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Безопасность
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Полный справочник по конфигурации EndPoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Полный справочник по конфигурации консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Полный справочник по конфигурации сервера
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Полный справочник по Tentacle (сервер и клиент)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Шифрование базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг кластеров
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Создание плагинов Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Создание локальных плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Создание удалённых плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Создание расширений консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Полный справочник по CLI администрирования (pandora_manage)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Расширенное автоматическое обнаружение: IPMI и собственные задачи разведки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Диагностика проблем с Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Анализ объёмов и проектирование систем высокой ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Справочник команд CLI администрирования
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10_15" id="__nav_10_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. Справочник команд CLI администрирования
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 10. База данных
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 10. База данных
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Схема базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Справочник таблиц
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 11. Технические приложения
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 11. Технические приложения
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Обновление версий PHP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Глоссарий терминов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Совместимость и миграция на новую архитектуру серверов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Расширение мастеров SNMP и WMI собственными компонентами
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Настройка fprobe для Netflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Обновление с LTS 777 до 800
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Руководство по документации для ИИ-агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Кластер OpenSearch: безопасность, балансировка нагрузки с HAProxy и миграция данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Формат XML-файлов данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Что это за FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Сервер и база данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Агенты и системы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Веб-консоль и лицензии
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Модули и сеть
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Оповещения и события
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Отчёты, логи и почта
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Большие среды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Автоматизация и плагины
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14">
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Первые шаги и аутентификация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Соглашения API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Примеры использования
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Справочник эндпоинтов
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_4" id="__nav_14_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Справочник эндпоинтов
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. CLI API v2 (pandora-cli)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Справочник команд CLI
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_6" id="__nav_14_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Справочник команд CLI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#что-такое-ipam-и-где-он-находится" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Что такое IPAM и где он находится
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#требования-и-права-доступа" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Требования и права доступа
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#структура-меню" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Структура меню
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сети" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сети
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Сети">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#список-сетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Список сетей
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#создание-и-редактирование-сети" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Создание и редактирование сети
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#просмотр-адресов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Просмотр адресов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#окно-сведений-об-ip-адресе" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Окно сведений об IP-адресе
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#массовое-редактирование" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Массовое редактирование
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дерево-сетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дерево сетей
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#скрипт-распознавания" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Скрипт распознавания
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vlan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        VLAN
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VLAN">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#список-и-форма" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Список и форма
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дерево-vlan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дерево VLAN
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#мастер-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мастер SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#суперсеть" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Суперсеть
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Суперсеть">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#список-и-форма_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Список и форма
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#дерево-суперсетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Дерево суперсетей
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#местоположение-и-сайты" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Местоположение и сайты
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Местоположение и сайты">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#местоположение" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Местоположение
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#сайты" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сайты
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#калькулятор-подсетей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Калькулятор подсетей
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сетевые-инструменты-ping-ssh-и-pandora-rc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сетевые инструменты: Ping, SSH и Pandora RC
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#карта-сети-ipam" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Карта сети IPAM
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Карта сети IPAM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#как-её-читать" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как её читать
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#как-ей-пользоваться" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Как ей пользоваться
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#охват" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Охват
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#настройка-порогов-карты" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Настройка порогов карты
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#поведение-и-ограничения" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Поведение и ограничения
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="управление-ip-адресами-ipam">Управление IP-адресами (IPAM)<a class="headerlink" href="#управление-ip-адресами-ipam" title="Permanent link">¶</a></h1>
+<p><strong>IPAM</strong> (<em>IP Address Management</em>, управление IP-адресами) — раздел Pandora FMS,
+который ведёт в консоли инвентаризацию IP-адресов сети: сети и суперсети,
+назначенные и зарезервированные адреса, занятость и конфликты и, когда
+включается мониторинг, EndPoint, который измеряет занятость каждого диапазона.</p>
+<p>Меню разделено на четыре блока: <strong>Сети</strong>, <strong>VLAN</strong>, <strong>Суперсеть</strong> и
+<strong>Калькулятор подсетей</strong>. Списки — это таблицы с фильтрами, а также есть
+древовидные представления, массовое редактирование, калькулятор подсетей и
+карта сети суперсетей. Эта глава проходит по всему разделу.</p>
+<h2 id="что-такое-ipam-и-где-он-находится">Что такое IPAM и где он находится<a class="headerlink" href="#что-такое-ipam-и-где-он-находится" title="Permanent link">¶</a></h2>
+<p>IPAM упорядочивает адресное пространство установки. Он позволяет задавать
+подсети, назначать диапазоны, резервировать адреса, обнаруживать конфликты и
+свободные адреса и, когда включается мониторинг, создавать EndPoint, который
+собирает метрики занятости. Вход находится в <strong>Управление → IPAM</strong>. Пункт
+появляется в меню, если у пользователя есть право <strong>чтения агентов</strong> и доступ к
+узлу консоли или если ему как оператору назначены сети IPAM. Пользователь с
+доступом только на чтение может смотреть; чтобы что-то изменить, нужны права
+управления, как описано в следующем разделе.</p>
+<p>Меню IPAM разделено на четыре блока: <strong>Сети</strong>, <strong>VLAN</strong>, <strong>Суперсеть</strong> и
+<strong>Калькулятор подсетей</strong>. В каждой сети значки <strong>Просмотр адресов</strong> и
+<strong>Настройка/Редактировать</strong> переключают между адресами и настройкой. У списков
+есть фильтры, а древовидные представления «Сети» и «VLAN» показывают иерархию по
+сайтам и по VLAN.</p>
+<h2 id="требования-и-права-доступа">Требования и права доступа<a class="headerlink" href="#требования-и-права-доступа" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Требование</th>
+<th>Деталь</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Продукт</td>
+<td><strong>Pandora ONE</strong></td>
+</tr>
+<tr>
+<td>Версия</td>
+<td>Функциональность включена в <strong>Pandora FMS 8.0NG.805</strong> и новее</td>
+</tr>
+<tr>
+<td>Сервер</td>
+<td>Служба распознавания IPAM установлена и запущена</td>
+</tr>
+<tr>
+<td>Discovery</td>
+<td>Сервер Discovery или спутниковый сервер, настроенный для создания задач сканирования</td>
+</tr>
+<tr>
+<td>ACL на чтение</td>
+<td><strong>Чтение агентов</strong>, чтобы видеть IPAM</td>
+</tr>
+<tr>
+<td>ACL на управление</td>
+<td><strong>Администрирование Pandora</strong>, чтобы создавать, редактировать, удалять, импортировать CSV и использовать массовое редактирование</td>
+</tr>
+</tbody>
+</table>
+<p>Пункт <strong>Массовое редактирование</strong> меню появляется только при наличии у
+пользователя права <strong>администрирования Pandora</strong>. Это не мелочь: без такого
+права раздела массового редактирования для пользователя не существует, хотя
+остальной IPAM он видит.</p>
+<h2 id="структура-меню">Структура меню<a class="headerlink" href="#структура-меню" title="Permanent link">¶</a></h2>
+<p>Меню IPAM выглядит так:</p>
+<table>
+<thead>
+<tr>
+<th>Точный путь</th>
+<th>Страница / заголовок</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Управление → IPAM → Сети → Настройка</td>
+<td><code>Список сетей</code></td>
+<td>Список сетей и создание или редактирование</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Сети → Дерево</td>
+<td><code>Дерево сетей</code></td>
+<td>Дерево по сайтам со статистикой</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Сети → Массовое редактирование</td>
+<td><code>Массовое редактирование</code></td>
+<td>Массовые действия над адресами сети (только с администрированием Pandora)</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Сети → Местоположение</td>
+<td><code>Список местоположений</code></td>
+<td>Местоположения сети, с новым полем Описание</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Сети → Сайты</td>
+<td><code>Список сайтов</code></td>
+<td>Иерархические сайты, с полем Родитель</td>
+</tr>
+<tr>
+<td>Управление → IPAM → VLAN → Настройка</td>
+<td><code>Список VLAN</code></td>
+<td>Список и настройка VLAN</td>
+</tr>
+<tr>
+<td>Управление → IPAM → VLAN → Дерево</td>
+<td><code>Дерево VLAN</code></td>
+<td>Дерево VLAN</td>
+</tr>
+<tr>
+<td>Управление → IPAM → VLAN → Мастер</td>
+<td><code>Мастер VLAN</code></td>
+<td>Обнаружение VLAN по SNMP</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Суперсеть → Настройка</td>
+<td><code>Список суперсетей</code></td>
+<td>Список и настройка суперсетей</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Суперсеть → Дерево</td>
+<td><code>Дерево суперсетей</code></td>
+<td>Дерево суперсетей</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Суперсеть → Карта</td>
+<td><code>Показать карту</code></td>
+<td>Карта сети суперсетей</td>
+</tr>
+<tr>
+<td>Управление → IPAM → Калькулятор подсетей</td>
+<td><code>Рассчитать</code></td>
+<td>Калькулятор подсетей IPv4 и IPv6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="сети">Сети<a class="headerlink" href="#сети" title="Permanent link">¶</a></h2>
+<p><strong>Сеть</strong> (или подсеть) — это блок IP-адресов, заданный адресом и маской,
+например <code>10.10.1.0/24</code>. IPAM хранит каждую сеть с её именем, местоположением и
+сайтом и вычисляет, сколько адресов свободно и сколько активно. На этой основе
+назначаются и резервируются конкретные адреса.</p>
+<h3 id="список-сетей">Список сетей<a class="headerlink" href="#список-сетей" title="Permanent link">¶</a></h3>
+<p>Список сетей — отправная точка. Он показывает с первого взгляда, сколько сетей
+есть, какова их занятость и когда каждую проверяли в последний раз, и позволяет
+перейти в нужную. Вот его столбцы:</p>
+<table>
+<thead>
+<tr>
+<th>Столбец</th>
+<th>Содержимое</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Имя</td>
+<td>Имя сети; если оно пустое, используется сама сеть</td>
+</tr>
+<tr>
+<td>IP</td>
+<td>Сеть и маска (<code>10.10.1.0/24</code>)</td>
+</tr>
+<tr>
+<td>Свободно</td>
+<td>Свободные адреса</td>
+</tr>
+<tr>
+<td>Занято</td>
+<td>Активные адреса</td>
+</tr>
+<tr>
+<td>Местоположение</td>
+<td>Название местоположения</td>
+</tr>
+<tr>
+<td>Сайт</td>
+<td>Название сайта</td>
+</tr>
+<tr>
+<td>VLAN</td>
+<td>Связанная VLAN, если есть</td>
+</tr>
+<tr>
+<td>Интервал</td>
+<td>Интервал сканирования задачи Discovery; <code>Вручную</code>, если 0</td>
+</tr>
+<tr>
+<td>Последнее обновление</td>
+<td>Последняя проверка; <code>Никогда</code>, если данных нет</td>
+</tr>
+<tr>
+<td>Действия</td>
+<td>Посмотреть адреса, редактировать и удалить, в зависимости от ACL</td>
+</tr>
+</tbody>
+</table>
+<p>Фильтры: <strong>Поиск</strong>, <strong>Местоположение</strong>, <strong>Сайт</strong> и <strong>VLAN</strong>. Таблица
+сортируется по имени, IP, местоположению, сайту, VLAN и последнему обновлению.
+В заголовке и только с правами управления появляются <strong>Загрузить CSV-файл</strong> и
+<strong>Создать</strong>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-networks-list.png" data-desc-position="bottom"><img alt="Список сетей IPAM с фильтрами, столбцами «Свободно» и «Занято» и действиями" src="../../../assets/img/parte-03/ipam-networks-list.png"></a></p>
+<p>Если сетей нет, пустое представление говорит «Подсети IPAM ещё не определены» и
+предлагает <strong>Импортировать CSV</strong> и <strong>Создать новую подсеть</strong>. Стоит удержаться
+от соблазна создать первую сеть вручную, если инвентаризация уже есть в другом
+месте: CSV экономит полдня.</p>
+<h3 id="создание-и-редактирование-сети">Создание и редактирование сети<a class="headerlink" href="#создание-и-редактирование-сети" title="Permanent link">¶</a></h3>
+<p>Создать сеть — значит объявить блок адресов и сказать, к какому местоположению и
+сайту он относится, какой сервер его сканирует и кто может им управлять. Форма
+разделена на две вкладки. Первая, <strong>Основные</strong>, собирает идентичность сети:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Тип</th>
+<th>Обязательное</th>
+<th>Значение по умолчанию</th>
+<th>Примечания</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сеть</td>
+<td>текст</td>
+<td>Да</td>
+<td>пусто</td>
+<td>Формат IP/маска, например <code>192.168.40.0/24</code>; при редактировании только для чтения</td>
+</tr>
+<tr>
+<td>Имя</td>
+<td>текст</td>
+<td>Да</td>
+<td>пусто</td>
+<td>Не более 255 символов</td>
+</tr>
+<tr>
+<td>Описание</td>
+<td>текстовая область</td>
+<td>Нет</td>
+<td>пусто</td>
+<td>Две строки</td>
+</tr>
+<tr>
+<td>Сервер Discovery</td>
+<td>раскрывающийся список</td>
+<td>Да</td>
+<td><code>Нет</code></td>
+<td>Серверы типа Discovery или спутниковый сервер</td>
+</tr>
+<tr>
+<td>Группа</td>
+<td>список групп</td>
+<td>Нет</td>
+<td><code>Все</code> (id 0)</td>
+<td>Подсказка: <code>Целевая группа для агента мониторинга</code></td>
+</tr>
+<tr>
+<td>Местоположение</td>
+<td>раскрывающийся список</td>
+<td>Да</td>
+<td><code>Нет</code></td>
+<td>Обязательное, чтобы сохранить</td>
+</tr>
+<tr>
+<td>Сайты</td>
+<td>раскрывающийся список</td>
+<td>Да</td>
+<td><code>Нет</code></td>
+<td>Иерархические сайты</td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-network-create-basic.png" data-desc-position="bottom"><img alt="Форма создания сети, вкладка «Основные», с полями «Сеть», «Имя», «Описание», «Сервер Discovery», «Группа», «Местоположение» и «Сайты»" src="../../../assets/img/parte-03/ipam-network-create-basic.png"></a></p>
+<p>Вторая, <strong>Дополнительно</strong>, добавляет поведение сканирования и права доступа:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Тип</th>
+<th>Значение по умолчанию</th>
+<th>Примечания</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Мониторинг</td>
+<td>переключатель</td>
+<td>Отключён (0)</td>
+<td>Требует сервера обнаружения; создаёт EndPoint <code>IPAM_&lt;сеть&gt;</code></td>
+</tr>
+<tr>
+<td>Облегчённый режим</td>
+<td>переключатель</td>
+<td>Отключён (0)</td>
+<td>Подсказка: <code>Более быстрое сканирование сети</code></td>
+</tr>
+<tr>
+<td>VLAN</td>
+<td>раскрывающийся список</td>
+<td><code>Нет</code></td>
+<td>Связывает сеть с VLAN</td>
+</tr>
+<tr>
+<td>Пользователи оператора</td>
+<td>множественный выбор</td>
+<td><code>Все пользователи</code> (−1)</td>
+<td>Подсказка: <code>Пользователи из списка могут управлять сетями IPAM. Управлять и редактировать сети могут только пользователи-администраторы</code></td>
+</tr>
+<tr>
+<td>Интервал сканирования (дни)</td>
+<td>текст</td>
+<td><code>1</code></td>
+<td>Подсказка: <code>0 для ручного сканирования</code>; максимум 4 символа</td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-network-create-advanced.png" data-desc-position="bottom"><img alt="Вкладка «Дополнительно» формы сети с полями «Мониторинг», «Облегчённый режим», «VLAN», «Пользователи оператора» и «Интервал сканирования»" src="../../../assets/img/parte-03/ipam-network-create-advanced.png"></a></p>
+<p>У формы есть три особенности, которые стоит знать, прежде чем что-то заполнять:</p>
+<ul>
+<li>При выборе <strong>сервера Discovery</strong> включаются <strong>Мониторинг</strong>, <strong>Облегчённый
+  режим</strong> и <strong>Интервал сканирования</strong>. Без сервера эти элементы управления
+  отключаются и снимаются. Нельзя отслеживать сеть, которую никто не будет
+  сканировать.</li>
+<li>Если отправить форму с пустым обязательным полем, консоль <strong>автоматически
+  переключается на вкладку с недопустимым полем</strong> и показывает проверку
+  браузера.</li>
+<li>При создании сети консоль проверяет перекрытия. Если указанная сеть находится
+  внутри существующей сети или существующая сеть находится внутри указанной,
+  появляется диалог подтверждения:</li>
+</ul>
+<blockquote>
+<p>Указанная сеть находится внутри диапазона существующей сети.</p>
+<p>Продолжить создание?</p>
+<p>Существующая сеть находится внутри диапазона указанной сети.</p>
+<p>Продолжить создание?</p>
+</blockquote>
+<p>Перекрытие не блокируется, о нём предупреждают. И это разумно: сеть,
+  вложенная в другую, может быть сделана намеренно, но стоит, чтобы кто-то это
+  подтвердил.</p>
+<p>Вот сообщения проверки и результата:</p>
+<table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Сообщение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Местоположение пустое</td>
+<td><code>Местоположение не указано. Пожалуйста, добавьте местоположение.</code></td>
+</tr>
+<tr>
+<td>Сеть с неверным форматом</td>
+<td><code>Неверный формат в поле Подсеть</code></td>
+</tr>
+<tr>
+<td>Недопустимый адрес сети</td>
+<td><code>Недопустимый адрес сети</code></td>
+</tr>
+<tr>
+<td>Ошибка вставки</td>
+<td><code>Не удалось создать</code></td>
+</tr>
+<tr>
+<td>Создание успешно</td>
+<td><code>Успешно создано</code></td>
+</tr>
+<tr>
+<td>Обновление успешно</td>
+<td><code>Успешно обновлено</code></td>
+</tr>
+<tr>
+<td>Удаление успешно</td>
+<td><code>Успешно удалено</code></td>
+</tr>
+<tr>
+<td>Ошибка удаления</td>
+<td><code>Не удалось удалить</code></td>
+</tr>
+</tbody>
+</table>
+<p>При редактировании поле <strong>Сеть</strong> доступно только для чтения. Сеть нельзя
+изменить после создания; остальные поля — можно. Если нужно изменить диапазон,
+создают другую сеть и удаляют прежнюю, со всеми последствиями для уже
+зарегистрированных адресов.</p>
+<p><strong>Создание EndPoint мониторинга.</strong> Если <strong>Мониторинг</strong> включён и выбран сервер
+обнаружения, создание сети порождает задачу распознавания и EndPoint Pandora FMS
+с именем <code>IPAM_&lt;сеть&gt;</code>. Этот EndPoint собирает метрики сети — общее число
+доступных, назначенных, зарезервированных, занятых и свободных адресов, —
+которые служат для оповещений и отчётов о ёмкости. Без сервера Discovery нет и
+EndPoint, поэтому элементы управления отключаются, когда его не хватает.</p>
+<p><strong>Импорт CSV сетей.</strong> Точный формат, который требует интерфейс:</p>
+<div class="highlight"><pre><span></span><code>IP (192.168.0.0/24) | Name | Description | Location ID | Group ID | Monitoring (0/1) | Lightweight mode (0/1) | Scan interval | Recon server ID | Site ID
+</code></pre></div>
+<p>Столбцы файла — IP, имя, описание, ID местоположения, ID группы, мониторинг
+(0/1), облегчённый режим (0/1), интервал сканирования, ID сервера распознавания и
+ID сайта. Допустимые разделители: <code>,</code> <code>;</code> <code>:</code> <code>.</code> <code>#</code>. Сообщения импорта:</p>
+<ul>
+<li><code>Создано сетей: N</code> (N = число созданных сетей)</li>
+<li><code>Ошибка при создании сетей</code></li>
+<li><code>Местоположение не указано. Пожалуйста, добавьте местоположение.</code></li>
+<li><code>Неверный формат в поле Подсеть</code></li>
+<li><code>Не удалось создать: идентификатор местоположения не существует.</code></li>
+</ul>
+<p>Последнее встречается чаще всего: в CSV указываются идентификаторы
+местоположений, а не имена. Если местоположения с таким id не существует, сеть
+не создаётся.</p>
+<h3 id="просмотр-адресов">Просмотр адресов<a class="headerlink" href="#просмотр-адресов" title="Permanent link">¶</a></h3>
+<p>При входе в сеть открывается просмотр адресов с двумя значками в заголовке для
+переключения между <strong>Просмотром адресов</strong> и <strong>Настройкой/Редактировать</strong>. Это
+рабочий экран: он показывает, какие адреса есть, какие отвечают, какие
+зарезервированы и кто ими пользуется. Страница состоит из трёх блоков:</p>
+<ol>
+<li><strong>Сведения о подсети</strong>: подсеть (с кнопкой копирования), имя, местоположение,
+   интервал, описание и полоса прогресса.</li>
+<li><strong>Статистика IP</strong>: общее число адресов и три строки с процентом и круговой
+   диаграммой: занятые/свободные, управляемые/неуправляемые и
+   зарезервированные/незарезервированные.</li>
+<li><strong>Адреса</strong>: представление значков.</li>
+</ol>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-addresses-view.png" data-desc-position="bottom"><img alt="Просмотр адресов сети: «Сведения о подсети», «Статистика IP» и адреса" src="../../../assets/img/parte-03/ipam-addresses-view.png"></a></p>
+<p>Фильтры этого представления разложены по двум вкладкам:</p>
+<table>
+<thead>
+<tr>
+<th>Вкладка</th>
+<th>Поле</th>
+<th>Значения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Общие</td>
+<td>Свободный поиск</td>
+<td>Произвольный текст</td>
+</tr>
+<tr>
+<td>Общие</td>
+<td>Совпадение точного адреса</td>
+<td>Включено/Отключено</td>
+</tr>
+<tr>
+<td>Общие</td>
+<td>Сортировка</td>
+<td>IP по возрастанию/по убыванию, имя хоста A→Z/Z→A, последняя проверка «самая свежая»/«самая старая»</td>
+</tr>
+<tr>
+<td>Общие</td>
+<td>ОС</td>
+<td>Все или конкретная операционная система</td>
+</tr>
+<tr>
+<td>Общие</td>
+<td>Стиль значков</td>
+<td>Крупные/Мелкие</td>
+</tr>
+<tr>
+<td>Состояние</td>
+<td>Показывать неактивные машины</td>
+<td>Включено/Отключено (включено по умолчанию)</td>
+</tr>
+<tr>
+<td>Состояние</td>
+<td>Показывать только управляемые адреса</td>
+<td>Включено/Отключено</td>
+</tr>
+<tr>
+<td>Состояние</td>
+<td>Зарезервированные адреса</td>
+<td>Все/Зарезервированные/Незарезервированные</td>
+</tr>
+<tr>
+<td>Состояние</td>
+<td>Последний контакт</td>
+<td>Диапазон дат</td>
+</tr>
+</tbody>
+</table>
+<p>Представление значков показывает до <strong>2500 адресов на сеть</strong>.</p>
+<p>Доступные действия: <strong>Назначить следующий свободный IP</strong> (открывает диалог со
+следующим свободным адресом и позволяет <strong>Зарезервировать IP</strong> или
+<strong>Управлять IP</strong>), <strong>Импортировать CSV</strong>, <strong>Экспортировать в CSV</strong>,
+<strong>Принудительно обновить</strong> (запускает задачу распознавания), <strong>Обновить данные</strong>
+(перезагружает страницу) и кнопка редактирования каждого адреса. CSV адресов
+использует такой формат:</p>
+<div class="highlight"><pre><span></span><code>IP | Hostname | Agent ID | Comment | OS ID | Managed (0/1) | Reserved (0/1) | Leased (0/1) | Leased mode | MAC Address
+</code></pre></div>
+<p>Столбцы — IP, имя хоста, ID агента, комментарий, ID операционной системы,
+управляемый (0/1), зарезервированный (0/1), арендуемый (0/1), режим аренды и
+MAC-адрес.</p>
+<h3 id="окно-сведений-об-ip-адресе">Окно сведений об IP-адресе<a class="headerlink" href="#окно-сведений-об-ip-адресе" title="Permanent link">¶</a></h3>
+<p>Карточка адреса собирает его состояние, историю и доступные действия. При
+нажатии значка адреса открывается окно <strong>Сведения об IP</strong> с тремя вкладками:</p>
+<table>
+<thead>
+<tr>
+<th>Вкладка</th>
+<th>Содержимое</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Сведения</td>
+<td>IP-адрес, Имя хоста, ОС, Агент и Состояние агента</td>
+</tr>
+<tr>
+<td>Настройка и отслеживание</td>
+<td>DHCP, Зарезервирован, Управляемый, Включён, События, Создан, Обновлён, Изменён и Комментарии</td>
+</tr>
+<tr>
+<td>Действия</td>
+<td><strong>Сетевые инструменты</strong> с раскрывающимся списком (Ping для хоста, SSH, Pandora RC), кнопка <strong>Запустить</strong> и поля пользователя, порта и метода для SSH</td>
+</tr>
+</tbody>
+</table>
+<p>Вкладка <strong>Сведения</strong> собирает адрес, имя хоста, операционную систему и связанный
+EndPoint с его состоянием.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-ip-details.png" data-desc-position="bottom"><img alt="Окно «Сведения об IP», вкладка «Сведения», с адресом, именем хоста, операционной системой и связанным EndPoint" src="../../../assets/img/parte-03/ipam-ip-details.png"></a></p>
+<p>В <strong>Действиях</strong> находятся сетевые инструменты, доступные для этого адреса;
+кнопка <strong>Запустить</strong> запускает выбранный.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-ip-details-actions.png" data-desc-position="bottom"><img alt="Вкладка «Действия» окна IP с сетевыми инструментами и кнопкой «Запустить»" src="../../../assets/img/parte-03/ipam-ip-details-actions.png"></a></p>
+<p><strong>Настройка и отслеживание</strong> показывает состояние DHCP и отметки
+«Зарезервирован», «Управляемый» и «Включён», а также события, даты создания,
+обновления и изменения и комментарии.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-ip-details-configuration.png" data-desc-position="bottom"><img alt="Вкладка «Настройка и отслеживание» окна IP с DHCP, отметками «Зарезервирован», «Управляемый», «Включён», событиями, датами и комментариями" src="../../../assets/img/parte-03/ipam-ip-details-configuration.png"></a></p>
+<p>Кнопка <strong>Редактировать</strong> в окне открывает форму <strong>Изменить адрес</strong> с полями
+Адрес (только чтение), Имя хоста, Агент, ОС, События, Управляемый,
+Зарезервирован, Включён и Комментарии.</p>
+<h3 id="массовое-редактирование">Массовое редактирование<a class="headerlink" href="#массовое-редактирование" title="Permanent link">¶</a></h3>
+<p><strong>Массовое редактирование</strong> — отдельный раздел меню, видимый только с правом
+<strong>администрирования Pandora</strong>. Он служит, чтобы менять несколько адресов сразу
+— помечать их как управляемые, зарезервированные или включённые либо добавлять
+общий комментарий, — не заходя в каждый по отдельности. Вход — <strong>Сети →
+Массовое редактирование</strong>, и сеть выбирается уже внутри. Раздел содержит три
+блока:</p>
+<ul>
+<li><strong>Выбор отдельных адресов</strong>: селектор сети и множественный селектор адресов с
+  поиском, <strong>Выбрать все</strong> и <strong>Снять выделение</strong>.</li>
+<li><strong>Массовые действия и состояния</strong>: переключатели <strong>События</strong>, <strong>Управляемый</strong>,
+  <strong>Зарезервированный</strong> и <strong>Включённый</strong>.</li>
+<li><strong>Массовое описание и подтверждение</strong>: текстовая область <strong>Массовые
+  комментарии</strong> и кнопка <strong>Применить</strong>.</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-bulk-edit.png" data-desc-position="bottom"><img alt="Массовое редактирование адресов с выбором сети и адресов, массовыми состояниями и комментариями" src="../../../assets/img/parte-03/ipam-bulk-edit.png"></a></p>
+<p>Когда редактируется EndPoint, связанный с адресом, консоль показывает подсказку
+«Снимите флажок автоматической опции, чтобы задать агента вручную.». Это способ
+перевести EndPoint из автоматического в ручной, чтобы консоль его больше не
+трогала.</p>
+<h3 id="дерево-сетей">Дерево сетей<a class="headerlink" href="#дерево-сетей" title="Permanent link">¶</a></h3>
+<p>Дерево представления «Сети» организует сети по <strong>сайтам</strong> и показывает счётчик
+в каждом сайте. Оно служит, чтобы видеть, как распределяется занятость по
+сайтам, и спускаться к конкретной сети, не проходя через список. При раскрытии
+сайта появляются его сети с именем и сетью (<code>10.10.1.0 / 24</code>) и строкой
+использования: <code>Использование: 20.5% [52 / 254]</code>.</p>
+<p>При щелчке по узлу открывается панель сведений. Для сайта она показывает
+<strong>Сведения о сайте</strong> (Имя и Описание) и <strong>Статистику IP</strong> с кнопкой
+<strong>Редактировать сайт</strong>. Для сети — сведения о сети и <strong>Перейти к редактированию
+сети</strong>. Фильтр — <strong>Свободный поиск</strong>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-networks-treeview.png" data-desc-position="bottom"><img alt="Дерево сетей, раскрытое по сайтам, с использованием по сетям и панелью сведений о сайте" src="../../../assets/img/parte-03/ipam-networks-treeview.png"></a></p>
+<h3 id="скрипт-распознавания">Скрипт распознавания<a class="headerlink" href="#скрипт-распознавания" title="Permanent link">¶</a></h3>
+<p>Распознавание сетей IPAM выполняет внутренний скрипт сервера с именем <strong>IPAM</strong>,
+версия 1.0 плагина на Go. Изменение прозрачно для задач: те же аргументы, те же
+записи в базе данных, те же состояния и события и тот же XML мониторинга. Задачи
+по-прежнему получают сеть и идентификатор сети IPAM. Двоичный файл входит в
+пакет сервера, так что устанавливать что-либо отдельно не нужно.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-recon-script.png" data-desc-position="bottom"><img alt="Список скриптов распознавания со скриптом IPAM, помеченным как внутренний" src="../../../assets/img/parte-03/ipam-recon-script.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>Аспект</th>
+<th>Поведение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Имя скрипта</td>
+<td><strong>IPAM</strong>, помечен как внутренний</td>
+</tr>
+<tr>
+<td>Путь</td>
+<td><code>/usr/share/pandora_server/util/recon_scripts/IPAMrecon</code></td>
+</tr>
+<tr>
+<td>Установка</td>
+<td>Входит в пакет сервера; отдельной установки не требует</td>
+</tr>
+<tr>
+<td>Новая установка</td>
+<td>Задачи IPAM создаются с указанием на этот скрипт</td>
+</tr>
+<tr>
+<td>Обновление</td>
+<td>Существующие задачи мигрируют автоматически, включаются определение операционной системы и разрешение имён</td>
+</tr>
+<tr>
+<td>EndPoint</td>
+<td>Сохраняет имя <code>IPAM_&lt;сеть&gt;</code> (например, <code>IPAM_192.168.1.0/24</code>); агенты не дублируются</td>
+</tr>
+<tr>
+<td>Редактирование</td>
+<td>Он внутренний: его нельзя редактировать и удалять из <strong>Управления сценариями сканирования</strong></td>
+</tr>
+</tbody>
+</table>
+<p>В <strong>Управление → Discovery → Host и устройства → Управление сценариями
+сканирования</strong> он появляется без ссылки на редактирование и без кнопки удаления.
+Если попытаться изменить или удалить его, консоль не даст. Прежний
+<strong>IPAM Recon</strong> сохраняется после обновления, но IPAM его больше не использует:
+задачи указывают на новый внутренний скрипт.</p>
+<h2 id="vlan">VLAN<a class="headerlink" href="#vlan" title="Permanent link">¶</a></h2>
+<p><strong>VLAN</strong> (<em>Virtual Local Area Network</em>) — логическая сеть, которая разделяет
+трафик внутри одной и той же физической инфраструктуры: два компьютера,
+подключённые к одному коммутатору, могут находиться в разных VLAN и вести себя
+так, будто они в разных сетях. В IPAM VLAN не настраивает коммутатор; она
+служит, чтобы помечать, какие сети относятся к каждому сегменту, и держать их
+под рукой.</p>
+<h3 id="список-и-форма">Список и форма<a class="headerlink" href="#список-и-форма" title="Permanent link">¶</a></h3>
+<p>Список VLAN служит, чтобы вести каталог VLAN установки; форма — чтобы создать
+VLAN или изменить её имя, идентификатор и описание. У списка есть столбцы
+<strong>Имя</strong>, <strong>Пользовательский ID</strong>, <strong>Описание</strong>, <strong>Сети</strong> и <strong>Действия</strong>.
+Действия — редактировать, посмотреть сети, добавить сети и удалить; в заголовке
+— <strong>Импортировать CSV</strong> и <strong>Создать</strong>. Фильтр — <strong>Свободный поиск</strong>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-vlan-list.png" data-desc-position="bottom"><img alt="Список VLAN с пользовательским ID, описанием и числом связанных сетей" src="../../../assets/img/parte-03/ipam-vlan-list.png"></a></p>
+<p>Форма спрашивает три вещи:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Обязательное</th>
+<th>Примечания</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VLAN</td>
+<td>Да</td>
+<td>Уникальное в базе данных</td>
+</tr>
+<tr>
+<td>Пользовательский ID</td>
+<td>Нет</td>
+<td>Должен быть числовым</td>
+</tr>
+<tr>
+<td>Описание</td>
+<td>Нет</td>
+<td>Текстовая область</td>
+</tr>
+</tbody>
+</table>
+<p>Сообщения проверки и результата:</p>
+<ul>
+<li><code>Не указано имя VLAN. Добавьте имя</code></li>
+<li><code>Пользовательский ID недействителен</code></li>
+<li><code>Имя VLAN уже существует в базе данных, выберите другое имя</code></li>
+<li><code>VLAN создана</code></li>
+<li><code>VLAN не создана</code></li>
+<li><code>Не удалось удалить, выберите VLAN</code></li>
+</ul>
+<p>CSV VLAN использует формат <code>Name | Description | Custom ID</code>: имя, описание и
+пользовательский ID.</p>
+<h3 id="дерево-vlan">Дерево VLAN<a class="headerlink" href="#дерево-vlan" title="Permanent link">¶</a></h3>
+<p>Дерево VLAN служит, чтобы видеть VLAN в группировке и с первого взгляда
+проверять, какие сети есть в каждой. У него есть фильтр <strong>Свободный поиск</strong> и
+панель сведений с <strong>Деталями VLAN</strong> (Имя, Пользовательский ID и Описание),
+<strong>Статистикой IP</strong> и кнопкой <strong>Редактировать VLAN</strong>.</p>
+<h3 id="мастер-snmp">Мастер SNMP<a class="headerlink" href="#мастер-snmp" title="Permanent link">¶</a></h3>
+<p>Мастер служит, чтобы принести в IPAM VLAN, которые уже существуют на
+коммутаторе или маршрутизаторе, не набирая их вручную. Он опрашивает
+устройство по SNMP — стандартному протоколу для запроса информации у сетевых
+устройств. Указываются адрес устройства и его учётные данные SNMP; мастер
+опрашивает его таблицу VLAN и предлагает найденные, чтобы выбрать и создать их.
+Форма спрашивает:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Адрес</td>
+<td>IP-адрес устройства</td>
+</tr>
+<tr>
+<td>Сообщество SNMP</td>
+<td>Сообщество SNMP</td>
+</tr>
+<tr>
+<td>Версия SNMP</td>
+<td>1, 2 или 3</td>
+</tr>
+<tr>
+<td>Пользователь аутентификации</td>
+<td>Только SNMPv3</td>
+</tr>
+<tr>
+<td>Пароль аутентификации</td>
+<td>Только SNMPv3</td>
+</tr>
+<tr>
+<td>Метод конфиденциальности</td>
+<td>DES, AES, AES192 или AES256</td>
+</tr>
+<tr>
+<td>Пароль конфиденциальности</td>
+<td>Только SNMPv3</td>
+</tr>
+<tr>
+<td>Метод аутентификации</td>
+<td>MD5, SHA, SHA256 или SHA512</td>
+</tr>
+<tr>
+<td>Уровень безопасности</td>
+<td>Без аутентификации и конфиденциальности, Аутентификация без конфиденциальности, Аутентификация и конфиденциальность</td>
+</tr>
+<tr>
+<td>Контекст</td>
+<td>Только SNMPv3</td>
+</tr>
+</tbody>
+</table>
+<p>Кнопка <strong>Запустить</strong> запускает обнаружение. Результат — таблица с полями
+<strong>Имя</strong>, <strong>Интерфейсы</strong>, <strong>Описание</strong> и <strong>Состояние</strong>; VLAN, которых ещё нет,
+отмечают и создают кнопкой <strong>Создать</strong>. Возможные сообщения: <code>Укажите адрес для
+поиска VLAN</code>, <code>Выберите VLAN для создания</code> и <code>VLAN не найдены</code>.</p>
+<h2 id="суперсеть">Суперсеть<a class="headerlink" href="#суперсеть" title="Permanent link">¶</a></h2>
+<p><strong>Суперсеть</strong> — это более крупный блок адресов, который объединяет несколько
+сетей. Например, <code>10.10.0.0/16</code> может содержать <code>10.10.1.0/24</code> и
+<code>10.10.2.0/24</code>. В IPAM он служит, чтобы упорядочивать диапазоны, создавать сети
+внутри этого блока и видеть их вместе на карте. Маска деления указывает, с
+каким размером дробятся сети внутри суперсети.</p>
+<h3 id="список-и-форма_1">Список и форма<a class="headerlink" href="#список-и-форма_1" title="Permanent link">¶</a></h3>
+<p>Список суперсетей служит, чтобы вести каталог суперсетей; из него создаются сети
+внутри суперсети или добавляются существующие. У списка есть столбцы <strong>Имя</strong>,
+<strong>Адрес / Маски</strong>, <strong>Описание</strong>, <strong>Маска деления</strong>, <strong>Диапазон сетей</strong>, <strong>Сайт</strong>,
+<strong>Сети</strong> и <strong>Действия</strong>. Действия — редактировать, посмотреть сети, добавить
+сети, создать сети в диапазоне и удалить; в заголовке — <strong>Импортировать CSV</strong> и
+<strong>Создать</strong>. Фильтры: <strong>Свободный поиск</strong>, <strong>Сайт</strong>, <strong>Минимальный диапазон
+сетей</strong> и <strong>Максимальный диапазон сетей</strong>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-supernet-list.png" data-desc-position="bottom"><img alt="Список суперсетей с маской деления, диапазоном сетей и связанными сетями" src="../../../assets/img/parte-03/ipam-supernet-list.png"></a></p>
+<p>Форма суперсети спрашивает:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Обязательное</th>
+<th>Примечания</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Суперсеть</td>
+<td>Да</td>
+<td>Уникальная в базе данных</td>
+</tr>
+<tr>
+<td>Адрес</td>
+<td>Да</td>
+<td>IPv4 с шаблоном <code>xxx.xxx.xxx.xxx</code></td>
+</tr>
+<tr>
+<td>Маска</td>
+<td>Да</td>
+<td>IPv4 с шаблоном <code>xxx.xxx.xxx.xxx</code></td>
+</tr>
+<tr>
+<td>Маска деления</td>
+<td>Нет</td>
+<td>Подсказка: <code>Маска деления используется только для разделения сети</code></td>
+</tr>
+<tr>
+<td>Сайт</td>
+<td>Нет</td>
+<td><code>Нет</code> по умолчанию</td>
+</tr>
+<tr>
+<td>Описание</td>
+<td>Нет</td>
+<td>Текстовая область</td>
+</tr>
+</tbody>
+</table>
+<p>Сообщения покрывают случаи отсутствующего или недопустимого имени, адреса и
+маски, дублирующегося имени и результат создания:</p>
+<ul>
+<li><code>Не указано имя суперсети. Добавьте имя</code></li>
+<li><code>Не указан адрес суперсети. Добавьте адрес</code></li>
+<li><code>Не указана маска суперсети. Добавьте маску</code></li>
+<li><code>Нет допустимого адреса. Добавьте адрес</code></li>
+<li><code>Нет допустимой маски. Добавьте маску</code></li>
+<li><code>Имя суперсети существует в базе данных, выберите другое имя</code></li>
+<li><code>Суперсеть создана</code></li>
+<li><code>Суперсеть не создана</code></li>
+<li><code>Успешно создано сетей: N</code> (N = число созданных сетей)</li>
+<li><code>Ошибка при создании сетей</code></li>
+<li><code>Введённый адрес диапазона недопустим</code></li>
+<li><code>Имя сети не может повторяться в этой суперсети</code></li>
+</ul>
+<p>CSV суперсети использует формат <code>Name | Description | IP address | Mask |
+Subnetting mask | Site ID</code>: имя, описание, IP-адрес, маска, маска деления и ID
+сайта.</p>
+<h3 id="дерево-суперсетей">Дерево суперсетей<a class="headerlink" href="#дерево-суперсетей" title="Permanent link">¶</a></h3>
+<p>Дерево суперсетей служит, чтобы видеть иерархию суперсетей и их сетей, не
+проходя по списку. У него есть фильтр <strong>Свободный поиск</strong> и панель сведений с
+<strong>Деталями суперсети</strong>, статистикой и кнопкой <strong>Перейти к редактированию
+суперсети</strong>.</p>
+<h2 id="местоположение-и-сайты">Местоположение и сайты<a class="headerlink" href="#местоположение-и-сайты" title="Permanent link">¶</a></h2>
+<p><strong>Местоположение</strong> — это физическое место, где находится сеть: офис, ЦОД,
+площадка. <strong>Сайт</strong> — иерархическая группировка сетей (сайт может содержать
+другие сайты), которая служит, чтобы упорядочить инвентаризацию по организации,
+этажу или центру. Местоположение отвечает на вопрос «где находится»; сайт — на
+вопрос «как сгруппировано».</p>
+<h3 id="местоположение">Местоположение<a class="headerlink" href="#местоположение" title="Permanent link">¶</a></h3>
+<p>Местоположения служат, чтобы знать, где физически находится каждая сеть. У
+списка есть столбцы <strong>Имя</strong>, <strong>Описание</strong> и <strong>Действие</strong> и фильтр <strong>Свободный
+поиск</strong>. Действия — редактировать, удалить и <strong>Удалить выбранные
+местоположения</strong>, последнее с замком в зависимости от выбора.</p>
+<p>Поле <strong>Описание</strong> появляется и в списке, и в форме. Местоположение <strong>по
+умолчанию</strong> нельзя изменить или удалить.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-location-list.png" data-desc-position="bottom"><img alt="Список местоположений с новым полем «Описание»" src="../../../assets/img/parte-03/ipam-location-list.png"></a></p>
+<p>Его сообщения:</p>
+<ul>
+<li><code>Не удалось создать. Имя пустое</code></li>
+<li><code>Не обновлено. Имя пустое</code></li>
+<li><code>Нельзя изменить местоположение по умолчанию</code></li>
+<li><code>Нельзя удалить местоположение по умолчанию</code></li>
+<li><code>Успешно создано</code></li>
+<li><code>Успешно обновлено</code></li>
+<li><code>Успешно удалено</code></li>
+<li><code>Удалено элементов: N/M</code> (удалённые и всего)</li>
+<li><code>Ошибка при удалении элементов</code></li>
+</ul>
+<h3 id="сайты">Сайты<a class="headerlink" href="#сайты" title="Permanent link">¶</a></h3>
+<p>Сайты служат, чтобы группировать сети по организации или центру, с иерархией.
+Список иерархический, со столбцами <strong>Имя</strong>, <strong>Описание</strong>, <strong>Родитель</strong> и
+<strong>Параметры</strong>. Форма спрашивает <strong>Имя</strong>, <strong>Родитель</strong> (<code>Нет</code> по умолчанию) и
+<strong>Описание</strong>. Как и местоположение по умолчанию, сайт <strong>по умолчанию</strong> нельзя
+изменить или удалить.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-sites-list.png" data-desc-position="bottom"><img alt="Список сайтов с полем «Родитель» и действиями" src="../../../assets/img/parte-03/ipam-sites-list.png"></a></p>
+<p>Сообщения:</p>
+<ul>
+<li><code>Нельзя изменить сайт по умолчанию</code></li>
+<li><code>Нельзя удалить сайт по умолчанию</code></li>
+<li><code>Успешно сохранено</code></li>
+<li><code>Ошибка при сохранении сайта</code> и следом имя сайта</li>
+<li><code>Успешно удалено</code></li>
+<li><code>Ошибка при удалении сайта</code> и следом имя сайта</li>
+</ul>
+<h2 id="калькулятор-подсетей">Калькулятор подсетей<a class="headerlink" href="#калькулятор-подсетей" title="Permanent link">¶</a></h2>
+<p>Калькулятор решает разделение сети на более мелкие блоки. По адресу и маске он
+показывает адрес сети, маску, широковещательный адрес, диапазон используемых
+хостов и сколько их помещается. Он служит, чтобы спланировать разделение до
+создания сетей в IPAM.</p>
+<p>Калькулятор находится в <strong>Управление → IPAM → Калькулятор подсетей</strong> с
+заголовком <code>Рассчитать</code>. Он работает с IPv4 и IPv6 и является самым ходовым
+инструментом, когда нужно разделить диапазон, не задев шлюз.</p>
+<p>У формы в правой колонке (<strong>Настройка</strong>) четыре поля:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значения</th>
+<th>По умолчанию</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Версия</td>
+<td>IPv4 или IPv6</td>
+<td>IPv4</td>
+</tr>
+<tr>
+<td>ID сети</td>
+<td>Адрес сети</td>
+<td>пусто; пример <code>192.168.50.0</code></td>
+</tr>
+<tr>
+<td>Формат подсети</td>
+<td>Маска в битах или Сетевая маска</td>
+<td>Маска в битах</td>
+</tr>
+<tr>
+<td>Сетевая маска</td>
+<td>Маска или биты</td>
+<td>пусто; пример <code>24</code></td>
+</tr>
+</tbody>
+</table>
+<p>Подсказки формы дают конкретные примеры:</p>
+<ul>
+<li>ID сети: <code>Примеры IPv4: 192.168.50.0</code> и <code>Пример IPv6: 2001:123:4:ab:cde:3403:1:63</code>.</li>
+<li>Сетевая маска: <code>Пример: 255.255.255.0</code>, <code>Пример: ffff:ffff:ffff:ffff:ffff:ffff:0000:0000</code>, <code>Пример: 24</code> и <code>Пример: 96</code>.</li>
+</ul>
+<p>Результаты появляются в <strong>Результатах и анализе</strong>:</p>
+<ul>
+<li>Полоса битов с динамическими метками: число <strong>сетевых битов</strong>, число <strong>битов
+  хоста</strong> и итог (<code>32 бита всего</code> в IPv4, <code>128 битов всего</code> в IPv6).</li>
+<li><strong>Определение сети</strong>: ID подсети, Сетевая маска, Маска шаблона и её двоичное
+  значение.</li>
+<li><strong>Пространство выделения IP-адресов</strong>: широковещательный адрес и допустимый
+  диапазон хостов (<code>от … до …</code>).</li>
+<li><strong>Ёмкость сети</strong>: используемые хосты и полоса ёмкости.</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-subnet-calculator.png" data-desc-position="bottom"><img alt="Калькулятор подсетей с результатами и динамическими метками сетевых битов и битов хоста" src="../../../assets/img/parte-03/ipam-subnet-calculator.png"></a></p>
+<p>Если данных ещё нет, калькулятор показывает «Введите сеть и маску, чтобы
+рассчитать параметры подсети.». Проверки:</p>
+<table>
+<thead>
+<tr>
+<th>Ситуация</th>
+<th>Сообщение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Адрес пустой</td>
+<td><code>Поле Адрес пустое</code></td>
+</tr>
+<tr>
+<td>Маска пустая</td>
+<td><code>Поле Маска пустое</code></td>
+</tr>
+<tr>
+<td>Неверный формат адреса</td>
+<td><code>Неверный формат адреса</code></td>
+</tr>
+<tr>
+<td>Неверный формат маски</td>
+<td><code>Неверный формат маски</code></td>
+</tr>
+</tbody>
+</table>
+<p>Допустимые биты — от 0 до 32 в IPv4 и от 0 до 128 в IPv6. Если маска вводится в
+числовом формате, формат принудительно переключается на <strong>Маску в битах</strong>.</p>
+<h2 id="сетевые-инструменты-ping-ssh-и-pandora-rc">Сетевые инструменты: Ping, SSH и Pandora RC<a class="headerlink" href="#сетевые-инструменты-ping-ssh-и-pandora-rc" title="Permanent link">¶</a></h2>
+<p>Они служат, чтобы проверить из самой консоли, отвечает ли адрес, или открыть
+сеанс на машине, не меняя инструмент. Окно сведений об IP включает на вкладке
+<strong>Действия</strong> раскрывающийся список <strong>Сетевые инструменты</strong> с кнопкой
+<strong>Запустить</strong>. Инструменты доступны не всегда; они зависят от права и от
+настройки EndPoint:</p>
+<table>
+<thead>
+<tr>
+<th>Инструмент</th>
+<th>Когда появляется</th>
+<th>Поведение</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ping для хоста</td>
+<td>Всегда, когда у пользователя есть право <strong>администрирования Pandora</strong></td>
+<td>Выполняет <code>ping</code> или <code>ping6</code> в зависимости от IP</td>
+</tr>
+<tr>
+<td>SSH</td>
+<td>IP связан с EndPoint и включён Quick Shell</td>
+<td>Открывает Quick Shell с пользователем, портом (22 по умолчанию) и методом SSH</td>
+</tr>
+<tr>
+<td>Pandora RC</td>
+<td>IP связан с EndPoint, Pandora RC включён и пользовательское поле Pandora RC имеет значение</td>
+<td>Открывает вкладку Pandora RC у EndPoint и автоматически запускает клиент</td>
+</tr>
+</tbody>
+</table>
+<p>Интеграция с Quick Shell позволяет указать пользователя, порт и метод, а
+интеграция с Pandora RC автоматически запускает клиент. Если условие не
+выполняется, пункт не появляется в списке; нет отключённой кнопки, которая
+объясняла бы почему.</p>
+<h2 id="карта-сети-ipam">Карта сети IPAM<a class="headerlink" href="#карта-сети-ipam" title="Permanent link">¶</a></h2>
+<p>Карта находится в <strong>Управление → IPAM → Суперсеть → Карта</strong> с заголовком
+<code>Показать карту</code>. Она показывает суперсети и сети, которые от них зависят, с их
+занятостью с первого взгляда.</p>
+<h3 id="как-её-читать">Как её читать<a class="headerlink" href="#как-её-читать" title="Permanent link">¶</a></h3>
+<p>Каждая суперсеть рисуется как большое кольцо, а каждая сеть — как кольцо
+поменьше, соединённое со своей суперсетью линией. В метке указываются имя
+(сокращённое, если оно длинное), процент занятости и число свободных адресов.</p>
+<p>Цвет указывает занятость: <strong>зелёный</strong> ниже порога предупреждения, <strong>жёлтый</strong>
+при его достижении и <strong>красный</strong> при достижении критического. Пороги
+настраиваются отдельно, как объясняется ниже.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-supernet-map.png" data-desc-position="bottom"><img alt="Карта сети IPAM с суперсетями и сетями в цветах «норма», «предупреждение» и «критическое состояние»" src="../../../assets/img/parte-03/ipam-supernet-map.png"></a></p>
+<h3 id="как-ей-пользоваться">Как ей пользоваться<a class="headerlink" href="#как-ей-пользоваться" title="Permanent link">¶</a></h3>
+<p>Карта загружает информацию частями и показывает <strong>Загрузка…</strong>, пока работает;
+если данных нет, появляется <strong>Данные не найдены.</strong>. Вид можно перемещать и
+масштабировать.</p>
+<table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Результат</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Щелчок по узлу</td>
+<td>Открывает окно со сведениями об узле и его статистикой</td>
+</tr>
+<tr>
+<td>Щелчок по сети</td>
+<td>Окно <code>Сведения о подсети</code>, <code>Статистика IP</code> и <strong>Перейти к редактированию сети</strong></td>
+</tr>
+<tr>
+<td>Щелчок по суперсети</td>
+<td>Окно <code>Сведения о суперсети</code>, статистика и <strong>Перейти к редактированию суперсети</strong></td>
+</tr>
+<tr>
+<td>Правый щелчок по суперсети</td>
+<td>Контекстное меню <strong>Показать/скрыть подсети</strong></td>
+</tr>
+<tr>
+<td>Показать/скрыть подсети</td>
+<td>Скрывает или показывает дочерние сети и их соединения</td>
+</tr>
+<tr>
+<td><code>Escape</code></td>
+<td>Закрывает контекстное меню</td>
+</tr>
+<tr>
+<td>Изменение размера окна</td>
+<td>Подстраивает карту под новый размер</td>
+</tr>
+</tbody>
+</table>
+<p>При щелчке по узлу открывается его окно сведений.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-supernet-map-node.png" data-desc-position="bottom"><img alt="Сведения об узле карты с «Деталями подсети» и «Статистикой IP»" src="../../../assets/img/parte-03/ipam-supernet-map-node.png"></a></p>
+<p>Контекстное меню суперсети позволяет скрыть или показать её сети.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-03/ipam-supernet-map-context-menu.png" data-desc-position="bottom"><img alt="Контекстное меню «Показать/скрыть подсети» на суперсети карты" src="../../../assets/img/parte-03/ipam-supernet-map-context-menu.png"></a></p>
+<h3 id="охват">Охват<a class="headerlink" href="#охват" title="Permanent link">¶</a></h3>
+<p>Карта доступна только для чтения: узлы нельзя перетаскивать и сохранять их
+положение. Появляются только суперсети и связанные с ними сети; сеть, которая не
+принадлежит ни одной суперсети, не показывается, как бы хороша она ни была.</p>
+<h2 id="настройка-порогов-карты">Настройка порогов карты<a class="headerlink" href="#настройка-порогов-карты" title="Permanent link">¶</a></h2>
+<p>Цвета карты не фиксированы: они зависят от двух порогов занятости, которые
+настраиваются под политику каждой установки. Пороги, решающие, рисуется ли
+суперсеть зелёной, жёлтой или красной, настраиваются в <strong>Управление → Настройки
+→ Настройки системы → Общие настройки → Поведение → Прочее</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Поле в консоли</th>
+<th>Значение по умолчанию</th>
+<th>Подсказка</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Критический порог IPAM для занятых адресов</td>
+<td><code>90</code></td>
+<td><code>Порог для карты суперсетей расширения IPAM; задаёт критический интервал занятых адресов.</code></td>
+</tr>
+<tr>
+<td>Порог предупреждения IPAM для занятых адресов</td>
+<td><code>80</code></td>
+<td><code>Порог для карты суперсетей расширения IPAM; задаёт интервал предупреждения для занятых адресов.</code></td>
+</tr>
+</tbody>
+</table>
+<p>Процент занятости связывает активные адреса с общим числом адресов сети. Если в
+сети нет адресов, процент равен 0 и она рисуется зелёной: пустая сеть не
+критична, она просто ещё не использовалась.</p>
+<h2 id="поведение-и-ограничения">Поведение и ограничения<a class="headerlink" href="#поведение-и-ограничения" title="Permanent link">¶</a></h2>
+<p>Вот факты, которые стоит держать под рукой при работе с IPAM:</p>
+<ul>
+<li><strong>ACL</strong>: чтение — с <strong>чтением агентов</strong>; создание, редактирование, удаление,
+  CSV и массовое редактирование — с <strong>администрированием Pandora</strong>.</li>
+<li><strong>Сети</strong>: поле <strong>Сеть</strong> нельзя редактировать после создания сети; остальные
+  поля — можно.</li>
+<li><strong>Мониторинг</strong>: включается только при выбранном сервере Discovery или
+  спутниковом сервере; создаёт EndPoint <code>IPAM_&lt;сеть&gt;</code>.</li>
+<li><strong>Интервал сканирования</strong>: <code>0</code> означает ручное сканирование; значение
+  выражается в днях.</li>
+<li><strong>Представление значков</strong>: предел 2500 адресов на сеть.</li>
+<li><strong>Карта</strong>: только чтение, без редактирования и без сохранения положения узлов.</li>
+<li><strong>Скрипт распознавания</strong>: внутренний, входит в пакет сервера, и его нельзя
+  редактировать или удалить из <strong>Управления сценариями сканирования</strong>.</li>
+<li><strong>Темы</strong>: представления и карта работают в светлой и тёмной теме.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  К началу
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440", "clipboard.copy": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432 \u0431\u0443\u0444\u0435\u0440", "search.result.more.one": "\u0415\u0449\u0451 1 \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.more.other": "\u0415\u0449\u0451 # \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.none": "\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e", "search.result.one": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e 1 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435", "search.result.other": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439: #", "search.result.placeholder": "\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043f\u0435\u0447\u0430\u0442\u0430\u0442\u044c \u0434\u043b\u044f \u043f\u043e\u0438\u0441\u043a\u0430", "search.result.term.missing": "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442", "select.version": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0435\u0440\u0441\u0438\u044e"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

@@ -1,0 +1,9652 @@
+<!DOCTYPE html><html lang="ja" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Pandora FMS 製品ドキュメント">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ja/parte-6/6.2-servidores-satelite/">
+      
+      
+        <link rel="prev" href="../6.1-arquitecturas-distribuidas/">
+      
+      
+        <link rel="next" href="../6.3-command-center/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-6/6.2-servidores-satelite/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-6/6.2-servidores-satelite/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-6/6.2-servidores-satelite/" hreflang="fr">
+        
+          <link rel="alternate" href="../../../ru/parte-6/6.2-servidores-satelite/" hreflang="ru">
+        
+          <link rel="alternate" href="./" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>2. サテライトサーバー - Pandora FMS — 製品ドキュメント</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#サテライトサーバー" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>作成中です。</strong>このドキュメントは現在作成中で、内容が
+      不完全であったり、予告なく変更されたりする場合があります。
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    現在有効なバージョンではないものを表示しています（最後に公開された
+    バージョンより古いバージョンです）。
+    <a href="../../../..">
+      <strong>最後に公開されたバージョンを見る。</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-header__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — 製品ドキュメント
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              2. サテライトサーバー
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ダークモードに切り替える" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替える" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ライトモードに切り替える" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替える" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="言語切り替え">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-6/6.2-servidores-satelite/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-6/6.2-servidores-satelite/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-6/6.2-servidores-satelite/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ru/parte-6/6.2-servidores-satelite/" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-nav__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — 製品ドキュメント
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 01. クイックスタート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 01. クイックスタート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 概要とアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. バージョンとサポートのポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. アップデート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoints によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 認証情報マネージャー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Discovery による自動モニタリングと検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Host &amp; Devices によるネットワーク検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. コンソールタスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワークのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. SNMP トラップのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. NetFlow トラフィックのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. コレクション
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. モニタリングポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. アプリケーションのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. コンテナとオーケストレーターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ユーザーエクスペリエンス（UX）のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. クラウド環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. 仮想化環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. IoT のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. API のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. ログの収集とモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. モジュールの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. エージェントの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Web モニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 03. IT 資産管理と自動化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 03. IT 資産管理と自動化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インベントリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. RC によるリモート制御
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ソフトウェアの自動配布
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. スクリプトとコマンドのリモート実行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. システムのパッチ適用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワーク構成管理（NCM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. IP アドレス管理（IPAM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 計画停止
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. ITSM とのアセット連携
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 04. ユーザーと権限の管理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 04. ユーザーと権限の管理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. グループ、ユーザー、プロファイル、タグ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 外部認証とアクセスの集中化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 高度なセキュリティと可視性（advanced ACL）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 命名とタグ付けのベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. ダッシュボード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. レポート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. レポート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. レポートの概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. 動的レポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. 従来のレポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. 従来のレポートの項目タイプ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ビジネスとサービスのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 集中イベントコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. アラートと通知
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ビジュアルコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. ネットワークトポロジーマップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. インシデント管理 / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 予測分析とキャパシティプランニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. GIS マップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. モバイルアプリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 分散アーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サテライトサーバー
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サテライトサーバー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#はじめに何でありいつ使うか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        はじめに：何であり、いつ使うか
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#内部の仕組み" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        内部の仕組み
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インストールと起動" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インストールと起動
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーの設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーの設定
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーの設定">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#設定ファイルとリモート設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        設定ファイルとリモート設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#パラメーターリファレンス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        パラメーターリファレンス
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーでのエージェント作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーでのエージェント作成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーでのエージェント作成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#webコンソールから" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールから
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Webコンソールから">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#エージェント管理" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エージェント管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#サテライトの管理" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトの管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#既存のエージェントから" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        既存のエージェントから
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recon-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recon Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ホストファイル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ホストファイル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#手動での追加" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        手動での追加
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#エージェントの削除" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エージェントの削除
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="エージェントの削除">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#webコンソールから_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールから
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#手作業で" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        手作業で
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ホストファイル_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ホストファイル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recon-task_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recon Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーのモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーのモジュール
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーのモジュール">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#サテライトモジュールの作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトモジュールの作成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトモジュールの作成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#コンソールからの-satellite-タイプのモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールからの Satellite タイプのモジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#設定ファイルから" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        設定ファイルから
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#icmpとtcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ICMPとTCP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wmi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WMI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#snmpv1とsnmpv2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMPv1とSNMPv2
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#snmpv3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMPv3
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SSH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#リモート実行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        リモート実行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#プラグイン" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        プラグイン
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#旧形式の認証情報ボックス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        旧形式の認証情報ボックス
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#コンソールでの動的モジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールでの動的モジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーでのdiscoveryタスクの実行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーでのDiscoveryタスクの実行
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーでのDiscoveryタスクの実行">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#実行されるものと実行されないもの" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        実行されるものと実行されないもの
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#交換ファイル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交換ファイル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#同期と実行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        同期と実行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#結果" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#コンソールからの認証情報ボックス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールからの認証情報ボックス
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="コンソールからの認証情報ボックス">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#サテライトサーバーへの割り当て" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーへの割り当て
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#解決方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        解決方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ファイルと暗号化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ファイルと暗号化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#コンソールとサテライトサーバー間のアイデンティティと暗号化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールとサテライトサーバー間のアイデンティティと暗号化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="コンソールとサテライトサーバー間のアイデンティティと暗号化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#鍵と証明書" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        鍵と証明書
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#アイデンティティの登録" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        アイデンティティの登録
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ファイルの暗号化方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ファイルの暗号化方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exec-serverとリバースsshトンネル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exec ServerとリバースSSHトンネル
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exec ServerとリバースSSHトンネル">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exec-serverとは" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exec Serverとは
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#有効化と使用方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        有効化と使用方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#エージェントウィザード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エージェントウィザード
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#リバースsshトンネル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        リバースSSHトンネル
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#パフォーマンス制限診断" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        パフォーマンス、制限、診断
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="パフォーマンス、制限、診断">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#snmp除外リスト" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMP除外リスト
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エージェントの自動配布とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 履歴データベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. セルフプロビジョニングの仕組み
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. データベースの最適化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. バックアップと復元
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 高可用性（HA）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 07. セキュリティとモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 07. セキュリティとモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Pandora のセキュリティアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 脆弱性分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ハードニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. セキュリティモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 内部監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 動的 IoC 連携（MISP）と独自ルールの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンプライアンス: NIS2、ISO 27001、ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. セキュアな設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 概要とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. チャットの使い方
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. タスクの自動化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. セキュリティ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoint の全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. コンソールの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. サーバーの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Tentacle の全リファレンス（サーバーとクライアント）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. データベースの暗号化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. クラスターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Discovery プラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. ローカルプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. リモートプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンソール拡張の作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 管理 CLI（pandora_manage）の全リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 高度な自動検出: IPMI とカスタム探索タスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Pandora でのトラブルシューティング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ボリューム分析と大容量環境向けの設計
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9_15" id="__nav_9_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 10. データベース
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 10. データベース
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. データベーススキーマ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. テーブルリファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 11. テクニカル付録
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 11. テクニカル付録
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. PHP バージョンのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 用語集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 新しいサーバーアーキテクチャとの互換性と移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. カスタムコンポーネントによる SNMP および WMI ウィザードの拡張
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Netflow 用の fprobe の設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. LTS 777 から 800 へのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. AI エージェント向けドキュメントガイド
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. XML データファイル形式
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 12. よくある質問（FAQ）
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 12. よくある質問（FAQ）
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. この FAQ について
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サーバーとデータベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. エージェントとシステム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Web コンソールとライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. モジュールとネットワーク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. アラートとイベント
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. レポート、ログ、メール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 大規模環境
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 自動化とプラグイン
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. はじめにと認証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. API の規約
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 使用例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エンドポイントリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_4" id="__nav_13_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. エンドポイントリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. API v2 の CLI（pandora-cli）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_6" id="__nav_13_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#はじめに何でありいつ使うか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        はじめに：何であり、いつ使うか
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#内部の仕組み" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        内部の仕組み
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インストールと起動" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インストールと起動
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーの設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーの設定
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーの設定">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#設定ファイルとリモート設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        設定ファイルとリモート設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#パラメーターリファレンス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        パラメーターリファレンス
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーでのエージェント作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーでのエージェント作成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーでのエージェント作成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#webコンソールから" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールから
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Webコンソールから">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#エージェント管理" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エージェント管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#サテライトの管理" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトの管理
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#既存のエージェントから" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        既存のエージェントから
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recon-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recon Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ホストファイル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ホストファイル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#手動での追加" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        手動での追加
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#エージェントの削除" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エージェントの削除
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="エージェントの削除">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#webコンソールから_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールから
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#手作業で" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        手作業で
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ホストファイル_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ホストファイル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#recon-task_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recon Task
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーのモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーのモジュール
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーのモジュール">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#サテライトモジュールの作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトモジュールの作成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトモジュールの作成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#コンソールからの-satellite-タイプのモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールからの Satellite タイプのモジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#設定ファイルから" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        設定ファイルから
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#icmpとtcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ICMPとTCP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wmi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WMI
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#snmpv1とsnmpv2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMPv1とSNMPv2
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#snmpv3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMPv3
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ssh" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SSH
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#リモート実行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        リモート実行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#プラグイン" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        プラグイン
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#旧形式の認証情報ボックス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        旧形式の認証情報ボックス
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#コンソールでの動的モジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールでの動的モジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#サテライトサーバーでのdiscoveryタスクの実行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーでのDiscoveryタスクの実行
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="サテライトサーバーでのDiscoveryタスクの実行">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#実行されるものと実行されないもの" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        実行されるものと実行されないもの
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#交換ファイル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交換ファイル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#同期と実行" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        同期と実行
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#結果" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        結果
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#コンソールからの認証情報ボックス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールからの認証情報ボックス
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="コンソールからの認証情報ボックス">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#サテライトサーバーへの割り当て" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        サテライトサーバーへの割り当て
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#解決方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        解決方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ファイルと暗号化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ファイルと暗号化
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#コンソールとサテライトサーバー間のアイデンティティと暗号化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        コンソールとサテライトサーバー間のアイデンティティと暗号化
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="コンソールとサテライトサーバー間のアイデンティティと暗号化">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#鍵と証明書" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        鍵と証明書
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#アイデンティティの登録" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        アイデンティティの登録
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ファイルの暗号化方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ファイルの暗号化方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#exec-serverとリバースsshトンネル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exec ServerとリバースSSHトンネル
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Exec ServerとリバースSSHトンネル">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#exec-serverとは" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Exec Serverとは
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#有効化と使用方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        有効化と使用方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#エージェントウィザード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エージェントウィザード
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#リバースsshトンネル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        リバースSSHトンネル
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#パフォーマンス制限診断" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        パフォーマンス、制限、診断
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="パフォーマンス、制限、診断">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#snmp除外リスト" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMP除外リスト
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="サテライトサーバー">サテライトサーバー<a class="headerlink" href="#サテライトサーバー" title="Permanent link">¶</a></h1>
+<p>Pandora FMSサーバーからは見えず、しかも何もインストールできないネットワークが
+あります。遠隔の建物、工業プラント、回線の向こう側にある顧客のネットワーク。
+サーバーから経路がなく、機器がスイッチ、ルーター、コントローラー、あるいは固く
+閉じたWindowsであるためEndPointを置けない場所です。<strong>サテライトサーバー</strong>は、
+Pandora FMSがその境界に置く要素であり、そこに何があるかを発見し、チェックし、
+データを送り返します。データベースは不要で、Webインターフェースも持たず、他の
+どのデータソースとも同じXMLでサーバーと通信します。</p>
+<h2 id="はじめに何でありいつ使うか">はじめに：何であり、いつ使うか<a class="headerlink" href="#はじめに何でありいつ使うか" title="Permanent link">¶</a></h2>
+<p>サテライトサーバーは、遠隔のネットワークや機器を発見し監視するために使います。
+機器の3つのプロファイルに3つのプロトコルです：ネットワーク要素（ルーター、
+スイッチ、ファイアウォール）はSNMPまたはICMP、WindowsサーバーはWMI、Linux
+サーバーはSNMP。どの用途にどのプロトコルを使うかは気まぐれではなく、各機器が
+公開しているものによって決まります。</p>
+<p>使うのは、次の2つの条件が同時に満たされるときです：Pandora FMSサーバーから
+対象ネットワークへの直接の疎通がなく、監視したい機器にEndPointを配布できない。
+経路はあるがソフトウェアをインストールしたくない場合は、サーバーの汎用リモート
+監視でかなりの部分をまかなえます
+（<a href="../../parte-2/2.6-monitorizacion-de-redes/">リモート監視</a>を参照）。サテライトが
+出番になるのは、その経路が存在しないときです。</p>
+<div class="admonition example">
+<p class="admonition-title">具体的な利用例</p>
+<p>ある企業に支社のネットワーク<code>192.168.10.0/24</code>があり、中央サーバーが通れない
+回線を通じてのみ到達できます。そのネットワークには2台のスイッチ（それぞれ
+<code>192.168.10.1</code>と<code>192.168.10.2</code>）とWindowsサーバー（<code>192.168.10.30</code>）が
+あります。サテライトサーバーを支社にインストールすると、スイッチをSNMPで、
+WindowsをWMIで発見し、データをTentacleで中央サーバーに送ります。サテライトが
+なければ、その3台は見えないままでした。</p>
+</div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/servidor-satelite-arquitectura.png" data-desc-position="bottom"><img alt="サテライトサーバーのアーキテクチャ図" src="../../../assets/img/parte-06/servidor-satelite-arquitectura.png"></a></p>
+<p>サテライトには、EndPointや通常のPandora FMSサーバーとは違う点がいくつかあります：</p>
+<ul>
+<li><strong>高速なポーリング。</strong> ネットワークチェック（ICMP、レイテンシ、SNMP v1および
+  v2c）を最大で1秒あたり500チェック実行できます。SNMPv3はトラフィックを暗号化
+  するため遅くなります。セキュリティの代償は速度で払います。</li>
+<li><strong>間隔で送信し、短いサイクルでポーリング。</strong> チェックは数秒ごとに実行できます
+  が、サテライトがサーバーにデータを送るのは<code>agent_interval</code>秒ごと（既定300）
+  だけです。値が前回から変わったときはその時点で送信し、変わらなければ間隔を
+  待ちます。</li>
+<li><strong>自律的なサーバー。</strong> Pandora FMSのデータベースには触れません。XMLを生成し、
+  <em>broker</em>モードのEndPointやExport Serverと同じように届けるので、Tentacleの
+  ポートが開いていれば十分です。</li>
+<li><strong>自動検出。</strong> 探索タスクで、見つけた機器（IPアドレスで識別される）の
+  エージェントを作成し、動的要素（ネットワークインターフェース、ストレージ）を
+  検出して自動で監視します。Windowsではさらにディスク、CPU、メモリも検出
+  します。</li>
+<li><strong>生成されるモジュールは通常のモジュール。</strong> Webコンソールから、他のどの
+  エージェントのモジュールと同じように編集できます。</li>
+<li><strong>IPv6。</strong> サテライトサーバーもネットワークサーバーも、すべての拡張機能で
+  対応しています。</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">バージョン785：下位互換性はありません</p>
+<p>サテライトサーバー785は、以前のバージョンのPandora FMSと互換性がありません。
+785以上の環境と並べてインストールしてください。古いサテライトを785環境に
+接続すると、新しい機能（SSHトンネル、2ファイル構成のリモート設定、Satellite
+タイプのモジュール）はコンソールに表示されますが、動作しません。</p>
+</div>
+<p><a href="../../parte-1/1.2-introduccion-y-arquitectura/">1.2（概要とアーキテクチャ）</a>の章は
+サテライトを全体の中に位置づけ、それで組むトポロジー（アクセスの難しい
+ネットワーク、到達不能なネットワーク、大規模環境）をたどります。
+<a href="../../parte-2/2.6-monitorizacion-de-redes/">2.6（ネットワークの監視）</a>の章は、
+リモート監視がEndPointに代わるのはいつか、どのサーバーがどの種類のチェックを
+実行するかを説明します。ここではサテライト自体を記述します：どう設定するか、
+どうエージェントを作るか、どのモジュールに対応するか、そしてコンソールとどう
+接続するかです。</p>
+<h2 id="内部の仕組み">内部の仕組み<a class="headerlink" href="#内部の仕組み" title="Permanent link">¶</a></h2>
+<p>サテライトのサイクルを理解することが、再起動頼みではなく筋道立てて運用する
+ことを可能にします。サイクルは4つのフェーズからなります。</p>
+<p><strong>1. 発見する。</strong> サテライトはネットワークに何があるかを3つの経路で調べます。
+それらは共存できます：1つまたは複数のレンジをICMP、SNMP、WMIで探索する探索
+タスク（Recon Task）、既知のアドレスを並べたホストファイル、そしてエージェント
+の設定ファイルを手で作る手動追加です。どの発見からもエージェントごとに1つの
+設定ファイルができあがり、<code>agent_conf_dir</code>ディレクトリ（既定は
+<code>/etc/pandora/conf</code>）に保存されます。</p>
+<p><strong>2. ポーリングする。</strong> プロトコルごとに、スレッド、間隔、再試行、タイムアウトの
+集合が違います。サテライトはping、レイテンシ、TCP、SNMP v1、v2c、v3、WMI、
+SSH、実行、プラグインのスレッドを起動します。各集合は自分のペースで仕事を
+します：真偽値のチェックは自分で状態を変え、数値のチェック（レイテンシ、
+トラフィック、CPU、ディスク）は、モジュールに定義したしきい値を超えたときに
+変わります。</p>
+<p><strong>3. いつ知らせるかを決める。</strong> サテライトはチェックを短い間隔に保ちますが、
+パッケージして送るのは伝えることがあるときだけです。値が前回から変わればその
+時点でXMLが出ます。何も変わらなければ、XMLはエージェントの<code>agent_interval</code>まで
+待ちます。これがポーリングの頻度と送信の頻度の違いであり、はっきりさせておく
+価値があります：pingの間隔を1分に下げても、毎分データを送るという意味ではあり
+ません。</p>
+<p><strong>4. 送信する。</strong> サテライトはエージェントごとに1つのXMLをパッケージし、
+Tentacleでサーバーのポート41121に届けるか、転送モードが<code>local</code>であればローカル
+ディレクトリにコピーします。失敗した送信を再試行するための任意のバッファ
+（<code>xml_buffer</code>）があり、サーバーが数時間消えたときにディスクを埋め尽くさない
+ための一時領域の制御（<code>temporal_min_size</code>）を伴います。</p>
+<p>これに<strong>リモート設定</strong>が加わります。サテライト自体とそのエージェントはWeb
+コンソールから再設定できます：コンソールはリモート設定のパスにファイルとその
+MD5を公開し、サテライトはMD5が変わったことを検出したときに、リモート設定の
+確認サイクルでそれらを取得します。管理はサーバーのカードのタブから行います：
+<strong>編集</strong>、<strong>リモート設定</strong>、<strong>高度なエディタ</strong>、<strong>エージェント管理</strong>、
+<strong>コレクション</strong>、<strong>認証情報ボックス</strong>、<strong>暗号化</strong>、<strong>SSHトンネル</strong>。</p>
+<p>データ形式については、サテライトはエージェントと同じ構造のXMLを書くので、
+サーバーは他のどのデータソースとも同じように受け取ります。一方Webコンソール
+では、これらのエージェントは他と区別されます：それぞれに依存するサテライトが
+記録され、独自アイコンのある<strong>Satellite</strong>というオペレーティングシステムが
+割り当てられます。そのためコンソールはこれらを別に一覧表示・絞り込みでき
+（あるサテライトのものだけ、あるいは逆にそれ以外）、そのモジュールはサテライト
+固有のタイプ（ICMP、TCP、SNMP、WMI、SSH、実行）になり、コンソールはこれらを
+これらのエージェントにだけ提供します。EndPointと設定を共有することもありません：
+そのファイルはサテライトの管理を通じて公開・取得されます。ネットワークモジュール
+を持つ平凡なエージェントではなく、独自のマーカー、独自のアイコン、独自の
+モジュール群を持っています。</p>
+<div class="admonition example">
+<p class="admonition-title">数値でみるサイクル</p>
+<p><code>192.168.10.1</code>のスイッチはSNMPで60秒ごと（<code>snmp_interval 60</code>、
+<code>snmp_threads 10</code>）にポーリングされ、レイテンシは60秒ごと
+（<code>latency_interval 60</code>）に測られます。インターフェースの動作状態が変われば
+その時点でXMLが出ます。何も変わらなければ、蓄積された値を持つXMLが300秒
+ごと（<code>agent_interval 300</code>）に送られます。</p>
+</div>
+<h2 id="インストールと起動">インストールと起動<a class="headerlink" href="#インストールと起動" title="Permanent link">¶</a></h2>
+<p>サテライトのインストール（要件、Linuxでのオンラインインストール、オフライン
+インストール、Windowsインストーラーとそのすべてのパラメーター）は
+<a href="../../parte-1/1.1-instalacion/#サテライトのインストール">サテライトのインストール</a>
+にあります。ここではその節が扱わない運用面だけをまとめます：どう起動するか、
+ログはどこに残るか、Windowsでどんな点に留意すべきかです。</p>
+<table>
+<thead>
+<tr>
+<th>要件</th>
+<th>詳細</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>インストール</td>
+<td><a href="../../parte-1/1.1-instalacion/#サテライトのインストール">サテライトのインストール</a>を参照</td>
+</tr>
+<tr>
+<td>サービス（Linux）</td>
+<td><code>satellite_serverd</code>、<code>systemctl</code>で管理</td>
+</tr>
+<tr>
+<td>設定ファイル</td>
+<td><code>/etc/pandora/satellite_server.conf</code></td>
+</tr>
+<tr>
+<td>ログ</td>
+<td><code>/var/log/satellite_server.log</code></td>
+</tr>
+<tr>
+<td>サービスのユーザー（Linux）</td>
+<td><code>root</code></td>
+</tr>
+</tbody>
+</table>
+<p>Linuxでの起動と停止：</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>start<span class="w"> </span>satellite_serverd
+systemctl<span class="w"> </span>stop<span class="w"> </span>satellite_serverd
+</code></pre></div>
+<p>Windowsでは、サービスはインストーラーが残すサテライトサーバーの項目を使って
+<strong>スタート</strong>メニューから起動・停止します。</p>
+<p>最小限の初期設定は1行です：<code>/etc/pandora/satellite_server.conf</code>の<code>server_ip</code>
+トークンが、サテライトの接続先となるPandora FMSサーバーのIPアドレスまたは
+DNS名を指している必要があります。変更を保存したら、サービスを起動します。
+データはTentacleを通るので、サーバーへの<code>41121/tcp</code>の通信が許可されている必要
+があります。</p>
+<p>何か動かないとき、最初に見る場所は<code>/var/log/satellite_server.log</code>です。そこに
+書かれる内容の詳細度は<code>verbosity</code>トークンで制御し、既定はレベル3、最大は
+10です。</p>
+<div class="admonition warning">
+<p class="admonition-title">WindowsでのWMI：サービスを管理者として実行</p>
+<p>Windowsのセキュリティポリシーにより、バージョンによってはリモートWMI
+クエリを実行できるアカウントが制限されます。WMIクエリが通らないときの
+解決策は、サテライトサーバーのサービスを<strong>管理者</strong>アカウントで実行する
+ことです：<strong>サービス</strong>を開き、サービスのプロパティに入り、<strong>ログオン</strong>
+タブで管理者権限のあるアカウントを選択します。変更を適用するにはサービス
+を再起動してください。</p>
+</div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-windows-servicio-01.png" data-desc-position="bottom"><img alt="Windowsでのサテライトのサービス：サービスの一覧" src="../../../assets/img/parte-06/satelite-windows-servicio-01.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-windows-servicio-02.png" data-desc-position="bottom"><img alt="Windowsでのサテライトのサービス：プロパティ" src="../../../assets/img/parte-06/satelite-windows-servicio-02.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-windows-servicio-03.png" data-desc-position="bottom"><img alt="Windowsでのサテライトのサービス：ログオンタブ" src="../../../assets/img/parte-06/satelite-windows-servicio-03.png"></a></p>
+<p>ARMについては、オンラインインストーラーは<code>x86_64</code>に加えて<code>aarch64</code>（ARM64）に
+対応します：EL 8、9、10、Ubuntu 22.04、64ビットのRaspberry Pi OS / Debian 12と
+13。ARMパッケージは自己完結型で、<code>aarch64</code>用にコンパイルされた独自のPerl
+インタープリターを同梱しています。<code>armv7l</code>（32ビットARM）には対応しません：
+32ビットのシステムではインストーラーは停止します。メモリの少ないボードでは
+<code>SKIP_RESOURCE_CHECKS=1</code>でリソースチェックを省略できます。インストーラーの変数を
+含む完全な詳細は
+<a href="../../parte-1/1.1-instalacion/#サテライトのインストール">サテライトのインストール</a>
+にあります。</p>
+<h2 id="サテライトサーバーの設定">サテライトサーバーの設定<a class="headerlink" href="#サテライトサーバーの設定" title="Permanent link">¶</a></h2>
+<h3 id="設定ファイルとリモート設定">設定ファイルとリモート設定<a class="headerlink" href="#設定ファイルとリモート設定" title="Permanent link">¶</a></h3>
+<p>サテライトの設定は<code>/etc/pandora/satellite_server.conf</code>にあり、形式は
+<code>トークン 値</code>で1行に1トークンです。複数行を許すディレクティブ（後述するホスト
+のリストと認証情報ボックス）を除き、各トークンは1回だけ現れます。時間や期限を
+表すパラメーターはすべて秒で表現します：特に指定のない場合の共通の既定値は
+300秒です。</p>
+<p>ファイルの編集はサテライトのマシン上で手作業でもできますが、通常はWeb
+コンソールから行います。<strong>管理 → サーバー → サーバー管理</strong>で、
+<strong>リモート設定</strong>のアイコンがサテライトの設定を開きます：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-configuracion-remota-acceso.png" data-desc-position="bottom"><img alt="コンソールからのサテライトのリモート設定へのアクセス" src="../../../assets/img/parte-06/satelite-configuracion-remota-acceso.png"></a></p>
+<p>リモート設定は2つのエディタを提供します。<strong>高度なエディタ</strong>はファイルの全文を
+表示し、トークンを手で編集して<strong>更新</strong>ボタンで保存できます：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-editor-avanzado.png" data-desc-position="bottom"><img alt="リモート設定の高度なエディタ" src="../../../assets/img/parte-06/satelite-editor-avanzado.png"></a></p>
+<p>左のタブにある<strong>標準エディタ</strong>は、トークンをガイド付きで、また動的検索付きで
+提示します：1文字か数文字を入力すると、それらを含むトークンに絞り込みます。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-editor-estandar-busqueda.png" data-desc-position="bottom"><img alt="トークンの動的検索を備えた標準エディタ" src="../../../assets/img/parte-06/satelite-editor-estandar-busqueda.png"></a></p>
+<p>トークンの中にはONかOFFの2つの値しか許さないものがあります。標準エディタでは、
+1つ目のボタンがその値を切り替え、2つ目のボタンがトークンを有効・無効にします。
+無効にすると、1つ目のボタンの表示に関係なく、サテライトは割り当てられている
+既定値（1または0）を取ります。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-token-on-off.png" data-desc-position="bottom"><img alt="真偽値トークンのON/OFFスイッチャー" src="../../../assets/img/parte-06/satelite-token-on-off.png"></a></p>
+<div class="admonition note">
+<p class="admonition-title">変更は即時ではありません</p>
+<p>新しいトークンの同期と読み込みには少し時間がかかります。反映されるまで
+しばらく待つ必要があります。サテライトは通常のサイクルで設定を取得します。</p>
+</div>
+<p>リモート設定をいつ読み直すかを決めるトークンは<strong>2つ</strong>あり、区別して理解して
+おく価値があります：</p>
+<table>
+<thead>
+<tr>
+<th>トークン</th>
+<th>既定値</th>
+<th>制御するもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server_threshold</code></td>
+<td>5</td>
+<td>サテライトの共通タスクの周期：<strong>自分自身</strong>のリモート設定を確認し（変わっていれば適用するために再起動します）、新しいコレクションがあるかを見ます。トークンの変更が反映されるまでの時間を決めるのはこれです</td>
+</tr>
+<tr>
+<td><code>conf_interval</code></td>
+<td>300</td>
+<td>発見した<strong>各エージェント</strong>のリモート設定を何秒ごとに確認するか</td>
+</tr>
+</tbody>
+</table>
+<p>一方<code>keepalive</code>は設定の再読み込みとは何の関係もありません：サテライトがサーバーに
+自分の状態（バージョン、グループ、無効かどうか）を知らせる鼓動です。パラメーター
+リファレンスで後述します。</p>
+<p>典型的な例：サテライトに毎分データを送らせ、エージェントのリモート設定は15秒
+ごとに確認させたいとします。高度なエディタで<code>agent_interval</code>を<code>60</code>に、
+<code>conf_interval</code>を<code>15</code>に変更します：</p>
+<div class="highlight"><pre><span></span><code><span class="na">agent_interval 60</span>
+<span class="na">conf_interval 15</span>
+</code></pre></div>
+<p><strong>更新</strong>で保存し、サイクルが値を取り込むのを待ちます。データのXMLの送信は毎分
+になり、エージェントの設定の確認は15秒ごとになります。サテライトに<strong>自分自身</strong>の
+トークンの変更を早く適用させるには<code>server_threshold</code>があり、<code>keepalive</code>では
+ありません。</p>
+<h3 id="パラメーターリファレンス">パラメーターリファレンス<a class="headerlink" href="#パラメーターリファレンス" title="Permanent link">¶</a></h3>
+<p>これが<code>satellite_server.conf</code>の完全な一覧です。9.3章（サーバーの設定
+リファレンス）はサテライト専用のトークンを除外してここを参照するので、他のすべ
+ての章がぶら下がるリファレンスはこれです。</p>
+<p><strong>公開されている既定値はプログラムの値であり</strong>、インストールされるサンプル
+テンプレートの値ではありません。テンプレートが別の値を持つ場合は、インストール
+直後のファイルと比べて驚かないよう、括弧内に示します：インストールはテンプレート
+をその場所に置いたままにし、変更されるまでその値が有効のままになります。</p>
+<p><strong>一般およびメインサーバー</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server_ip</code></td>
+<td><code>127.0.0.1</code></td>
+<td>データを送るPandora FMSサーバーのIPアドレスまたはDNS名。通信はTentacle、ポート<code>41121/tcp</code>で行います</td>
+</tr>
+<tr>
+<td><code>server_port</code></td>
+<td><code>41121</code></td>
+<td>Tentacleサーバーのポート</td>
+</tr>
+<tr>
+<td><code>server_name</code></td>
+<td>マシン名（空：<em>hostname</em>を使用）</td>
+<td>サテライトサーバーの名前</td>
+</tr>
+<tr>
+<td><code>server_path</code></td>
+<td><code>/var/spool/pandora/data_in</code></td>
+<td><code>transfer_mode</code>が<code>local</code>のときにXMLをコピーするディレクトリ</td>
+</tr>
+<tr>
+<td><code>server_opts</code></td>
+<td>空</td>
+<td>Tentacleクライアントに渡すパラメーター。たとえば<code>-x password</code></td>
+</tr>
+<tr>
+<td><code>transfer_mode</code></td>
+<td><code>tentacle</code></td>
+<td>転送モード：<code>tentacle</code>または<code>local</code></td>
+</tr>
+<tr>
+<td><code>daemon</code></td>
+<td><code>1</code></td>
+<td><code>1</code>の場合、サービスをバックグラウンドで実行します</td>
+</tr>
+<tr>
+<td><code>keepalive</code></td>
+<td><code>30</code></td>
+<td>サテライトが何秒ごとにサーバーへ自分の状態（サテライト自身のXML）を知らせるか。リモート設定は確認しません</td>
+</tr>
+<tr>
+<td><code>verbosity</code></td>
+<td><code>3</code></td>
+<td>ログの詳細レベル。0（少ない）から10（多い）</td>
+</tr>
+<tr>
+<td><code>server_threshold</code></td>
+<td><code>5</code></td>
+<td>共通タスクの周期：自分のリモート設定を確認し（変われば再起動）、新しいコレクションを見ます</td>
+</tr>
+<tr>
+<td><code>conf_interval</code></td>
+<td><code>300</code></td>
+<td>発見した各エージェントのリモート設定を何秒ごとに確認するか</td>
+</tr>
+<tr>
+<td><code>log_file</code></td>
+<td><code>/var/log/satellite_server.log</code></td>
+<td>サテライトのログファイル</td>
+</tr>
+<tr>
+<td><code>agent_disabled</code></td>
+<td><code>0</code></td>
+<td>サテライトを無効に（<code>1</code>）または再有効に（<code>0</code>）します</td>
+</tr>
+<tr>
+<td><code>remote_config</code></td>
+<td><code>0</code>（テンプレートは<code>1</code>）</td>
+<td>サテライト自身とそのエージェントのリモート設定を有効にします</td>
+</tr>
+</tbody>
+</table>
+<p><strong>セカンダリサーバー</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secondary_mode</code></td>
+<td><code>never</code></td>
+<td>セカンダリサーバーのモード：<code>on_error</code>はプライマリが失敗したときだけセカンダリに送ります。<code>always</code>は常に送ります。<code>never</code>は無効にします</td>
+</tr>
+<tr>
+<td><code>secondary_server_ip</code></td>
+<td><code>localhost</code></td>
+<td>セカンダリサーバーのアドレス</td>
+</tr>
+<tr>
+<td><code>secondary_server_path</code></td>
+<td><code>/var/spool/pandora/data_in</code></td>
+<td>転送モードが<code>local</code>の場合のセカンダリサーバーのローカルディレクトリ</td>
+</tr>
+<tr>
+<td><code>secondary_server_port</code></td>
+<td><code>41121</code></td>
+<td>セカンダリサーバーのTentacleポート</td>
+</tr>
+<tr>
+<td><code>secondary_transfer_mode</code></td>
+<td><code>tentacle</code></td>
+<td>セカンダリサーバーへの転送モード</td>
+</tr>
+<tr>
+<td><code>secondary_server_opts</code></td>
+<td>空</td>
+<td>セカンダリ用のTentacleクライアントの追加パラメーター</td>
+</tr>
+</tbody>
+</table>
+<p><strong>検出</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>recon_enabled</code></td>
+<td><code>0</code>（テンプレートは<code>1</code>）</td>
+<td>機器の自動検出を有効（<code>1</code>）または無効（<code>0</code>）にします</td>
+</tr>
+<tr>
+<td><code>recon_mode</code></td>
+<td><code>icmp,snmp</code>（テンプレートは<code>icmp</code>）</td>
+<td>検出のプロトコル、カンマ区切り：<code>icmp</code>、<code>snmp</code>、<code>wmi</code></td>
+</tr>
+<tr>
+<td><code>recon_task</code></td>
+<td>空</td>
+<td>探索するネットワークまたはアドレス、カンマ区切りでスラッシュ表記。たとえば<code>192.168.10.0/24,10.0.1.0/22</code></td>
+</tr>
+<tr>
+<td><code>recon_community</code></td>
+<td><code>public</code></td>
+<td>検出で試すSNMPコミュニティ、カンマ区切り</td>
+</tr>
+<tr>
+<td><code>recon_interval</code></td>
+<td><code>604800</code></td>
+<td>ネットワーク探索の間隔、秒（7日）</td>
+</tr>
+<tr>
+<td><code>recon_timing_template</code></td>
+<td><code>2</code>（テンプレートは<code>3</code>）</td>
+<td>ネットワーク探索と<code>nmap</code>の積極性：1（遅くて確実）から5（速くて不確実）</td>
+</tr>
+<tr>
+<td><code>ipam_task</code></td>
+<td>空</td>
+<td>IPAMで探索するネットワーク。前にIPAMタスクの識別子を付けます。たとえば<code>1,192.168.0.0/24</code></td>
+</tr>
+<tr>
+<td><code>ipam_interval</code></td>
+<td><code>300</code>（テンプレートは<code>604800</code>）</td>
+<td>IPAMの探索の間隔、秒</td>
+</tr>
+<tr>
+<td><code>host_file</code></td>
+<td>空</td>
+<td>監視するホストを並べた代替ファイル。1行に1アドレス</td>
+</tr>
+<tr>
+<td><code>forced_add</code></td>
+<td><code>0</code>（テンプレートは<code>1</code>）</td>
+<td><code>1</code>の場合、手動で追加したホスト（<code>add_host</code>または<code>host_file</code>経由）は、pingに応答しなくても常に、モジュールのないファイルで作成されます</td>
+</tr>
+<tr>
+<td><code>dynamic_inc</code></td>
+<td><code>0</code></td>
+<td><code>1</code>の場合、発見した動的モジュール（SNMP、WMIなど）を別のファイルに移し、リモート設定と干渉しないようにします</td>
+</tr>
+<tr>
+<td><code>vlan_cache_enabled</code></td>
+<td><code>1</code></td>
+<td>自動検出したホストのVLANキャッシュを有効または無効にします</td>
+</tr>
+<tr>
+<td><code>general_gis_exec</code></td>
+<td>空</td>
+<td>検出したすべてのエージェントにGIS位置情報を提供するスクリプト。実行可能で、<code>&lt;経度&gt;,&lt;緯度&gt;[,&lt;高度&gt;]</code>を出力する必要があります</td>
+</tr>
+<tr>
+<td><code>agents_blacklist_icmp</code></td>
+<td>空</td>
+<td>ICMPチェックから除外するサブネット、CIDR表記でカンマ区切り</td>
+</tr>
+<tr>
+<td><code>agents_blacklist_snmp</code></td>
+<td>空</td>
+<td>SNMPチェックから除外するサブネット</td>
+</tr>
+<tr>
+<td><code>agents_blacklist_wmi</code></td>
+<td>空</td>
+<td>WMIチェックから除外するサブネット</td>
+</tr>
+<tr>
+<td><code>fping</code></td>
+<td><code>/usr/sbin/fping</code></td>
+<td>Fpingバイナリへのパス</td>
+</tr>
+<tr>
+<td><code>fsnmp</code></td>
+<td><code>/usr/bin/pandorafsnmp</code></td>
+<td>Pandora Fast SNMPバイナリへのパス</td>
+</tr>
+<tr>
+<td><code>nmap</code></td>
+<td><code>/usr/bin/nmap</code></td>
+<td>Nmapバイナリへのパス</td>
+</tr>
+</tbody>
+</table>
+<p>ディレクティブ<code>add_host</code>、<code>ignore_host</code>、<code>delete_host</code>は単一値のトークンでは
+ありません：複数行を占めることができるリストです。<code>add_host &lt;IP&gt; [名前]</code>は監視
+ホストを登録します。<code>ignore_host &lt;エージェント&gt;</code>は、探索タスクが見つけてもその
+ホストをリストから外します。<code>delete_host &lt;エージェント&gt;</code>は設定ファイルを削除して
+恒久的に除去します。</p>
+<p><strong>ポーリング：pingとレイテンシ</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ping_block</code></td>
+<td><code>400</code></td>
+<td>ping用の<code>nmap</code>の1回の呼び出しで処理するホスト数。最大500</td>
+</tr>
+<tr>
+<td><code>ping_interval</code></td>
+<td><code>60</code>（テンプレートは<code>120</code>）</td>
+<td>pingチェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>ping_packets</code></td>
+<td><code>1</code></td>
+<td>pingで送るICMPパケットの数</td>
+</tr>
+<tr>
+<td><code>ping_retries</code></td>
+<td><code>2</code></td>
+<td>pingモジュールの再試行</td>
+</tr>
+<tr>
+<td><code>ping_threads</code></td>
+<td><code>10</code>（テンプレートは<code>4</code>）</td>
+<td>pingチェックに割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>ping_timeout</code></td>
+<td><code>1</code></td>
+<td>pingチェックのタイムアウト、秒</td>
+</tr>
+<tr>
+<td><code>latency_block</code></td>
+<td><code>400</code></td>
+<td>レイテンシ用の<code>nmap</code>の1回の呼び出しで処理するホスト数。最大500</td>
+</tr>
+<tr>
+<td><code>latency_interval</code></td>
+<td><code>60</code>（テンプレートは<code>180</code>）</td>
+<td>レイテンシチェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>latency_packets</code></td>
+<td><code>1</code></td>
+<td>レイテンシ要求あたりのICMPパケット数</td>
+</tr>
+<tr>
+<td><code>latency_retries</code></td>
+<td><code>2</code></td>
+<td>レイテンシ計測モジュールの再試行</td>
+</tr>
+<tr>
+<td><code>latency_threads</code></td>
+<td><code>10</code>（テンプレートは<code>4</code>）</td>
+<td>レイテンシチェックに割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>latency_timeout</code></td>
+<td><code>1</code></td>
+<td>レイテンシチェックのタイムアウト、秒</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ポーリング：TCP、SSH、WMI、実行、プラグイン</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tcp_interval</code></td>
+<td><code>300</code></td>
+<td>TCPチェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>tcp_threads</code></td>
+<td><code>4</code>（テンプレートは<code>5</code>）</td>
+<td>TCPチェックに割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>tcp_timeout</code></td>
+<td><code>1</code></td>
+<td>TCPチェックのタイムアウト、秒</td>
+</tr>
+<tr>
+<td><code>ssh_interval</code></td>
+<td><code>300</code></td>
+<td>SSHチェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>ssh_threads</code></td>
+<td><code>1</code>（テンプレートは<code>5</code>）</td>
+<td>SSHモジュールに割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>ssh_timeout</code></td>
+<td><code>2</code></td>
+<td>SSHチェックのタイムアウト、秒</td>
+</tr>
+<tr>
+<td><code>wmi_interval</code></td>
+<td><code>300</code></td>
+<td>WMIチェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>wmi_threads</code></td>
+<td><code>5</code></td>
+<td>WMIポーリングに割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>wmi_client</code></td>
+<td><code>/usr/bin/wmic</code>（テンプレートは<code>/usr/bin/pandorawmic</code>）</td>
+<td>WMIクライアントへのフルパス。実運用ではPandoraWMICを使用します</td>
+</tr>
+<tr>
+<td><code>wmi_auth</code></td>
+<td><code>Administrator%password</code></td>
+<td>WMI認証の<code>ユーザー%パスワード</code>の組、カンマ区切り</td>
+</tr>
+<tr>
+<td><code>wmi_ntlmv2</code></td>
+<td><code>0</code></td>
+<td>WMIのNTLMv2認証を有効（<code>1</code>）または無効（<code>0</code>）にします</td>
+</tr>
+<tr>
+<td><code>exec_interval</code></td>
+<td><code>300</code></td>
+<td>実行チェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>exec_threads</code></td>
+<td><code>5</code></td>
+<td>実行モジュールに割り当てるスレッド。20を超えると性能が悪化することがあります</td>
+</tr>
+<tr>
+<td><code>plugin_interval</code></td>
+<td><code>300</code></td>
+<td>プラグインチェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>plugin_threads</code></td>
+<td><code>4</code>（テンプレートは<code>2</code>）</td>
+<td>プラグインに割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>plugin_timeout</code></td>
+<td><code>30</code>（テンプレートは<code>10</code>）</td>
+<td>プラグインのタイムアウト、秒</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ポーリング：SNMP</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>snmp_version</code></td>
+<td><code>1</code></td>
+<td>既定のSNMPバージョン（<code>1</code>または<code>2c</code>）。SNMPv3モジュールは自身のバージョンを宣言します。変更すると既存のモジュールが動かなくなることがあります</td>
+</tr>
+<tr>
+<td><code>snmp_block</code></td>
+<td><code>70</code>（テンプレートは<code>50</code>）</td>
+<td><code>pandorafsnmp</code>（SNMPv1）の1回の呼び出しで処理するホスト数</td>
+</tr>
+<tr>
+<td><code>snmp_interval</code></td>
+<td><code>60</code>（テンプレートは<code>180</code>）</td>
+<td>SNMPv1チェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>snmp_retries</code></td>
+<td><code>2</code></td>
+<td>SNMPv1モジュールの再試行</td>
+</tr>
+<tr>
+<td><code>snmp_threads</code></td>
+<td><code>10</code>（テンプレートは<code>8</code>）</td>
+<td>SNMPv1に割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>snmp_timeout</code></td>
+<td><code>4</code>（テンプレートは<code>5</code>）</td>
+<td>SNMPv1のタイムアウト、秒</td>
+</tr>
+<tr>
+<td><code>snmp_verify</code></td>
+<td><code>0</code></td>
+<td><code>pandorafsnmp</code>を失敗させるSNMPv1モジュールを検証します</td>
+</tr>
+<tr>
+<td><code>snmp2_block</code></td>
+<td><code>70</code>（テンプレートは<code>50</code>）</td>
+<td><code>pandorafsnmp</code>（SNMPv2c）の1回の呼び出しで処理するホスト数</td>
+</tr>
+<tr>
+<td><code>snmp2_interval</code></td>
+<td><code>60</code>（テンプレートは<code>180</code>）</td>
+<td>SNMPv2cチェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>snmp2_retries</code></td>
+<td><code>2</code></td>
+<td>SNMPv2cモジュールの再試行</td>
+</tr>
+<tr>
+<td><code>snmp2_threads</code></td>
+<td><code>10</code>（テンプレートは<code>8</code>）</td>
+<td>SNMPv2cに割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>snmp2_timeout</code></td>
+<td><code>4</code>（テンプレートは<code>5</code>）</td>
+<td>SNMPv2cのタイムアウト、秒</td>
+</tr>
+<tr>
+<td><code>snmp2_verify</code></td>
+<td><code>0</code></td>
+<td>問題のあるSNMPv2cモジュールを検証します</td>
+</tr>
+<tr>
+<td><code>snmp3_block</code></td>
+<td><code>70</code>（テンプレートは<code>50</code>）</td>
+<td><code>pandorafsnmp</code>（SNMPv3）の1回の呼び出しで処理するホスト数</td>
+</tr>
+<tr>
+<td><code>snmp3_interval</code></td>
+<td><code>60</code>（テンプレートは<code>180</code>）</td>
+<td>SNMPv3チェックの間隔、秒</td>
+</tr>
+<tr>
+<td><code>snmp3_retries</code></td>
+<td><code>2</code></td>
+<td>SNMPv3モジュールの再試行</td>
+</tr>
+<tr>
+<td><code>snmp3_threads</code></td>
+<td><code>10</code>（テンプレートは<code>4</code>）</td>
+<td>SNMPv3に割り当てるスレッド</td>
+</tr>
+<tr>
+<td><code>snmp3_timeout</code></td>
+<td><code>4</code>（テンプレートは<code>5</code>）</td>
+<td>SNMPv3のタイムアウト、秒</td>
+</tr>
+<tr>
+<td><code>snmp3_verify</code></td>
+<td><code>0</code></td>
+<td>問題のあるSNMPv3モジュールを検証します</td>
+</tr>
+</tbody>
+</table>
+<p><strong>認証情報と暗号化</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>credential_pass</code></td>
+<td>マシン名</td>
+<td>認証情報ボックスのパスワードを暗号化するパスワード。Webコンソールで定義したものと一致する必要があります</td>
+</tr>
+<tr>
+<td><code>snmp3_seclevel</code></td>
+<td><code>authpriv</code></td>
+<td>SNMPv3のセキュリティレベル：<code>noauth</code>、<code>authnopriv</code>、<code>authpriv</code></td>
+</tr>
+<tr>
+<td><code>snmp3_secname</code></td>
+<td>空</td>
+<td>SNMPv3のセキュリティ名</td>
+</tr>
+<tr>
+<td><code>snmp3_authproto</code></td>
+<td><code>sha</code></td>
+<td>SNMPv3の認証プロトコル：<code>md5</code>または<code>sha</code></td>
+</tr>
+<tr>
+<td><code>snmp3_authpass</code></td>
+<td>空</td>
+<td>SNMPv3の認証パスワード</td>
+</tr>
+<tr>
+<td><code>snmp3_privproto</code></td>
+<td><code>des</code></td>
+<td>SNMPv3のプライバシープロトコル：<code>des</code>または<code>aes</code></td>
+</tr>
+<tr>
+<td><code>snmp3_privpass</code></td>
+<td>空</td>
+<td>SNMPv3のプライバシーパスワード</td>
+</tr>
+<tr>
+<td><code>wmi_credential_encrypt</code></td>
+<td><code>0</code></td>
+<td>WMIモジュールと<code>wmi_auth</code>トークンのパスワードを暗号化します。<code>credential_pass</code>がなければサテライト名を使用します</td>
+</tr>
+<tr>
+<td><code>snmp3_credential_encrypt</code></td>
+<td><code>0</code></td>
+<td>SNMPv3モジュールと<code>snmp3_authpass</code>、<code>snmp3_privpass</code>トークンのパスワードを暗号化します</td>
+</tr>
+</tbody>
+</table>
+<p>認証情報ボックス（<code>credential_box</code>、<code>ssh_credential_box</code>、<code>wmi_credential_box</code>、
+<code>snmp3_credential_box</code>）もリストのディレクティブで、複数行を許します。詳細は
+<a href="#旧形式の認証情報ボックス">旧形式の認証情報ボックス</a>にあります。</p>
+<p><strong>転送と保存</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent_interval</code></td>
+<td><code>300</code></td>
+<td>ポーリングの頻度とは関係なく、何秒ごとにサーバーへデータを送るか</td>
+</tr>
+<tr>
+<td><code>agent_threads</code></td>
+<td><code>1</code>（テンプレートは<code>4</code>）</td>
+<td>データのXMLを送るのに使うスレッド</td>
+</tr>
+<tr>
+<td><code>agent_block</code></td>
+<td><code>50</code></td>
+<td>Tentacleクライアントの1回の呼び出しで送るXMLの数</td>
+</tr>
+<tr>
+<td><code>connection_interval</code></td>
+<td><code>300</code></td>
+<td>変更がある場合に、接続のXML（エージェント間のリンクのマップ）を何秒ごとにサーバーへ送るか</td>
+</tr>
+<tr>
+<td><code>agent_conf_dir</code></td>
+<td><code>/etc/pandora/conf</code>（内部値では<code>./conf</code>）</td>
+<td>各エージェントの設定ファイルを作成し保存するディレクトリ</td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td><code>Servers</code>（内部値では空）</td>
+<td>サテライトが作成するエージェントの既定グループ。Webコンソールに存在する必要があります</td>
+</tr>
+<tr>
+<td><code>xml_buffer</code></td>
+<td><code>0</code></td>
+<td><code>1</code>の場合、送信できなかったXMLを保存して後で再試行します</td>
+</tr>
+<tr>
+<td><code>temporal</code></td>
+<td><code>/tmp</code></td>
+<td>XMLを作成する一時ディレクトリ</td>
+</tr>
+<tr>
+<td><code>temporal_min_size</code></td>
+<td><code>1</code>（テンプレートは<code>1024</code>）</td>
+<td>一時パーティションの最小空き容量（メガバイト）。この値を下回るとパケットを生成しなくなります</td>
+</tr>
+<tr>
+<td><code>startup_delay</code></td>
+<td><code>30</code>（テンプレートは<code>60</code>）</td>
+<td>最初のデータ送信までの待ち時間、秒</td>
+</tr>
+<tr>
+<td><code>tentacle_client</code></td>
+<td><code>/usr/bin/tentacle_client</code></td>
+<td>Tentacleクライアントへのフルパス</td>
+</tr>
+<tr>
+<td><code>timeout_bin</code></td>
+<td>空</td>
+<td>定義すると、Tentacleクライアントの呼び出しの前に<code>timeout</code>プログラム（通常は<code>/usr/bin/timeout</code>）を付けます</td>
+</tr>
+<tr>
+<td><code>timeout_seconds</code></td>
+<td><code>10</code></td>
+<td><code>timeout</code>プログラムの期限、秒。<code>timeout_bin</code>が必要です</td>
+</tr>
+</tbody>
+</table>
+<p><strong>プロキシ</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>proxy_traps_to</code></td>
+<td>空</td>
+<td>受信したSNMPトラップを<code>IP[:ポート]</code>に転送します。既定のポートは<code>162</code></td>
+</tr>
+<tr>
+<td><code>proxy_traps_from</code></td>
+<td><code>0.0.0.0:162</code></td>
+<td>SNMPトラップを受信するローカルのアドレスとポート</td>
+</tr>
+<tr>
+<td><code>proxy_tentacle_from</code></td>
+<td><code>0.0.0.0:41121</code></td>
+<td>ローカルのTentacleサーバーが受信したデータを<code>IP[:ポート]</code>から転送します</td>
+</tr>
+<tr>
+<td><code>proxy_tentacle_to</code></td>
+<td>空</td>
+<td>受信したTentacleクライアントの要求を<code>IP[:ポート]</code>に転送します。既定のポートは<code>41121</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>リバースSSHトンネルとコレクション</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reverse_ssh_config</code></td>
+<td><code>/etc/pandora/reverse_ssh_config</code></td>
+<td>サテライトがリバースSSHトンネルの設定と鍵を保存するディレクトリ</td>
+</tr>
+<tr>
+<td><code>reverse_ssh_interval</code></td>
+<td><code>15</code></td>
+<td>サテライトがリバーストンネルの状態を何秒ごとに確認するか</td>
+</tr>
+<tr>
+<td><code>collection_dir</code></td>
+<td><code>agent_conf_dir</code>から派生</td>
+<td>Webコンソールが割り当てたコレクションをサテライトが展開するディレクトリ</td>
+</tr>
+</tbody>
+</table>
+<p><strong>コンソールからのDiscoveryと認証情報ボックス</strong></p>
+<table>
+<thead>
+<tr>
+<th>パラメーター</th>
+<th>既定値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>private_conf_dir</code></td>
+<td><code>/etc/pandora/private/</code></td>
+<td>サテライトのアイデンティティと暗号化鍵のディレクトリ。存在しなければ権限<code>0700</code>で作成され、複数のサテライトで共有できます：各ファイルはその<code>server_name</code>のMD5を持ちます</td>
+</tr>
+<tr>
+<td><code>autogenerate_encryption_keys</code></td>
+<td><code>1</code></td>
+<td><code>1</code>の場合、サテライトは4096ビットのRSA鍵ペアと365日間有効な自己署名X.509証明書を、欠けているか、無効か、期限切れのときに作成します。有効で期限内のペアは上書きされません</td>
+</tr>
+<tr>
+<td><code>encryption_private_key</code></td>
+<td>空</td>
+<td>RSA秘密鍵のパスを手動で指定（PKCS#8 PEM、2048ビット以上）。<code>autogenerate_encryption_keys 0</code>のときのみ使います</td>
+</tr>
+<tr>
+<td><code>encryption_public_key</code></td>
+<td>空</td>
+<td>X.509証明書のパスを手動で指定。<code>autogenerate_encryption_keys 0</code>のときのみ使います。その公開鍵は秘密鍵と一致し、有効期限は未来でなければなりません</td>
+</tr>
+<tr>
+<td><code>discovery_dir</code></td>
+<td><code>&lt;agent_conf_dir&gt;/../satellite_discovery</code></td>
+<td>Discoveryタスクのキャッシュのベースディレクトリ。各サテライトは<code>&lt;discovery_dir&gt;/satellites/&lt;md5(server_name)&gt;/</code>に、<code>tasks/</code>、<code>packages/</code>、<code>work/</code>、<code>schedule.json</code>を書き込みます</td>
+</tr>
+<tr>
+<td><code>incomingdir_discovery</code></td>
+<td><code>/var/spool/pandora/data_in</code></td>
+<td>Discoveryタスクの実行時に<code>__incomingDir__</code>マクロを置き換える値</td>
+</tr>
+<tr>
+<td><code>credbox_dir</code></td>
+<td><code>&lt;agent_conf_dir&gt;/../satellite_credbox</code></td>
+<td>認証情報ボックスのキャッシュのベースディレクトリ。各サテライトは<code>&lt;credbox_dir&gt;/satellites/&lt;md5(server_name)&gt;/</code>に自身の<code>.credlist</code>と<code>.credbox</code>を書きます</td>
+</tr>
+</tbody>
+</table>
+<p>これらのトークンのほかに、プログラムは実務上手で編集しないいくつかの内部値を
+扱います：発見したエージェントの自動的な名前、送信の内部遅延、コレクションを
+展開するモード、<code>unzip</code>バイナリのパス、製品ライセンスです。これらはインストール
+時とWebコンソールから管理され、ファイル内で触れるべき設定には含まれません。</p>
+<div class="admonition note">
+<p class="admonition-title">プロキシはエージェントの設定に触れません</p>
+<p><code>proxy_tentacle_to</code>は転送です：サテライトは届いたTentacle接続を待ち受け、
+送信先アドレスに渡します。どのエージェントの設定も読み書きしないので、
+リモート設定と競合しません：サテライトのエージェントの設定はサテライトに
+あり、EndPointの設定はEndPointにあります。</p>
+<p>一方、名前には注意してください。サーバーは受け取ったXMLを処理するときに
+エージェントを名前で識別するので、そのマシンにすでにサテライトのエージェント
+があり、その上に同じ名前のEndPointを作ると、エージェントは2つになりません：
+両側からデータを受け取りモジュールを混ぜる<strong>1つだけ</strong>のエージェントに
+なります。そのカードには2つの設定が別々に表示されます（EndPointのリモート
+設定とサテライトのリモート設定）が、エージェントは同じものです。</p>
+</div>
+<h2 id="サテライトサーバーでのエージェント作成">サテライトサーバーでのエージェント作成<a class="headerlink" href="#サテライトサーバーでのエージェント作成" title="Permanent link">¶</a></h2>
+<p>サテライトのエージェントは<code>agent_conf_dir</code>ディレクトリ内の設定ファイルです。
+そこに至る道は4つあり、道を正しく選べば後々、とくに削除のときに面倒を避けられ
+ます：</p>
+<ul>
+<li><strong>Webコンソールから。</strong> サテライトがエージェントを作ってくれます。サテライトが
+  すでに動作しているときに最も楽な方法です。</li>
+<li><strong>Recon Task。</strong> サテライトがネットワークを探索し、見つけたものを登録します。</li>
+<li><strong>ホストファイル。</strong> 自分で渡すアドレスのリストです。</li>
+<li><strong>手動での追加。</strong> <code>.conf</code>ファイルを手で書きます。</li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">モジュールのないエージェントは無視されます</p>
+<p>エージェントの設定ファイルにモジュールが1つも含まれていない場合、サテライトは
+それを無視します（後述する<code>forced_add</code>が<code>1</code>の場合を除く）：チェックするものが
+何もないエージェントはXMLを生成せず、監視にも現れません。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">強制追加（<code>forced_add</code>）</p>
+<p>トークン<code>forced_add</code>はホストの登録方法を決めます。<code>1</code>の場合、コンソール
+（<code>add_host</code>）やホストファイルから来たホストは、pingに応答しなくても常に
+作成され、モジュールのないエージェントも保持されます。<code>0</code>の場合、作成される
+にはpingに応答する必要があり、モジュールのないエージェントは無視されます。
+新規インストールでは有効になっていることが多いですが、アップグレードでは
+無効になっていることがあるので、確認しておくとよいでしょう。Recon Taskによる
+検出には介入しません：そこではスキャンが見つけたものが優先されます。
+<a href="#パラメーターリファレンス">パラメーターリファレンス</a>にあります。</p>
+</div>
+<h3 id="webコンソールから">Webコンソールから<a class="headerlink" href="#webコンソールから" title="Permanent link">¶</a></h3>
+<p>リモート設定が有効であれば、Webコンソールがエージェントを作ってくれます：
+ファイルに触る必要はありません。エージェント管理のビューからも、サテライト自体の
+ビューからも行えます。</p>
+<p>3つの経路のどれであっても、下の仕組みは同じです：コンソールはエージェントの
+ファイルを直接作成しません。サテライトの設定に<code>add_host &lt;ip&gt; &lt;名前&gt;</code>の行を追加
+し、サテライト自身が次のサイクルでエージェントの<code>.conf</code>ファイルをサテライトの
+<code>/etc/pandora/conf</code>に作成します。</p>
+<h4 id="エージェント管理">エージェント管理<a class="headerlink" href="#エージェント管理" title="Permanent link">¶</a></h4>
+<p>直接の道は<strong>管理 → リソース → エージェント管理</strong>です。このビューで
+<strong>サテライトエージェントを作成</strong>ボタンが<strong>サテライトにエージェントを追加</strong>フォーム
+を開き、4つのデータを求めます：<strong>エージェントのアドレス</strong>、<strong>名前</strong>、
+<strong>グループ</strong>、割り当て先の<strong>サテライトサーバー</strong>です。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-crear-agente-desde-gestionar-agentes.png" data-desc-position="bottom"><img alt="サテライトにエージェントを追加フォーム。アドレス、名前、グループ、サテライトサーバーの各フィールド" src="../../../assets/img/parte-06/satelite-crear-agente-desde-gestionar-agentes.png"></a></p>
+<p>保存すると、サテライトは次のサイクルでエージェントを作成し、データの送信を
+始めます。</p>
+<h4 id="サテライトの管理">サテライトの管理<a class="headerlink" href="#サテライトの管理" title="Permanent link">¶</a></h4>
+<p>メニュー<strong>管理 → サーバー → サテライトサーバーの管理</strong>はサテライトを一覧
+表示し、それぞれについてコレクション、リモート設定、エージェント管理への
+アクセスを与えます：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-gestion-satelites.png" data-desc-position="bottom"><img alt="サテライトサーバーの一覧。状態、バージョン、各サーバーの操作" src="../../../assets/img/parte-06/satelite-gestion-satelites.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-gestion-agentes-satelite.png" data-desc-position="bottom"><img alt="サテライトに新しいエージェントを追加するダイアログ。アドレスと名前のフィールド" src="../../../assets/img/parte-06/satelite-gestion-agentes-satelite.png"></a></p>
+<p>エージェント管理の画面では、エージェントの作成、情報の照会、削除、無効化が
+できます：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-gestion-agentes.png" data-desc-position="bottom"><img alt="コンソールからのサテライトのエージェント管理" src="../../../assets/img/parte-06/satelite-gestion-agentes.png"></a></p>
+<div class="admonition tip">
+<p class="admonition-title">表示されるのは名前で、別名ではありません</p>
+<p>サテライトのエージェント一覧は、エージェントの別名ではなく名前を使います。</p>
+</div>
+<p>エージェントがあるサテライトに属し、リモート設定が有効であれば、エージェント
+管理にその設定ファイルを編集・削除するための新しいセクションが現れます：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-configuracion-agente.png" data-desc-position="bottom"><img alt="サテライトエージェントのリモート設定ファイル" src="../../../assets/img/parte-06/satelite-configuracion-agente.png"></a></p>
+<h4 id="既存のエージェントから">既存のエージェントから<a class="headerlink" href="#既存のエージェントから" title="Permanent link">¶</a></h4>
+<p>既存のPandora FMSエージェント（リモートでもローカルでも）からサテライトの
+エージェントを作成し、監視を分岐させて2つの異なる地点からモジュールを実行する
+こともできます。そのエージェントの編集で、まだサテライトのエージェントが割り
+当てられていなければ、その設定を作成するボタンが表示されます：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-crear-agente-desde-agente.png" data-desc-position="bottom"><img alt="既存のエージェントからサテライトエージェントを作成" src="../../../assets/img/parte-06/satelite-crear-agente-desde-agente.png"></a></p>
+<p>コンソールはエージェントのデータを埋め、追加先のサテライトサーバーと、その
+サテライトが使うIPアドレスを選べるようにします。この処理はサテライトの設定
+ファイルを作成し、その設定にホストを1つ追加します。データは作成元のエージェ
+ントに報告されます。</p>
+<h3 id="recon-task">Recon Task<a class="headerlink" href="#recon-task" title="Permanent link">¶</a></h3>
+<p>最も使われる方法です：サテライトにどのレンジをどのプロトコルで探索するかを
+伝えると、サテライトが機器を発見しエージェントを作成します。関与するパラメー
+ターは次のとおりです：</p>
+<ul>
+<li><code>recon_enabled</code>：検出を有効にするには<code>1</code>。</li>
+<li><code>recon_mode</code>：プロトコルをカンマ区切りで（<code>icmp</code>、<code>snmp</code>、<code>wmi</code>）。</li>
+<li><code>recon_task</code>：探索するネットワーク、カンマ区切りでスラッシュ表記。</li>
+<li><code>recon_community</code>：試すSNMPコミュニティ、カンマ区切り。</li>
+<li><code>recon_interval</code>：探索を繰り返す間隔、秒。</li>
+<li><code>recon_timing_template</code>：<code>nmap</code>の積極性、1から5。</li>
+</ul>
+<p><code>icmp</code>モードでは、サテライトはホストが応答するかを確認し、レイテンシを測り
+ます。<code>snmp</code>（v1とv2cのみ）ではネットワークインターフェースを探し、その
+トラフィックと動作状態を取り、コミュニティのリストを試して機器の名前と場所を
+得ます。<code>wmi</code>ではCPU負荷、メモリ、利用可能なすべてのディスクについて同じことを
+します。SNMPv3には探索を使いません。得るものが何もないからです：認証情報は
+別に設定します（<a href="#snmpv3">SNMPv3</a>で説明します）。</p>
+<p>例のネットワークに対する探索タスクの例：</p>
+<div class="highlight"><pre><span></span><code><span class="na">recon_community public</span>
+<span class="na">recon_enabled 1</span>
+<span class="na">recon_interval 604800</span>
+<span class="na">recon_mode icmp,snmp,wmi</span>
+<span class="na">recon_task 192.168.10.0/24</span>
+<span class="na">recon_timing_template 3</span>
+</code></pre></div>
+<p>保存したら、サテライトを起動または再起動すると探索が始まります。見つかった
+エージェントは、最初のXMLを送った時点でエージェントのビューに現れます。</p>
+<h3 id="ホストファイル">ホストファイル<a class="headerlink" href="#ホストファイル" title="Permanent link">¶</a></h3>
+<p>探索の補完、あるいはどのアドレスが欲しいかを正確に知っているときの代替手段
+です。<code>host_file</code>の行をコメント解除してファイルを指します：</p>
+<div class="highlight"><pre><span></span><code><span class="na">host_file /etc/pandora/satellite_hosts.txt</span>
+</code></pre></div>
+<p>ファイルには1行に1アドレスを書きます。任意で、アドレスの後ろにスペース区切りで
+エージェントを作成する名前を書けます。名前を書いた場合、エージェントはその名前
+で作成され、モジュールにはそのアドレスを使います：</p>
+<div class="highlight"><pre><span></span><code>192.168.10.5 Server5
+192.168.10.6 Server6
+192.168.10.7 Server7
+</code></pre></div>
+<p><code>forced_add</code>が<code>1</code>でない限り、エージェントが作成されるにはアドレスが<code>fping</code>に
+応答する必要があります。ファイルの読み込みは<code>recon_interval</code>秒ごとに行われます。</p>
+<div class="admonition note">
+<p class="admonition-title">Windowsでのパス</p>
+<p>Windowsでは、ホストファイルのパスを引用符<strong>なし</strong>で書きます。</p>
+</div>
+<h3 id="手動での追加">手動での追加<a class="headerlink" href="#手動での追加" title="Permanent link">¶</a></h3>
+<p>直接の道です：エージェントの<code>.conf</code>ファイルを設定ディレクトリ（既定は
+<code>/etc/pandora/conf</code>）に手で作成します。基本のフィールドは：</p>
+<ul>
+<li><code>agent_name</code>：エージェントの名前。</li>
+<li><code>agent_alias</code>：エージェントの別名。</li>
+<li><code>address</code>：監視する要素のIPアドレス。</li>
+<li><code>group</code>：エージェントを割り当てるグループ。</li>
+<li><code>gis_exec</code>：位置情報のスクリプト、任意。使う場合は、サテライトの
+  <code>general_gis_exec</code>が提供する場所を上書きします。</li>
+</ul>
+<p>続けてモジュールを追加します。ファイルの例：</p>
+<div class="highlight"><pre><span></span><code><span class="na">agent_name Example</span>
+<span class="na">agent_alias This is an example</span>
+<span class="na">address 192.168.10.20</span>
+<span class="na">group Servers</span>
+
+<span class="na">module_begin</span>
+<span class="na">module_name Ping</span>
+<span class="na">module_ping 192.168.10.20</span>
+<span class="na">module_end</span>
+
+<span class="na">module_begin</span>
+<span class="na">module_name Latency</span>
+<span class="na">module_latency 192.168.10.20</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<h2 id="エージェントの削除">エージェントの削除<a class="headerlink" href="#エージェントの削除" title="Permanent link">¶</a></h2>
+<p>サテライトのエージェントは同時に2か所に存在します：サテライトサーバーの設定
+ファイルとして、そしてPandora FMSのデータベースのエージェントとしてです。完全に
+削除するには両方から外す必要があります。片方を残すと、もう片方でエージェントは
+生き続けます：ファイルがあればサテライトは機器のポーリングとデータ送信を続け、
+ファイルがなくてもデータベースにエージェントがあれば、新しいデータのない孤児の
+エージェントがコンソールに残ります。順序は常に同じです：まずサテライト、次に
+コンソールです。</p>
+<div class="admonition warning">
+<p class="admonition-title">削除前のバックアップ</p>
+<p>何か手を付ける前に、フォルダーとそのファイルをバックアップしてください。
+エージェントの削除はWebコンソールから取り消せません。</p>
+</div>
+<h3 id="webコンソールから_1">Webコンソールから<a class="headerlink" href="#webコンソールから_1" title="Permanent link">¶</a></h3>
+<p>推奨される道です。<strong>管理 → サーバー → サテライトサーバーの管理</strong>で、その
+サテライトのエージェント管理に入り、エージェントのごみ箱ボタンを押します：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-eliminar-agente-desde-consola.png" data-desc-position="bottom"><img alt="サテライトのエージェント管理からのエージェントの削除" src="../../../assets/img/parte-06/satelite-eliminar-agente-desde-consola.png"></a></p>
+<p>コンソールはサテライトの設定に<code>delete_host &lt;エージェント&gt;</code>ディレクティブを
+追加し、次の間隔でサテライトはそのエージェントの設定ファイルを削除して送信を
+やめます。それが済んだら、<strong>管理 → リソース → エージェント管理</strong>から
+エージェントを削除できます。</p>
+<p>Webコンソールからのサテライトのエージェントの一括削除の手順は
+<a href="../../parte-12/12.10-operaciones-masivas/">一括操作</a>にあります。</p>
+<h3 id="手作業で">手作業で<a class="headerlink" href="#手作業で" title="Permanent link">¶</a></h3>
+<p>サテライトの<code>/etc/pandora/conf</code>にあるエージェントの<code>.conf</code>ファイルを削除し、
+その後Webコンソールでエージェントを削除します。</p>
+<h3 id="ホストファイル_1">ホストファイル<a class="headerlink" href="#ホストファイル_1" title="Permanent link">¶</a></h3>
+<p>削除するアドレスの行を<code>satellite_hosts.txt</code>から外し、サテライトの
+<code>/etc/pandora/conf</code>にあるその<code>.conf</code>を削除し、Webコンソールでエージェントを
+削除します。</p>
+<h3 id="recon-task_1">Recon Task<a class="headerlink" href="#recon-task_1" title="Permanent link">¶</a></h3>
+<p>サテライトのファイルで探索タスクを解除し、サテライトの<code>/etc/pandora/conf</code>に
+作成された<code>.conf</code>を削除し、Webコンソールでエージェントを削除します。Recon Task
+は使い続けたいがその機器を再登録させたくない場合は、そのアドレスを
+<code>agents_blacklist_icmp</code>に追加します（CIDR表記とカンマ区切りの複数エントリーを
+許します）：探索はその機器にICMPモジュールを追加しなくなり、他のモジュールも
+残らなければサテライトはその機器を無視します。</p>
+<div class="admonition example">
+<p class="admonition-title">192.168.10.0/24で発見されたエージェントの削除</p>
+<p>スイッチ<code>192.168.10.2</code>は、<code>192.168.10.0/24</code>に対する探索タスクが発見した
+ものです。<strong>管理 → サーバー → サテライトサーバーの管理</strong>で、サテライト
+のエージェント管理に入り、<code>192.168.10.2</code>のごみ箱を押します：コンソールは
+設定に<code>delete_host 192.168.10.2</code>を追加し、次の間隔でサテライトはその
+<code>.conf</code>を削除して送信をやめます。その後で<strong>管理 → リソース → エージェント管理</strong>でエージェントを削除します。さらに再び現れてほしくない
+場合は、そのアドレスを<code>agents_blacklist_icmp</code>に追加します。</p>
+</div>
+<h2 id="サテライトサーバーのモジュール">サテライトサーバーのモジュール<a class="headerlink" href="#サテライトサーバーのモジュール" title="Permanent link">¶</a></h2>
+<p>サテライトが機器の発見時に自分で生成するモジュールのほかに、ICMP、TCP、SNMP、
+WMI、SSH、実行、プラグインの任意のチェックを手で追加できます。エージェントの
+設定ファイルの構文はEndPointのローカルモジュールのものとほぼ同じなので、
+<code>module_*</code>を書いたことがある人ならすぐに馴染めます。</p>
+<p>Webコンソールは、エージェントがリモート設定のあるサテライトに属するときに
+固有のモジュールタイプを提供します：<strong>Satellite ICMP module</strong>、
+<strong>Satellite SNMP module</strong>、<strong>Satellite WMI module</strong>、<strong>Satellite SSH module</strong>、
+<strong>Satellite Exec module</strong>、<strong>Satellite TCP module</strong>です。</p>
+<div class="admonition note">
+<p class="admonition-title">認証情報</p>
+<p>公開鍵と秘密鍵による認証でない限り、SSH、WMI、SNMPv3のモジュールには
+ユーザーとパスワードが必要です。それらは暗号化された認証情報ボックスに
+登録します：サテライトのファイルの旧形式のものか、マネージャーで作成して
+サテライトに割り当てたものです。前者は後述する
+<a href="#旧形式の認証情報ボックス">旧形式の認証情報ボックス</a>、後者は
+<a href="#コンソールからの認証情報ボックス">コンソールからの認証情報ボックス</a>で
+説明します。</p>
+</div>
+<h3 id="サテライトモジュールの作成">サテライトモジュールの作成<a class="headerlink" href="#サテライトモジュールの作成" title="Permanent link">¶</a></h3>
+<p>サテライトのエージェントにモジュールを追加する方法は2つあります：Webコンソール
+から（コンソールが書いてくれます）、またはエージェントの設定ファイルに直接
+ブロックを手で書く方法です。</p>
+<h4 id="コンソールからの-satellite-タイプのモジュール">コンソールからの Satellite タイプのモジュール<a class="headerlink" href="#コンソールからの-satellite-タイプのモジュール" title="Permanent link">¶</a></h4>
+<p>コンソールでは構文を知っている必要はありません：モジュールタイプを選んで
+フォームを埋めます。タイプごとに求めるデータが異なります。たとえばSNMPは宛先
+アドレス、ポート、OID、バージョン、コミュニティ（またはSNMPv3の認証情報）を
+求め、TCPはアドレスとポートだけで済みます。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-crear-modulo-desde-consola.png" data-desc-position="bottom"><img alt="コンソールからの Satellite タイプのモジュール" src="../../../assets/img/parte-06/satelite-crear-modulo-desde-consola.png"></a></p>
+<p>コンソールがその裏でしているのは、サテライトのエージェントの設定に相当する
+ブロックを書くことです。保存前にフォームの<strong>構成データを表示</strong>ボタンで、書か
+れるとおりのブロックを展開して見られます。</p>
+<p>例：<code>192.168.10.1</code>のインターフェースの状態をチェックするSNMPモジュールで、OIDは
+<code>.1.3.6.1.2.1.2.2.1.8.3</code>、コミュニティは<code>public</code>。保存するとコンソールはそれを
+エージェントの設定に書き込み、サテライトは次のサイクルで実行します。</p>
+<h4 id="設定ファイルから">設定ファイルから<a class="headerlink" href="#設定ファイルから" title="Permanent link">¶</a></h4>
+<p>もう1つの道は、ローカルモジュールと同じように、モジュールのブロックをサテライト
+上のエージェントの設定ファイルに直接書くことです。すべてをファイルにまとめたい
+ときや、モジュールがコンソールのフォームに収まらないときの道です。次の節では
+各タイプの書き方を見ます：ICMPとTCP、WMI、SNMPv1とSNMPv2、SNMPv3、SSH、実行、
+プラグイン、そして最後に認証情報ボックスです。</p>
+<h3 id="icmpとtcp">ICMPとTCP<a class="headerlink" href="#icmpとtcp" title="Permanent link">¶</a></h3>
+<p>疎通は<code>module_ping</code>で、レイテンシは<code>module_latency</code>で確認します。TCPポートは
+<code>module_tcp</code>と<code>module_port</code>で確認します：</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name Ping</span>
+<span class="na">module_type generic_data</span>
+<span class="na">module_ping 192.168.10.20</span>
+<span class="na">module_end</span>
+
+<span class="na">module_begin</span>
+<span class="na">module_name Port 80</span>
+<span class="na">module_type generic_proc</span>
+<span class="na">module_tcp 192.168.10.20</span>
+<span class="na">module_port 80</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<h3 id="wmi">WMI<a class="headerlink" href="#wmi" title="Permanent link">¶</a></h3>
+<p>Windowsにはすぐに使える3つのモジュールがあります：CPU使用率には<code>module_wmicpu</code>、
+空きメモリには<code>module_wmimem</code>、汎用クエリには<code>module_wmi</code>と<code>module_wmiquery</code>
+です：</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name CPU</span>
+<span class="na">module_type generic_data</span>
+<span class="na">module_wmicpu 192.168.10.30</span>
+<span class="na">module_wmiauth &lt;ユーザー&gt;%&lt;パスワード&gt;</span>
+<span class="na">module_end</span>
+
+<span class="na">module_begin</span>
+<span class="na">module_name FreeMemory</span>
+<span class="na">module_type generic_data</span>
+<span class="na">module_wmimem 192.168.10.30</span>
+<span class="na">module_wmiauth &lt;ユーザー&gt;%&lt;パスワード&gt;</span>
+<span class="na">module_end</span>
+
+<span class="na">module_begin</span>
+<span class="na">module_name GenericWMI</span>
+<span class="na">module_type generic_data_string</span>
+<span class="na">module_wmi 192.168.10.30</span>
+<span class="na">module_wmiquery SELECT Name FROM Win32_ComputerSystem</span>
+<span class="na">module_wmiauth &lt;ユーザー&gt;%&lt;パスワード&gt;</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<p>モジュールの認証情報はWMIの認証情報ボックス（<code>wmi_credential_box</code>）に置き換え
+られます。また、WindowsでリモートWMIクエリを動かすには、
+<a href="#インストールと起動">インストールと起動</a>で述べたことを思い出してください：
+サテライトのサービスは管理者のアカウントで実行する必要があります。</p>
+<h3 id="snmpv1とsnmpv2">SNMPv1とSNMPv2<a class="headerlink" href="#snmpv1とsnmpv2" title="Permanent link">¶</a></h3>
+<div class="admonition warning">
+<p class="admonition-title">OIDは点で始まります</p>
+<p>OIDが点で始まること（<code>.1.3.6.1...</code>）を確認してください。そうでなければ
+SNMPモジュールは動作しません。</p>
+</div>
+<p>SNMPモジュールはアドレスに<code>module_snmp</code>、識別子に<code>module_oid</code>、コミュニティに
+<code>module_community</code>を使います。サテライトは各ネットワークインターフェースを自動で
+検出し、実際の説明的な名前がモジュールの名前として現れます：</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name if eth1 OperStatus</span>
+<span class="na">module_type generic_data_string</span>
+<span class="na">module_snmp 192.168.10.1</span>
+<span class="na">module_oid .1.3.6.1.2.1.2.2.1.8.3</span>
+<span class="na">module_community public</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<p>SNMPv2cまたはSNMPv1を強制するには、対応する行を追加します：</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_version 2c</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="na">module_version 1</span>
+</code></pre></div>
+<p>たとえば、サテライトがインターフェースの実際の名前とともに自動で取り出す、
+インターフェースの出力トラフィック：</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name if eth0 OutOctets</span>
+<span class="na">module_type generic_data_inc</span>
+<span class="na">module_snmp 192.168.10.1</span>
+<span class="na">module_oid .1.3.6.1.2.1.2.2.1.16.2</span>
+<span class="na">module_community public</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<h3 id="snmpv3">SNMPv3<a class="headerlink" href="#snmpv3" title="Permanent link">¶</a></h3>
+<p>SNMPv3モジュールでは<code>module_version 3</code>を設定し、モジュール固有のセキュリティ
+データを指定します：</p>
+<ul>
+<li><code>module_seclevel</code>：セキュリティレベル（<code>noauth</code>、<code>authnopriv</code>、<code>authpriv</code>）。</li>
+<li><code>module_secname</code>：セキュリティ名。</li>
+<li><code>module_authproto</code>：認証プロトコル（<code>md5</code>または<code>sha</code>）。</li>
+<li><code>module_authpass</code>：認証キー。</li>
+<li><code>module_privproto</code>：プライバシープロトコル（<code>des</code>または<code>aes</code>）。</li>
+<li><code>module_privpass</code>：プライバシーキー。レベルが要求する場合に使います。</li>
+</ul>
+<p>3つのレベルを低いものから順に：</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name snmp_noauth</span>
+<span class="na">module_type generic_data_string</span>
+<span class="na">module_snmp 192.168.10.1</span>
+<span class="na">module_version 3</span>
+<span class="na">module_oid .1.3.6.1.2.1.1.1.0</span>
+<span class="na">module_seclevel noauth</span>
+<span class="na">module_secname snmpuser</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name snmp_authnopriv</span>
+<span class="na">module_type generic_data_string</span>
+<span class="na">module_snmp 192.168.10.1</span>
+<span class="na">module_version 3</span>
+<span class="na">module_oid .1.3.6.1.2.1.1.2.0</span>
+<span class="na">module_seclevel authnopriv</span>
+<span class="na">module_secname snmpuser</span>
+<span class="na">module_authproto md5</span>
+<span class="na">module_authpass &lt;パスワード&gt;</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name snmp_authpriv</span>
+<span class="na">module_type generic_data_string</span>
+<span class="na">module_snmp 192.168.10.1</span>
+<span class="na">module_version 3</span>
+<span class="na">module_oid .1.3.6.1.2.1.1.2.0</span>
+<span class="na">module_seclevel authpriv</span>
+<span class="na">module_secname snmpuser</span>
+<span class="na">module_authproto sha</span>
+<span class="na">module_authpass &lt;パスワード&gt;</span>
+<span class="na">module_privproto aes</span>
+<span class="na">module_privpass &lt;パスワード&gt;</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<p>複数のモジュールが同じSNMPv3設定を共有する場合は、モジュールの宣言から外に
+出してエージェント自身、さらには複数のエージェントが共有するならサテライトの
+ファイルに出すこともできます：</p>
+<div class="highlight"><pre><span></span><code><span class="na">agent_name snmp</span>
+<span class="na">address 192.168.10.1</span>
+
+<span class="na">seclevel authpriv</span>
+<span class="na">secname snmpuser</span>
+<span class="na">authproto md5</span>
+<span class="na">authpass &lt;パスワード&gt;</span>
+<span class="na">privproto des</span>
+<span class="na">privpass &lt;パスワード&gt;</span>
+
+<span class="na">module_begin</span>
+<span class="na">module_name snmp_authpriv_1</span>
+<span class="na">module_type generic_data_string</span>
+<span class="na">module_snmp</span>
+<span class="na">module_version 3</span>
+<span class="na">module_oid .1.3.6.1.2.1.1.1.0</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<p>グローバルな規模では、サテライトのファイルの<code>snmp3_seclevel</code>、
+<code>snmp3_secname</code>、<code>snmp3_authproto</code>、<code>snmp3_authpass</code>、<code>snmp3_privproto</code>、
+<code>snmp3_privpass</code>トークンが、すべてのエージェントに対して同じ役割を果たします。
+SNMPv3モジュールが固有の認証情報を持たず、そのIPアドレスがある
+<code>snmp3_credential_box</code>のネットワークと一致する場合はそのボックスを使い、そうで
+なければグローバルのトークンを使います。</p>
+<h3 id="ssh">SSH<a class="headerlink" href="#ssh" title="Permanent link">¶</a></h3>
+<p>サテライトはSSHでリモートの機器に接続し、そこでコマンドを実行します。宛先
+アドレスは<code>module_ssh</code>に、コマンドは<code>module_command</code>に書きます：</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name GenericSSH</span>
+<span class="na">module_type generic_data</span>
+<span class="na">module_ssh 192.168.10.40</span>
+<span class="na">module_command ls /tmp | wc -l</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">WindowsのサテライトでのSSH</p>
+<p>WindowsにインストールしたサテライトサーバーでのSSHクエリは、まだ実装中
+です。</p>
+</div>
+<h3 id="リモート実行">リモート実行<a class="headerlink" href="#リモート実行" title="Permanent link">¶</a></h3>
+<p>ここではコマンドやスクリプトは<strong>サテライトのマシン自体で</strong>実行され、リモート
+の機器では実行されません。<code>module_exec</code>で宣言します。スクリプトはサテライトに
+配布され、アクセス可能である必要があり、リモートの機器に届く必要がある場合は
+自分で接続します。<code>module_exec</code>を使いすぎるとサテライトの性能が落ちます。</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_begin</span>
+<span class="na">module_name Sample_Remote_Exec</span>
+<span class="na">module_type generic_data</span>
+<span class="na">module_exec /usr/share/test/test.sh 192.168.10.50</span>
+<span class="na">module_min_warning 90</span>
+<span class="na">module_min_critical 95</span>
+<span class="na">module_end</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">スクリプトはコレクションで届けられます</p>
+<p>各サテライトに手でコピーする必要はありません：<strong>サテライトサーバーの
+コレクション</strong>でPandora FMSサーバーから配布できます。サテライトはそれを
+ダウンロードし、展開してそのフォルダーを<code>PATH</code>に追加するので、スクリプトは
+名前で利用できます。<a href="../../parte-2/2.9-colecciones/#サテライトサーバー上のコレクション">サテライトサーバーの
+コレクション</a>
+を参照してください。</p>
+</div>
+<h3 id="プラグイン">プラグイン<a class="headerlink" href="#プラグイン" title="Permanent link">¶</a></h3>
+<p>プラグインは<code>module_plugin</code>で宣言し、実行モジュールと同じく<strong>サテライトのマシン
+で</strong>動きます：リモートの機器に接続するのはプラグイン自身です。その代わり、単な
+るコマンドよりはるかに柔軟です。</p>
+<div class="highlight"><pre><span></span><code><span class="na">module_plugin /usr/share/pandora/remote_advanced_checks.sh 192.168.10.1</span>
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">プラグインはコレクションで届けられます</p>
+<p>実行スクリプトと同じく、プラグインも<strong>サテライトサーバーのコレクション</strong>で
+Pandora FMSサーバーから配布できます：サテライトはそれを展開してその
+フォルダーを<code>PATH</code>に追加するので、名前で利用できます。<a href="../../parte-2/2.9-colecciones/#サテライトサーバー上のコレクション">サテライトサーバーの
+コレクション</a>
+を参照してください。</p>
+</div>
+<h3 id="旧形式の認証情報ボックス">旧形式の認証情報ボックス<a class="headerlink" href="#旧形式の認証情報ボックス" title="Permanent link">¶</a></h3>
+<p>SSH、WMI、SNMPv3のモジュールにはユーザーとパスワードが必要です（公開鍵と秘密鍵
+による認証を使う場合を除きます）。サテライトのファイルに手で設定するボックスは、
+次の形式で登録します：</p>
+<div class="highlight"><pre><span></span><code>ネットワーク/マスク,ユーザー,パスワード
+ネットワーク/マスク,ユーザー,[[暗号化されたパスワード]]
+</code></pre></div>
+<p>たとえば：</p>
+<div class="highlight"><pre><span></span><code><span class="na">credential_box 192.168.10.10/32,&lt;ユーザー&gt;,&lt;パスワード1&gt;</span>
+<span class="na">credential_box 192.168.10.0/24,&lt;ユーザー&gt;,&lt;パスワード2&gt;</span>
+</code></pre></div>
+<p>ボックスの検索は最も限定的なマスクから最も緩いものへ進むので、最初に一致した
+ものが優先されます。パスワードはECBモードのBlowfishで暗号化できます。そのため
+には<code>credential_pass</code>が定義されている必要があります。定義されていなければ暗号化
+のパスワードとしてマシン名が使われます。暗号化されたテキストの16進表現は二重
+角括弧で囲みます：</p>
+<div class="highlight"><pre><span></span><code><span class="na">credential_box 192.168.10.0/24,&lt;ユーザー&gt;,[[80b51b60786b3de2]]</span>
+</code></pre></div>
+<p>モジュールのタイプごとにボックスがあります：<code>credential_box</code>（または独自の
+名前を持つ同等品である<code>ssh_credential_box</code>）、<code>wmi_credential_box</code>、
+<code>snmp3_credential_box</code>です。サテライトの設定ファイルで手で編集します（たとえば
+コンソールの<strong>高度なエディタ</strong>から）。暗号化する場合、暗号化のパスワード
+（<code>credential_pass</code>）はサテライトが使うものと一致させる必要があります。</p>
+<p>これらのボックスはそのまま動作し続けます。バージョン806以降は、認証情報ストア
+で作成してサテライトに割り当て、Tentacleで暗号化されて届くボックスと共存します：
+それらは<a href="#コンソールからの認証情報ボックス">コンソールからの認証情報ボックス</a>
+で説明します。両者が同じマスクで一致する場合は新しい方が優先され、旧形式のもの
+は変更されません。</p>
+<div class="admonition warning">
+<p class="admonition-title">サテライトのボックスはマネージャーのボックスではありません</p>
+<p>ファイルの旧形式のボックスと、Pandora FMSの一般的な認証情報マネージャーを
+混同しないでください。ファイルのボックスはサテライト上にあり、<code>credential_pass</code>
+で暗号化されます。マネージャーのボックスはコンソールで作成し、サテライトに
+割り当て、その公開鍵で暗号化されます。一般的なマネージャーは
+<a href="../../parte-2/2.2-gestor-de-credenciales/">認証情報</a>にあります。</p>
+</div>
+<h3 id="コンソールでの動的モジュール">コンソールでの動的モジュール<a class="headerlink" href="#コンソールでの動的モジュール" title="Permanent link">¶</a></h3>
+<p>サテライトの設定が正しければ、Webコンソールはサテライトが発見または作成した
+エージェントのビューを表示します。動的モジュール（サテライトがインターフェース、
+ディスク、CPUを検出したときに生成するもの）は、他のどのモジュールと同じように
+エージェントに現れ、通常のエージェントのモジュールと同じように絞り込み、編集
+できます。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-vista-agentes.png" data-desc-position="bottom"><img alt="サテライトが監視するエージェントのビュー" src="../../../assets/img/parte-06/satelite-vista-agentes.png"></a></p>
+<div class="admonition example">
+<p class="admonition-title">ビューの中の動的モジュール</p>
+<p>サテライトはスイッチ<code>192.168.10.1</code>を発見し、そのエージェントを作成して、
+検出したインターフェースごとに実際のインターフェース名でモジュールを追加
+します。エージェントのビューで、そのエージェントは動的モジュールとともに
+現れ、他のモジュールと同じように編集できます。</p>
+</div>
+<h2 id="サテライトサーバーでのdiscoveryタスクの実行">サテライトサーバーでのDiscoveryタスクの実行<a class="headerlink" href="#サテライトサーバーでのdiscoveryタスクの実行" title="Permanent link">¶</a></h2>
+<p>Applications、Cloud、CustomのDiscoveryタスクは、Discoveryサーバーではなくサテ
+ライトで実行できます。コンソールは<code>data_in</code>にサテライトごとのインデックスと
+タスクごとの定義を公開します。サテライトはTentacleで自分に該当するものをダウン
+ロードし、.discoパッケージを実行して結果を返します。Discoveryサーバーはその結果
+を処理し、タスクがサーバー上で実行された場合と同じようにエージェントとモジュール
+を作成または更新します。ユーザーがDiscoveryで選んで見るものは
+<a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/#サテライトサーバーでの-discovery-タスク">サテライトサーバーでのDiscovery
+タスク</a>
+にあります。</p>
+<h3 id="実行されるものと実行されないもの">実行されるものと実行されないもの<a class="headerlink" href="#実行されるものと実行されないもの" title="Permanent link">¶</a></h3>
+<p>.discoパッケージのタスク（タイプ15）のみです：Applications、Cloud、Custom。
+ホストとデバイスのネットワークスキャン、コンソールタスク、カスタム検出はサテ
+ライトでは実行されません。インデックスの各エントリーはタスクのタイプを持つので、
+サテライトは理解できない種類のものを黙って無視し、形式は古いサテライトを壊さず
+に拡張できます。サテライトに割り当てられたタスクはDiscoveryサーバーでは実行
+されません：サテライトが停止していれば、タスクは待ちます。</p>
+<h3 id="交換ファイル">交換ファイル<a class="headerlink" href="#交換ファイル" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+<th>書き込む側</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data_in/discovery/packages.dlist</code></td>
+<td>パッケージのカタログ：短い名前、バージョン、<code>.disco</code>のMD5。</td>
+<td>コンソール</td>
+</tr>
+<tr>
+<td><code>data_in/discovery/&lt;short_name&gt;.disco</code></td>
+<td>サテライトがダウンロードする圧縮パッケージ。</td>
+<td>コンソール</td>
+</tr>
+<tr>
+<td><code>data_in/discovery_tasks/&lt;md5(server_name)&gt;.dtidx</code></td>
+<td>サテライトのタスクのインデックス。</td>
+<td>コンソール</td>
+</tr>
+<tr>
+<td><code>data_in/discovery_tasks/&lt;md5(short_name)&gt;.&lt;id_task&gt;.dtask</code></td>
+<td>タスクの完全な定義。</td>
+<td>コンソール</td>
+</tr>
+<tr>
+<td><code>data_in/discovery/&lt;md5(server_name)&gt;.&lt;id_task&gt;.&lt;timestamp&gt;.discoverydata</code></td>
+<td>実行の進捗または結果。</td>
+<td>サテライト</td>
+</tr>
+</tbody>
+</table>
+<p>インデックスと定義はサテライトの公開鍵で暗号化されます。インデックスのMD5は
+暗号化済みの<code>.dtask</code>から計算されるので、サテライトは復号せずにキャッシュを検証
+します。サテライトでは、キャッシュは<code>&lt;discovery_dir&gt;/satellites/&lt;md5(server_name)&gt;/</code>
+にあり、<code>tasks/</code>、<code>packages/</code>、<code>work/</code>、<code>schedule.json</code>を持ちます。
+<code>packages.dlist</code>と<code>.disco</code>は暗号化されません。インデックスと定義は暗号化され、
+メモリ内で復号します：インデックスは同期のたびに、定義はタスクを実行するとき
+だけです。</p>
+<h3 id="同期と実行">同期と実行<a class="headerlink" href="#同期と実行" title="Permanent link">¶</a></h3>
+<p>サテライトは<code>server_threshold</code>の各サイクルでインデックスを確認し、暗号化された
+インデックスを保存します。存在しなければ何もせず、通知もしません。新規または
+変更されたタスクごとに、MD5が変わっていればその<code>.dtask</code>をダウンロードし、実行
+するには<code>packages.dlist</code>と不足している<code>.disco</code>をダウンロードします。インデックス
+に現れなくなったタスク、パッケージ、作業ディレクトリを掃除します。タスクを初め
+て見たときは実行し、以降は<code>interval_sweep</code>（サテライトのローカルタイムゾーンで
+の5フィールドの<code>cron</code>式。最後の実行から少なくとも60秒あり、間隔と混ざらない
+こと）、またはインデックスで届いた強制実行を守ります。無効化されたタスクは強制
+しても実行されず、強制されたタスクは設定が完全に揃いパッケージが利用可能になる
+まで待ちます。無効な<code>cron</code>は無視され、タスクのバージョンごとに1回だけ警告され
+ます。Discoveryの同期、認証情報ボックスの同期、アイデンティティの交換は、監視の
+ポーリングとは別の独自のループで動きます。</p>
+<h3 id="結果">結果<a class="headerlink" href="#結果" title="Permanent link">¶</a></h3>
+<p>サテライトは2種類のメッセージを送ります：<strong>進捗</strong>は複数コマンドを持つタスクの
+各パスの後に送られ（パーセントを更新し、監視データを伴うことがあります）、
+<strong>最終結果</strong>は状態、累積された概要、監視データを伴います。ファイル名は
+<code>&lt;md5(server_name)&gt;.&lt;id_task&gt;.&lt;timestamp&gt;.discoverydata</code>で、Discoveryサーバーが
+それを検出して復号し、タスクのパーセントまたは状態を更新し、概要を保存し、タスク
+のグループとオペレーティングシステムでエージェントとモジュールを作成または更新
+します。0から100の状態は進捗です。<code>-1</code>は正常な最終結果、<code>-2</code>はエラーのある最終
+結果で、タスクのエラーアクションを起動します。復号または整合性チェックが失敗
+すると、ファイルは<code>_BADDECRYPT</code>という接尾辞を付けられ、処理されません。</p>
+<div class="admonition example">
+<p class="admonition-title">コンソールが見えないタスク</p>
+<p>Cloudウィザードが、<code>192.168.10.0/24</code>というサテライトがあるネットワークから
+しか到達できないAPIに問い合わせるとします。タスクはそのサテライトに割り
+当てられます。コンソールはその定義とパッケージを公開し、サテライトが実行
+して見つけたエージェントを返し、Discoveryサーバーが他のどのDiscoveryの結果
+とも同じようにそれらを登録します。</p>
+</div>
+<h2 id="コンソールからの認証情報ボックス">コンソールからの認証情報ボックス<a class="headerlink" href="#コンソールからの認証情報ボックス" title="Permanent link">¶</a></h2>
+<p>新しいボックスは<strong>設定 → 認証情報ストア → 認証情報ボックス</strong>
+（<a href="../../parte-2/2.2-gestor-de-credenciales/#認証情報ボックス">認証情報マネージャー</a>）
+で作成し、1つまたは複数のサテライトに割り当てます。バックアップとしてのみ働き
+ます：モジュールが固有の認証情報を持っていればそれが使われ、ボックスには触り
+ません。ファイルの旧形式のボックスも動作し続け、両者が同じマスクで一致するとき
+は新しい方が優先されます。</p>
+<h3 id="サテライトサーバーへの割り当て">サテライトサーバーへの割り当て<a class="headerlink" href="#サテライトサーバーへの割り当て" title="Permanent link">¶</a></h3>
+<p>サテライトのカードにある<strong>認証情報ボックス</strong>タブ（サテライトサーバーでリモート
+設定がある場合にのみ表示されます）は、割り当てられたボックスを名前、ネット
+ワーク、タイプ、認証情報、操作とともに表示し、検索、タイプでの絞り込み、ページ
+送りを備えます。<strong>認証情報ボックスの追加</strong>（<em>Add credential box</em>）はダイアログ
+を開き、ユーザーが管理できてまだ割り当てられていないボックスだけを
+<code>名前 (ネットワーク, タイプ)</code>というテキストで提示します。ボックスの削除は確認を
+求めます。<strong>AW</strong>権限と、さらに<strong>UM</strong>または<strong>PM</strong>、そしてサテライトのグループに
+対するAW権限が必要です。割り当てまたは削除の際、コンソールはそのサテライトの
+暗号化されたファイルを再生成します。</p>
+<h3 id="解決方法">解決方法<a class="headerlink" href="#解決方法" title="Permanent link">¶</a></h3>
+<p>サテライトがSSH、WMI、SNMPのモジュールを実行しようとするとき：</p>
+<ol>
+<li>モジュールが固有の認証情報を持っていればそれを使い、どのボックスも参照し
+   ません。</li>
+<li>持っていなければ、宛先のIPを含む範囲を持つボックスを探します。<strong>最も特定的な
+   マスク</strong>、つまり最も小さなネットワーク、最もよく一致するものが優先されます。</li>
+<li>マスクが同じなら、旧形式のものより<strong>新しいシステム</strong>のボックス、つまりコンソール
+   から作成したものが優先されます。</li>
+</ol>
+<p>SSHとWMIからはユーザーとパスワードが得られます。SNMPではv1とv2cでコミュニティが、
+v3ではユーザー、セキュリティレベル、プロトコル、認証とプライバシーのパスワードが
+得られます。SNMPのボックスは認証情報のバージョンで分類されます：v3はSNMPv3の
+集合に、v1/v2cはコミュニティの集合に入ります。旧形式のボックスにはv1/v2cの
+バックアップがありませんでしたが、新しいものにはあります。</p>
+<h3 id="ファイルと暗号化">ファイルと暗号化<a class="headerlink" href="#ファイルと暗号化" title="Permanent link">¶</a></h3>
+<p>コンソールは<code>data_in</code>に公開します：</p>
+<ul>
+<li><code>credbox/&lt;id&gt;.&lt;md5(server_name)&gt;.credbox</code>、サテライトごとに1つのボックス。それ
+  ぞれに独自の暗号化鍵があるので、サテライトごとに生成されます。</li>
+<li><code>credlist/&lt;md5(server_name)&gt;.credlist</code>、割り当てられたボックスのリストで、暗号化
+  済みの各<code>.credbox</code>のMD5付き。サテライトが変更されたものだけをダウンロード
+  できるようにします。</li>
+</ul>
+<p>どちらもそのサテライトの公開鍵で暗号化され、サテライトはそれらを
+<code>&lt;credbox_dir&gt;/satellites/&lt;md5(server_name)&gt;/</code>に暗号化されたまま保存します：
+必要になったときにメモリ内でだけ復号します。登録された公開鍵がなければコンソール
+はボックスを公開しません：サテライトが持っていたものを取り除けるよう、空のリスト
+を平文で（データは何も含みません）公開します。サテライトは<code>server_threshold</code>の
+各サイクルでリストを確認し、新規または変更されたボックスをダウンロードし、割り
+当てられなくなったものを削除してポーリングを再読み込みします。マネージャーから
+認証情報を削除すると、そのボックスと割り当ては連鎖的に削除され、ファイルが再
+生成されます。ボックスを編集・削除したとき、あるいは割り当てが変わったときも
+同様です。</p>
+<div class="admonition warning">
+<p class="admonition-title">手で編集しないでください</p>
+<p><code>.credbox</code>と<code>.credlist</code>のファイルはコンソールが生成します。<code>data_in</code>で編集
+しないでください：次の変更で上書きされます。サテライトのファイルの旧形式の
+ボックスは別のもので、<a href="#旧形式の認証情報ボックス">旧形式の認証情報ボックス</a>
+で説明します。</p>
+</div>
+<h2 id="コンソールとサテライトサーバー間のアイデンティティと暗号化">コンソールとサテライトサーバー間のアイデンティティと暗号化<a class="headerlink" href="#コンソールとサテライトサーバー間のアイデンティティと暗号化" title="Permanent link">¶</a></h2>
+<p>コンソールがサテライトに送るファイル（タスクのインデックスと定義、認証情報
+ボックス）と、サテライトが返すファイル（結果とアイデンティティ）は、宛先だけが
+読めるように暗号化されて送られます。TentacleはさらにTLSで動くこともできますが、
+ファイルの暗号化はそれに依存しません：<code>data_in</code>から<code>.dtask</code>や<code>.credbox</code>を誰かが
+コピーしても、サテライトの秘密鍵がなければ復号できません。</p>
+<h3 id="鍵と証明書">鍵と証明書<a class="headerlink" href="#鍵と証明書" title="Permanent link">¶</a></h3>
+<p>各端点は4096ビットのRSA鍵ペアと、365日間有効な自己署名X.509証明書を持ちます。
+既定では自動で生成されます。コンソールでは自動生成を無効にし、手動でパスを指定
+できます（<a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/#12-security">9.2・コンソールの
+設定</a>）。
+サテライトでは<code>private_conf_dir</code>（既定は<code>/etc/pandora/private/</code>）に設定します：</p>
+<table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;md5(server_name)&gt;.key</code></td>
+<td>PKCS#8 PEMのRSA秘密鍵、権限<code>0600</code>。</td>
+</tr>
+<tr>
+<td><code>&lt;md5(server_name)&gt;.pub</code></td>
+<td>自己署名X.509証明書、権限<code>0644</code>。</td>
+</tr>
+<tr>
+<td><code>&lt;md5(server_name)&gt;.identity</code></td>
+<td>32バイトのランダムなアイデンティティを64桁の16進数で表したもの、権限<code>0600</code>。</td>
+</tr>
+<tr>
+<td><code>&lt;md5(server_name)&gt;.console_encryption.pub</code></td>
+<td>ダウンロードしたコンソールの有効な証明書。</td>
+</tr>
+</tbody>
+</table>
+<p>アイデンティティは何も暗号化しません：競合を検出し、登録済みのサテライトが
+アイデンティティを変えないようにするためのものです。各端点は自分の秘密鍵を保持
+し、交換するのは証明書だけです。サテライトの証明書が期限切れで自動生成のもので
+あれば、再生成されて新しいアイデンティティが送られます。手動のものであれば、
+置き換えられるまでシステムがその使用をブロックします。手動の鍵では、コンソールの
+cronが設定された証明書を<code>data_in/public/encryption.pub</code>にコピーし、サテライトが
+常に有効なものを受け取れるようにします。</p>
+<h3 id="アイデンティティの登録">アイデンティティの登録<a class="headerlink" href="#アイデンティティの登録" title="Permanent link">¶</a></h3>
+<ol>
+<li>サテライトはコンソールの<code>encryption.pub</code>をダウンロードし、有効期限を確認して
+   <code>&lt;md5(server_name)&gt;.console_encryption.pub</code>として保存します。</li>
+<li>自分の名前、ハッシュ、アイデンティティ、証明書を持つJSONを組み立て、コンソール
+   の公開鍵で暗号化し、<code>&lt;md5(server_name)&gt;.identity</code>としてアップロードします。</li>
+<li>コンソールはそれを復号し、証明書を検証し、公開鍵を取り出して、アイデンティ
+   ティと鍵を保存します。サテライトにすでに別のアイデンティティが登録されて
+   いれば拒否してファイルを削除し、証明書が期限切れでも同様です。</li>
+<li>これ以降、サテライトはDiscoveryサーバーのセレクターに現れ、ボックスを受け取れ
+   ます。</li>
+</ol>
+<p>サテライトのカードには<strong>暗号化</strong>（<em>Encryption</em>）タブがあります：状態（<em>Registered</em>
+または<em>Not registered</em>）、アイデンティティ、公開鍵のフィンガープリント、最終更新
+です。<strong>アイデンティティを忘れる</strong>（<em>Forget identity</em>）は登録を削除し、公開された
+ボックスを撤回します。再登録するには、サテライトを停止してローカルのアイデン
+ティティを削除してから起動する必要があります。<strong>AW</strong>権限と<strong>UM</strong>または<strong>PM</strong>が
+必要です。</p>
+<h3 id="ファイルの暗号化方法">ファイルの暗号化方法<a class="headerlink" href="#ファイルの暗号化方法" title="Permanent link">¶</a></h3>
+<p>RSAはJSON全体を直接暗号化できないので、ハイブリッドの封筒を使います。コンソール
+→サテライトの方向（<code>.dtidx</code>、<code>.dtask</code>、<code>.credbox</code>、<code>.credlist</code>）：</p>
+<ol>
+<li>32バイトのランダムなAES鍵を生成します。</li>
+<li>JSONをAES-256-GCMと12バイトのnonceで暗号化します。</li>
+<li>AES鍵を、サテライトの公開鍵を使ってRSA-OAEP-SHA1で暗号化します。</li>
+<li>バージョン、アルゴリズム、暗号化された鍵（<code>ek</code>）、nonce（<code>iv</code>）、認証タグ
+   （<code>tag</code>）、暗号化された内容（<code>ct</code>）を持つJSONを公開します。</li>
+</ol>
+<p>サテライトは自分の秘密鍵でAES鍵を取り出して復号します。タグが合わなければ、
+ファイルは処理されません。サテライトの結果（<code>.discoverydata</code>）はPerlサーバーと
+互換の封筒を使います：16バイトのIVを持つAES-256-CBCと、IVと内容に対する
+HMAC-SHA256。64バイトの鍵（AES用に32、HMAC用に32）はコンソールの公開鍵で
+RSA-OAEP-SHA1で暗号化されます。<code>.identity</code>はコンソールからサテライトへのファイル
+と同じGCMの封筒を使います。</p>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>ファイル</th>
+<th>鍵</th>
+<th>アルゴリズム</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>コンソール → サテライト</td>
+<td><code>.dtidx</code>、<code>.dtask</code>、<code>.credbox</code>、<code>.credlist</code></td>
+<td>サテライトの公開鍵</td>
+<td>RSA-OAEP-SHA1 + AES-256-GCM</td>
+</tr>
+<tr>
+<td>サテライト → コンソール</td>
+<td><code>.identity</code></td>
+<td>コンソールの公開鍵</td>
+<td>RSA-OAEP-SHA1 + AES-256-GCM</td>
+</tr>
+<tr>
+<td>サテライト → コンソール</td>
+<td><code>.discoverydata</code></td>
+<td>コンソールの公開鍵</td>
+<td>RSA-OAEP-SHA1 + AES-256-CBC + HMAC-SHA256</td>
+</tr>
+<tr>
+<td>暗号化なし</td>
+<td><code>.disco</code>、<code>packages.dlist</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>復号またはHMACが失敗すると、ファイルは<code>_BADDECRYPT</code>という接尾辞を付けて名前を
+変えられ、処理されません。</p>
+<h2 id="exec-serverとリバースsshトンネル">Exec ServerとリバースSSHトンネル<a class="headerlink" href="#exec-serverとリバースsshトンネル" title="Permanent link">¶</a></h2>
+<h3 id="exec-serverとは">Exec Serverとは<a class="headerlink" href="#exec-serverとは" title="Permanent link">¶</a></h3>
+<p><strong>Exec Server</strong>は、Webコンソールのプロセスをコンソール自体ではなくリモートの
+サーバーで実行するためのものです。典型的なケース：サテライトサーバーだけが到達
+できる隔離されたネットワークに対して、SNMPウィザードでスキャンを起動したいと
+します。コンソールにはそのネットワークへの経路がありませんが、サテライトには
+あります。Exec Serverがあれば、ウィザードはそのネットワークを見える地点で実行
+されます。エージェントのウィザード（SNMPとWMI）と<strong>SNMPブラウザー</strong>がこれを
+利用します：それらの問い合わせはコンソールではなく、選んだサーバーから
+起動されます。</p>
+<p>Pandora FMSのネットワークサーバー上と、サテライトサーバー上に設定できます。この
+機能はPandora FMSが自動で張るSSHトンネルを使います：トンネルが設定されると、
+そのサーバーはWebコンソールからExec Serverとして利用可能になります。</p>
+<h3 id="有効化と使用方法">有効化と使用方法<a class="headerlink" href="#有効化と使用方法" title="Permanent link">¶</a></h3>
+<p><strong>ネットワークサーバーでの有効化。</strong> サーバーのカード
+（<strong>管理 → サーバー → サーバー管理</strong>）に<strong>Exec Server</strong>スイッチャーと
+<strong>ポート</strong>フィールドが現れます。
+ポートを空にすると、既定のSSHポート（22）が使われます。Exec Serverが有効な
+場合、応答するかどうかを確認するための<strong>サーバーの実行を確認</strong>インジケーターも
+現れます。</p>
+<p><strong>サテライトでの有効化。</strong> サテライトは<code>exec_proxy</code>を付けません：リバースSSH
+トンネルの準備ができると、つまり<code>reverse_ssh_ready</code>列が有効になると、Exec Server
+として現れます。だからこの2つは密接に結びついています。</p>
+<p>コンソールはExec Serverに<strong><code>pandora_exec_proxy</code></strong>ユーザーで接続し、向こう側に
+そのユーザーがあることを期待します。アカウントが一致しなければ、ユーザーは
+<code>pandora_exec_proxy</code>でなければならないという警告を伴って確認が失敗します。</p>
+<p>Exec Serverを使う場所では、フォームにそれを選ぶセレクターがあります：ウィザード
+では<strong>コマンドを実行するサーバー</strong>、SNMPブラウザーでは<strong>実行するサーバー</strong>と
+呼ばれます。どちらの場合も選択肢は同じです：</p>
+<ul>
+<li><strong>ローカルコンソール</strong>：プロセスはコンソールのサーバー自体で実行されます。</li>
+<li><strong>標準サーバーとサテライト</strong>：それぞれに<code>(Standard)</code>または<code>(Satellite)</code>の
+  ラベルが付き、そのサーバーに実行を送ります。</li>
+</ul>
+<p>例：サテライト経由でしか到達できない隔離されたネットワーク<code>192.168.10.0/24</code>に
+対して、Webコンソールからそのサテライトを実行サーバーに選んでSNMPウィザードを
+起動します。コンソールはSSHトンネルを通り、実際にそのネットワークに到達できる
+サテライトのマシンでスキャンを実行し、結果をウィザードに返します。Exec Serverも
+トンネルもなければ、そのスキャンは出て行く道がありません。SNMPブラウザーも同じ
+ように動きます：<strong>実行するサーバー</strong>でサテライトを選べば、その問い合わせはそこ
+から起動されます。</p>
+<h3 id="エージェントウィザード">エージェントウィザード<a class="headerlink" href="#エージェントウィザード" title="Permanent link">¶</a></h3>
+<p>エージェントのウィザード（SNMPウィザード、インターフェース用SNMPウィザード、
+WMIウィザード）は、経路のある地点から監視を展開するために、サテライトサーバーで
+そのエージェントを使って起動できます。そのためには、サテライトの設定でExec
+Serverが有効である必要があります。</p>
+<h3 id="リバースsshトンネル">リバースSSHトンネル<a class="headerlink" href="#リバースsshトンネル" title="Permanent link">¶</a></h3>
+<p>問題は向きです：サテライトサーバーはコンソールが接続できないネットワークにいる
+ので、コンソールがサテライトに「入る」方法がありません。解決策は向きを逆に
+することです。サテライト自身がコンソールへのSSH接続を開いてリバーストンネルを
+作ります。
+これ以降、コンソールはサテライトが隣にあるかのようにExec Serverを使えます。</p>
+<div class="admonition info">
+<p class="admonition-title">Linuxのみ</p>
+<p>リバースSSHトンネルはLinuxのサテライトサーバーにのみ対応しています。</p>
+</div>
+<p>この機能はバージョン785以降にあります。サテライトがリモート設定を有効にして
+設定されている場合、Webコンソールにそれを設定するための新しいアイコンが現れ
+ます：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-tunel-ssh-acceso.png" data-desc-position="bottom"><img alt="SSHトンネルの設定へのアクセス" src="../../../assets/img/parte-06/satelite-tunel-ssh-acceso.png"></a></p>
+<p>開くと、トンネルが有効になり、そのフィールドを設定します：</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/satelite-tunel-ssh-configuracion.png" data-desc-position="bottom"><img alt="リバースSSHトンネルの設定フォーム" src="../../../assets/img/parte-06/satelite-tunel-ssh-configuracion.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>フィールド</th>
+<th>示すもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Server host</strong></td>
+<td>サテライトがリモートトンネルを作るために接続するサーバー。Pandora FMSサーバーのWebコンソール</td>
+</tr>
+<tr>
+<td><strong>Local tunnel port</strong></td>
+<td>トンネルの構築に使うポート。そのポートのトラフィックはサテライトのSSHポートに転送されます</td>
+</tr>
+<tr>
+<td><strong>Local tunnel user</strong></td>
+<td>トンネルを作るユーザーで、WebコンソールがExec Serverでサテライトに接続するときに使うユーザー</td>
+</tr>
+<tr>
+<td><strong>SSH port on remote server</strong></td>
+<td>トンネルの構築に使うサテライトのSSHポート</td>
+</tr>
+</tbody>
+</table>
+<p>さらに、Webコンソールにはトンネルの構築時にサテライトが使うSSH接続ポートの
+共通設定があります：<strong>リバースSSHトンネル用のSSHサーバーポート</strong>。これは
+<a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/">コンソールの設定</a>
+で説明しています。</p>
+<div class="admonition example">
+<p class="admonition-title">192.168.10.0/24を通るトンネル</p>
+<p>Webコンソールは<code>192.168.10.10</code>にあります。<strong>Server host</strong>にそのアドレス、
+<strong>Local tunnel port</strong>に<code>2222</code>、<strong>SSH port on remote server</strong>に<code>22</code>を設定
+します。コンソールが鍵を生成し、サテライトがそれをTentacleで交換してトンネル
+を開きます。これ以降、コンソールは<code>localhost:2222</code>で接続し、サテライトの
+SSHに到達します。サテライトこそが<code>192.168.10.0/24</code>を見ているのです。</p>
+</div>
+<p><strong>トンネル作成の流れ。</strong> 鍵の配布とトンネルの開始は次の手順に従います：</p>
+<ol>
+<li>設定はサーバーのセクションで、該当するサテライトに対して行います。</li>
+<li>Webコンソールは、それが実行されているユーザー（既定は<code>apache</code>）のSSH鍵を
+   生成します。</li>
+<li>サテライトは、定義されたPandora FMSサーバーの設定とともに、公開鍵をTentacle
+   で取得します。</li>
+<li>サテライトはその設定を読み、定義されたユーザーのSSH鍵をローカルで作成します。</li>
+<li>サテライトは自分の公開鍵をTentacleでPandora FMSサーバーに送ります。</li>
+<li>サテライトはSSHでサーバーに接続し、リモートポート転送を行います：設定で
+   定義されたポートをPandora FMSサーバー上で開き、サテライトのSSHポートに
+   転送します。</li>
+<li>Webコンソールはそのトンネルとサテライトが送った公開鍵を使って、SNMPウィザード
+   やSNMPブラウザーのような操作を実行し、接続をサテライトから行います。</li>
+<li>Webコンソールの<em>cron</em>が、設定されたトンネルの状態を確認します。</li>
+</ol>
+<p>これらの段階の間、トンネルの状態画面はインジケーター<strong>トンネルが有効になって
+います</strong>、<strong>リモート公開鍵</strong>、<strong>ローカル公開鍵</strong>、<strong>トンネルの準備完了</strong>を表示
+します。最後のものは、トンネルが動作すると「使用可能」に変わります。サーバー
+の表では、<code>reverse_ssh_ready</code>がトンネルが利用可能かどうかを示します：これが
+サテライトをExec Serverの候補にする信号です。</p>
+<div class="admonition note">
+<p class="admonition-title">ポートの確認が警告する場合</p>
+<p>「リバースSSHトンネル用のSSHサーバーポート」に設定したポートが使われて
+いない場合、コンソールはSSHサービスが待ち受けていない可能性があると警告し、
+共通設定へのリンクを示します。トンネルを良しとする前に確認してください。</p>
+</div>
+<h2 id="パフォーマンス制限診断">パフォーマンス、制限、診断<a class="headerlink" href="#パフォーマンス制限診断" title="Permanent link">¶</a></h2>
+<p>サテライトの性能は3つのレバーに依存します：どれだけのチェックを行うか、いくつ
+のスレッドで行うか、どれくらいの頻度で送るかです。ICMP、レイテンシ、SNMP v1/v2
+のポーリング速度は最大で1秒あたり500チェックに達します。SNMPv3は暗号化するため
+遅くなります。コストは無料ではありません：スレッドを増やすと処理は速くなり
+マシンの負荷も上がり、ある点を超えると結果が悪化します。</p>
+<table>
+<thead>
+<tr>
+<th>レバー</th>
+<th>パラメーター</th>
+<th>注記</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>プロトコルごとのスレッド</td>
+<td><code>ping_threads</code>、<code>latency_threads</code>、<code>tcp_threads</code>、<code>snmp_threads</code>、<code>snmp2_threads</code>、<code>snmp3_threads</code>、<code>wmi_threads</code>、<code>ssh_threads</code>、<code>exec_threads</code>、<code>plugin_threads</code></td>
+<td>スレッドが多ければ負荷も大きくなります。<code>exec_threads</code>が20を超えると、システムによっては性能が悪化することがあります</td>
+</tr>
+<tr>
+<td>ポーリングのブロック</td>
+<td><code>ping_block</code>、<code>latency_block</code>、<code>snmp_block</code>、<code>snmp2_block</code>、<code>snmp3_block</code></td>
+<td>1回の呼び出しあたりのホストが多いほど処理能力は上がりますが、レイテンシも増えます。実用的な最大値は500です</td>
+</tr>
+<tr>
+<td>送信</td>
+<td><code>agent_threads</code>、<code>agent_block</code>、<code>agent_interval</code></td>
+<td>どれだけのXMLをどれくらいの頻度で送るか</td>
+</tr>
+<tr>
+<td>実行モジュール</td>
+<td><code>exec_threads</code>、<code>exec_interval</code></td>
+<td><code>module_exec</code>はサテライトのマシンで動き、その資源を消費します</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">192.168.10.0/24に対するサイジング</p>
+<p><code>192.168.10.0/24</code>のような小さなネットワーク（約254アドレスで、応答するのは
+そのうちのわずか）では、既定値で十分すぎます。調整が必要になるのは、同じ
+サテライトが複数の大きなレンジをカバーするときです：そのときはブロック
+（<code>ping_block</code>、<code>snmp_block</code>）を増やし、スレッドを見直し、サテライト自身の
+CPU消費を監視します。</p>
+</div>
+<h3 id="snmp除外リスト">SNMP除外リスト<a class="headerlink" href="#snmp除外リスト" title="Permanent link">¶</a></h3>
+<p>大規模なネットワークでは、無効なデータを返すSNMPモジュールがサテライトの性能を
+劣化させ、他のモジュールを不明状態に引きずり込むことがあります。それを避ける
+ために、サテライトは、実行される前に起動時に破棄するSNMPモジュールの除外リストを
+読むことができます。</p>
+<p><code>snmp_blacklist</code>トークンがリストのファイルを指します。既定は
+<code>/etc/pandora/satellite_server.blacklist</code>です。形式はエージェントまたはOIDの組を
+1行に1つです：</p>
+<div class="highlight"><pre><span></span><code>192.168.10.1:.1.3.6.1.4.1.9.9.27
+192.168.10.2:.1.3.6.1.4.1.9.9.27
+</code></pre></div>
+<p>サテライトにこのリストを読ませるには、<code>-v</code>と設定ファイルを付けて生成モードで実行
+する必要があります：</p>
+<div class="highlight"><pre><span></span><code>satellite_server<span class="w"> </span>-v<span class="w"> </span>/etc/pandora/satellite_server.conf
+</code></pre></div>
+<p>その後、サテライトサーバーを再起動します。リストは必要なだけ何度でも再生成
+できます。</p>
+<p>日々の運用では、基本的なチェックは少なく安価です：ログ
+（<code>/var/log/satellite_server.log</code>）を見る、より詳細が必要なときは<code>verbosity</code>を
+上げる、SNMPモジュールがポーリングを壊している疑いがあるときは<code>snmp_verify</code>を
+確認する。問題の診断、ボリューム分析、Pandora FMSサーバーの完全な設定は、それ
+ぞれの章にあります：
+<a href="../../parte-9/9.13-troubleshooting-con-pandora/">トラブルシューティング</a>、
+<a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">ボリューム分析</a>、
+<a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">サーバーの設定</a>。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

@@ -1,0 +1,9232 @@
+<!DOCTYPE html><html lang="ja" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Pandora FMS 製品ドキュメント">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ja/parte-2/2.1-monitorizacion-con-endpoints/">
+      
+      
+        <link rel="prev" href="../../parte-1/1.5-licenciamiento/">
+      
+      
+        <link rel="next" href="../2.2-gestor-de-credenciales/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-2/2.1-monitorizacion-con-endpoints/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-2/2.1-monitorizacion-con-endpoints/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-2/2.1-monitorizacion-con-endpoints/" hreflang="fr">
+        
+          <link rel="alternate" href="../../../ru/parte-2/2.1-monitorizacion-con-endpoints/" hreflang="ru">
+        
+          <link rel="alternate" href="./" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>1. EndPoints によるモニタリング - Pandora FMS — 製品ドキュメント</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#endpoints-によるモニタリング" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>作成中です。</strong>このドキュメントは現在作成中で、内容が
+      不完全であったり、予告なく変更されたりする場合があります。
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    現在有効なバージョンではないものを表示しています（最後に公開された
+    バージョンより古いバージョンです）。
+    <a href="../../../..">
+      <strong>最後に公開されたバージョンを見る。</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-header__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — 製品ドキュメント
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              1. EndPoints によるモニタリング
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ダークモードに切り替える" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替える" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ライトモードに切り替える" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替える" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="言語切り替え">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-2/2.1-monitorizacion-con-endpoints/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-2/2.1-monitorizacion-con-endpoints/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-2/2.1-monitorizacion-con-endpoints/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ru/parte-2/2.1-monitorizacion-con-endpoints/" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-nav__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — 製品ドキュメント
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 01. クイックスタート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 01. クイックスタート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 概要とアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. バージョンとサポートのポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. アップデート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoints によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoints によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#endpointとは" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointとは
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EndPointとは">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3つのendpointgoperlwindows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3つのEndPoint：Go、Perl、Windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インストール直後のendpointの最初の手順" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インストール直後のEndPointの最初の手順
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="インストール直後のEndPointの最初の手順">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pandora_agentconf-の基本パラメータ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pandora_agent.conf の基本パラメータ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#webコンソールからのリモート設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールからのリモート設定
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Webコンソールからのリモート設定">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#endpointの自動設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointの自動設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#システムの基本を監視する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        システムの基本を監視する
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="システムの基本を監視する">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#すべてのendpointに共通するモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        すべてのEndPointに共通するモジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linuxとunix固有のモニタリングendpoint-goとperl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LinuxとUnix固有のモニタリング（EndPoint GoとPerl）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ms-windows固有のモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MS Windows固有のモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#macos固有のモニタリングendpoint-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        macOS固有のモニタリング（EndPoint Go）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#独自モジュールの作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        独自モジュールの作成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="独自モジュールの作成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#webコンソールからのモジュール作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールからのモジュール作成
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module-execフィールド" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module execフィールド
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ローカルコンポーネント用意されたモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ローカルコンポーネント：用意されたモジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ms-windowsの高度なモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MS Windowsの高度なモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpointプラグイン" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointプラグイン
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EndPointプラグイン">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ファイルコレクション" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ファイルコレクション
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpointによる高度なモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointによる高度なモニタリング
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EndPointによる高度なモニタリング">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#条件付きモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        条件付きモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#集中モニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        集中モニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#スケジュールされたモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        スケジュールされたモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#後処理flip-flopその他のモジュール設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        後処理、flip-flop、その他のモジュール設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ネットワーク監視ポイントとしてのendpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ネットワーク監視ポイントとしてのEndPoint
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ネットワーク監視ポイントとしてのEndPoint">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#endpointからのリモートチェック" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointからのリモートチェック
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#brokerモード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        brokerモード
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="brokerモード">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#各brokerの設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        各brokerの設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#brokerの実行方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        brokerの実行方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#別解スレッドを増やした逐次broker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        別解：スレッドを増やした逐次broker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#どの形をいつ使うか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        どの形をいつ使うか
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#xmlの送信と長引くサイクル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        XMLの送信と長引くサイクル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#endpoint-perlとの比較" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPoint Perlとの比較
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#proxyモード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        proxyモード
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#セカンダリサーバー" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        セカンダリサーバー
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpointに対するリモート操作" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointに対するリモート操作
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#その他のモニタリング技術" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        その他のモニタリング技術
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="その他のモニタリング技術">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#module_regexpによるテキストファイルの監視" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_regexpによるテキストファイルの監視
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#内部の仕組み" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        内部の仕組み
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpoint間の機能比較" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPoint間の機能比較
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#トラブルシューティング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        トラブルシューティング
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 認証情報マネージャー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Discovery による自動モニタリングと検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Host &amp; Devices によるネットワーク検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. コンソールタスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワークのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. SNMP トラップのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. NetFlow トラフィックのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. コレクション
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. モニタリングポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. アプリケーションのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. コンテナとオーケストレーターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ユーザーエクスペリエンス（UX）のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. クラウド環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. 仮想化環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. IoT のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. API のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. ログの収集とモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. モジュールの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. エージェントの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Web モニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 03. IT 資産管理と自動化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 03. IT 資産管理と自動化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インベントリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. RC によるリモート制御
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ソフトウェアの自動配布
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. スクリプトとコマンドのリモート実行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. システムのパッチ適用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワーク構成管理（NCM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. IP アドレス管理（IPAM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 計画停止
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. ITSM とのアセット連携
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 04. ユーザーと権限の管理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 04. ユーザーと権限の管理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. グループ、ユーザー、プロファイル、タグ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 外部認証とアクセスの集中化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 高度なセキュリティと可視性（advanced ACL）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 命名とタグ付けのベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. ダッシュボード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. レポート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. レポート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. レポートの概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. 動的レポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. 従来のレポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. 従来のレポートの項目タイプ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ビジネスとサービスのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 集中イベントコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. アラートと通知
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ビジュアルコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. ネットワークトポロジーマップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. インシデント管理 / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 予測分析とキャパシティプランニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. GIS マップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. モバイルアプリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 分散アーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サテライトサーバー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エージェントの自動配布とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 履歴データベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. セルフプロビジョニングの仕組み
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. データベースの最適化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. バックアップと復元
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 高可用性（HA）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 07. セキュリティとモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 07. セキュリティとモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Pandora のセキュリティアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 脆弱性分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ハードニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. セキュリティモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 内部監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 動的 IoC 連携（MISP）と独自ルールの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンプライアンス: NIS2、ISO 27001、ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. セキュアな設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 概要とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. チャットの使い方
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. タスクの自動化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. セキュリティ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoint の全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. コンソールの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. サーバーの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Tentacle の全リファレンス（サーバーとクライアント）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. データベースの暗号化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. クラスターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Discovery プラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. ローカルプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. リモートプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンソール拡張の作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 管理 CLI（pandora_manage）の全リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 高度な自動検出: IPMI とカスタム探索タスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Pandora でのトラブルシューティング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ボリューム分析と大容量環境向けの設計
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9_15" id="__nav_9_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 10. データベース
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 10. データベース
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. データベーススキーマ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. テーブルリファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 11. テクニカル付録
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 11. テクニカル付録
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. PHP バージョンのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 用語集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 新しいサーバーアーキテクチャとの互換性と移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. カスタムコンポーネントによる SNMP および WMI ウィザードの拡張
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Netflow 用の fprobe の設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. LTS 777 から 800 へのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. AI エージェント向けドキュメントガイド
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. XML データファイル形式
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 12. よくある質問（FAQ）
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 12. よくある質問（FAQ）
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. この FAQ について
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サーバーとデータベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. エージェントとシステム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Web コンソールとライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. モジュールとネットワーク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. アラートとイベント
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. レポート、ログ、メール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 大規模環境
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 自動化とプラグイン
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. はじめにと認証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. API の規約
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 使用例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エンドポイントリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_4" id="__nav_13_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. エンドポイントリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. API v2 の CLI（pandora-cli）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_6" id="__nav_13_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#endpointとは" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointとは
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EndPointとは">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#3つのendpointgoperlwindows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3つのEndPoint：Go、Perl、Windows
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インストール直後のendpointの最初の手順" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インストール直後のEndPointの最初の手順
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="インストール直後のEndPointの最初の手順">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pandora_agentconf-の基本パラメータ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pandora_agent.conf の基本パラメータ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#webコンソールからのリモート設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールからのリモート設定
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Webコンソールからのリモート設定">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#endpointの自動設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointの自動設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#システムの基本を監視する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        システムの基本を監視する
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="システムの基本を監視する">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#すべてのendpointに共通するモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        すべてのEndPointに共通するモジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#linuxとunix固有のモニタリングendpoint-goとperl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        LinuxとUnix固有のモニタリング（EndPoint GoとPerl）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ms-windows固有のモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MS Windows固有のモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#macos固有のモニタリングendpoint-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        macOS固有のモニタリング（EndPoint Go）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#独自モジュールの作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        独自モジュールの作成
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="独自モジュールの作成">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#webコンソールからのモジュール作成" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Webコンソールからのモジュール作成
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#module-execフィールド" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module execフィールド
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ローカルコンポーネント用意されたモジュール" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ローカルコンポーネント：用意されたモジュール
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ms-windowsの高度なモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MS Windowsの高度なモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpointプラグイン" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointプラグイン
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EndPointプラグイン">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ファイルコレクション" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ファイルコレクション
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpointによる高度なモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointによる高度なモニタリング
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="EndPointによる高度なモニタリング">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#条件付きモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        条件付きモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#集中モニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        集中モニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#スケジュールされたモニタリング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        スケジュールされたモニタリング
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#後処理flip-flopその他のモジュール設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        後処理、flip-flop、その他のモジュール設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ネットワーク監視ポイントとしてのendpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ネットワーク監視ポイントとしてのEndPoint
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ネットワーク監視ポイントとしてのEndPoint">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#endpointからのリモートチェック" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointからのリモートチェック
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#brokerモード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        brokerモード
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="brokerモード">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#各brokerの設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        各brokerの設定
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#brokerの実行方法" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        brokerの実行方法
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#別解スレッドを増やした逐次broker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        別解：スレッドを増やした逐次broker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#どの形をいつ使うか" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        どの形をいつ使うか
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#xmlの送信と長引くサイクル" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        XMLの送信と長引くサイクル
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#endpoint-perlとの比較" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPoint Perlとの比較
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#proxyモード" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        proxyモード
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#セカンダリサーバー" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        セカンダリサーバー
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpointに対するリモート操作" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPointに対するリモート操作
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#その他のモニタリング技術" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        その他のモニタリング技術
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="その他のモニタリング技術">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#module_regexpによるテキストファイルの監視" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        module_regexpによるテキストファイルの監視
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#内部の仕組み" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        内部の仕組み
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#endpoint間の機能比較" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        EndPoint間の機能比較
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#トラブルシューティング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        トラブルシューティング
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="endpoints-によるモニタリング">EndPoints によるモニタリング<a class="headerlink" href="#endpoints-によるモニタリング" title="Permanent link">¶</a></h1>
+<p>EndPointは、監視対象のマシンにインストールして最大限に活用するためのソフトウェア
+です。プロセス、サービス、ファイルなど、内側からしか見えないものを扱います。
+Pandora FMSは3つのEndPointを提供しています。Go製、Perl製、そしてWindows向けの
+C++製で、設定ファイルの形式と送信プロトコルは共通ですが、各オペレーティング
+システムで何ができるかは異なります。この章では、EndPointが何をするのか、最初の
+手順、そして毎回ファイルを手で編集せずにWebコンソールから設定を管理する方法を
+扱います。</p>
+<h2 id="endpointとは">EndPointとは<a class="headerlink" href="#endpointとは" title="Permanent link">¶</a></h2>
+<p>EndPointは、ループの中でいつも同じことをします。設定ファイルを読み、定義された
+モジュールを実行し、結果を1つのXMLにまとめてTentacleでサーバーに送信します。この
+サイクルは<code>interval</code>秒ごとに繰り返されます。それ以上の野心も謎もありません。
+複雑さがあるとすれば、実行するモジュールを決めることであり、配送の仕組みでは
+ありません。</p>
+<p>似た名前の2つを混同しないでください。<strong>エージェント</strong>はWebコンソールに存在する
+論理的な入れ物で、名前、モジュール、履歴を持ちます。<strong>EndPoint</strong>は、そのエージェント
+にデータを供給する、マシンにインストールされたプロセスです。ほとんどの場合、
+両者は一体です（1つのEndPointに1つのエージェント）が、エージェントはEndPointを
+持たずに存在することもでき、別の経路でデータを受け取ります。リモートモニタリング
+（SNMP、WMI、サーバーまたはSatellite Serverからのネットワークチェック）、API
+による挿入、<em>discovery</em>プラグインなどです。EndPointをインストールするかリモート
+モニタリングで済ませるかを決める問いは単純です。マシンの内側からしか見えないもの
+（プロセス、ログファイル、実際のCPU使用率、独自のスクリプト）が必要ですか、それ
+とも外から見えるもので十分ですか。後者なら対象マシンに触れる必要はありません。
+前者なら必要です。</p>
+<p>EndPointのインストールは
+<a href="../../parte-1/1.1-instalacion/#endpointのオンラインインストール">EndPointのオンラインインストール</a>
+とそのオフライン版で説明しています。ここではすでにインストールされ、動作している
+ものとして進めます。</p>
+<h3 id="3つのendpointgoperlwindows">3つのEndPoint：Go、Perl、Windows<a class="headerlink" href="#3つのendpointgoperlwindows" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>EndPoint</th>
+<th>言語</th>
+<th>システム</th>
+<th>サービス</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go</td>
+<td>Go</td>
+<td>Linux x86_64</td>
+<td><code>systemd</code>（<code>pandora_agent_daemon</code>）</td>
+<td><code>/etc/pandora/pandora_agent.conf</code>（新規インストール：<code>/opt/pandorafms/endpoint/etc/pandora/pandora_agent.conf</code>）</td>
+</tr>
+<tr>
+<td>Go（macOS）</td>
+<td>Go</td>
+<td>Apple Silicon（arm64）のmacOS</td>
+<td><code>launchd</code>（<code>com.pandorafms.pandorafms</code>）</td>
+<td><code>/etc/pandora/pandora_agent.conf</code></td>
+</tr>
+<tr>
+<td>Unix（Perl）</td>
+<td>Perl</td>
+<td>その他のUnix：AIX、HP-UX、Solaris、BSD、macOS。およびGoバイナリのないアーキテクチャのLinux</td>
+<td><code>systemd</code>（<code>pandora_agent_daemon</code>）</td>
+<td><code>/etc/pandora/pandora_agent.conf</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>C++</td>
+<td>MS Windows</td>
+<td>サービス<code>PandoraFMSAgent</code></td>
+<td>インストールフォルダーの<code>pandora_agent.conf</code></td>
+</tr>
+</tbody>
+</table>
+<p>Linuxでは、現在EndPoint Goが既定でインストールされ、推奨されており、それには
+十分な理由があります。単一の自己完結したバイナリで、静的にコンパイルされ外部
+ライブラリを持ちません。インタープリターもモジュールも、マシンにインストール
+された何かの特定バージョンも必要としません。システムから使うのは、どのLinuxにも
+はじめから備わっているツール（<code>sh</code>、<code>ps</code>、<code>df</code>）と、同じパッケージに入っている
+Tentacleクライアントだけです。そのため、対応するシステムで大規模に展開するのに
+最適です。コピーして起動すれば動作し、マシンごとの依存関係の驚きはありません。
+さらにGoは多くのオペレーティングシステムとアーキテクチャにクロスコンパイル
+できるため、同じコードから書き直しなしに他のプラットフォーム向けのバイナリを
+生成できます。現在、公式パッケージはLinux x86_64とApple Silicon（arm64）のmacOS
+向けに配布されています。</p>
+<div class="admonition tip">
+<p class="admonition-title">1つのバイナリ、依存関係ゼロ</p>
+<p>多数のLinux x86_64マシンにEndPointを展開するなら、EndPoint Goが最も
+手軽な選択肢です。インストール前にシステムを準備する必要がありません。</p>
+</div>
+<p>Apple SiliconのMacでは、EndPoint Goは<code>.pkg</code>パッケージでインストールされ、<code>launchd</code>
+のサービスとして動作します（<a href="../../parte-1/1.1-instalacion/#macos">macOSでのEndPointのインストール</a>
+を参照）。はじめから備わっているものは
+<a href="#macos固有のモニタリングendpoint-go">macOS固有のモニタリング</a>にあります。</p>
+<p>EndPoint Perlが登場するのは2つの場合です。LinuxではないUnix系システム（AIX、
+HP-UX、Solaris、BSD系、macOS）と、Goバイナリが存在しないLinuxアーキテクチャ
+（現在は<code>x86</code>、<code>armv7l</code>、<code>aarch64</code>）です。オンラインインストーラーはアーキテクチャ
+を自動で判別し、明示的に要求しなくてもPerlでのソースからのビルドに切り替えます。
+Windowsでは、唯一の候補がC++のネイティブEndPointです。</p>
+<p>3つともサーバーに対して同じ言葉を話します。同じ<code>pandora_agent.conf</code>の形式、同じ
+<code>module_begin</code> / <code>module_end</code>の構文、同じデータXML、同じTentacleトランスポート
+です。1つと他で変わること（対応するモジュールの種類、watchdogの有無、再起動の
+方法）は、登場するセクションごとに示します。</p>
+<h2 id="インストール直後のendpointの最初の手順">インストール直後のEndPointの最初の手順<a class="headerlink" href="#インストール直後のendpointの最初の手順" title="Permanent link">¶</a></h2>
+<p>インストール直後のEndPointは、最初のXMLを送信した時点でエージェントをWeb
+コンソールに登録します。手動で作成する必要はありません。これを可能にしている
+のがサーバーのエージェント自動作成（<code>pandora_server.conf</code>の<code>autocreate 1</code>）で、
+すべての環境で既定で有効になっています。エージェントはEndPointが宣言するグループ
+に現れます。そのグループが存在しない場合は、サーバーの<code>autocreate_group</code>が定める
+予備グループに現れます。間隔とモジュールは設定テンプレートに既定で入っている
+ものです。LinuxとWindowsでは、基本モジュールがいくつか（CPU負荷、TCP接続、ディスク
+使用量・メモリ・ネットワークのプラグイン）あり、送信が動作していることを一目で
+確認するのに十分です。既定の間隔は300秒（5分）で、変更するには設定ファイルの
+<code>interval</code>を編集します。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-vista-principal.png" data-desc-position="bottom"><img alt="リモート設定の状態を示すエージェントのメイン画面" class="captura" src="../../../assets/img/parte-02/endpoint-vista-principal.png"></a></p>
+<div class="admonition note">
+<p class="admonition-title">エージェントが表示されない場合</p>
+<p>サーバーで<code>autocreate 0</code>にしていると、コンソールに存在しないエージェントの
+データは破棄されます。手動で登録したエージェントだけを許可する環境向けの
+セキュリティオプションです。EndPointが送信しているのにエージェントが現れない
+場合は、まずこれを確認してください。</p>
+</div>
+<p>Linuxでは、EndPointは<code>pandora_agent_daemon</code>という名前の<code>systemd</code>サービスとして
+動作します。</p>
+<div class="highlight"><pre><span></span><code>systemctl<span class="w"> </span>start<span class="w"> </span>pandora_agent_daemon
+systemctl<span class="w"> </span>stop<span class="w"> </span>pandora_agent_daemon
+systemctl<span class="w"> </span>restart<span class="w"> </span>pandora_agent_daemon
+</code></pre></div>
+<p><code>/etc/init.d</code>の古い起動スクリプトは一部のパッケージにまだ残っていますが、廃止
+されています。<code>systemctl</code>を使うよう警告して何もせず終了するだけです。使用せず、
+それを前提とした手順も記載しないでください。</p>
+<p>Windowsでは、EndPointは<code>PandoraFMSAgent</code>サービスとして動作します。</p>
+<div class="highlight"><pre><span></span><code><span class="n">NET</span> <span class="nb">START </span><span class="n">PandoraFMSAgent</span>
+<span class="n">NET</span> <span class="n">STOP</span> <span class="n">PandoraFMSAgent</span>
+</code></pre></div>
+<p>LinuxとUnixでは、設定は<code>/etc/pandora/pandora_agent.conf</code>にあります。EndPoint Goと
+Perlで同じファイルです。例外が2つあります。LinuxでのEndPoint Goの新規インストール
+では<code>/opt/pandorafms/endpoint/etc/pandora/</code>にあり、独自パスでのインストールでは
+<code>&lt;プレフィックス&gt;/etc/pandora/</code>にあります（
+<a href="../../parte-1/1.1-instalacion/#linuxでのendpointの配置場所">LinuxでのEndPointの配置場所</a>
+を参照）。Windowsでは、インストールフォルダー（既定は<code>C:\Program Files\pandora_agent</code>）
+の<code>pandora_agent.conf</code>です。このファイルを手動で変更した場合は、反映するために
+サービスを再起動する必要があります。リモート設定が有効な場合は、下で説明する点も
+考慮してください。ローカルでの変更が上書きされることがあります。</p>
+<h3 id="pandora_agentconf-の基本パラメータ"><code>pandora_agent.conf</code> の基本パラメータ<a class="headerlink" href="#pandora_agentconf-の基本パラメータ" title="Permanent link">¶</a></h3>
+<p><code>pandora_agent.conf</code>が受け付ける多くのトークンのうち、初日に触るのはこれらです。
+それ以外（モジュールを除く）は
+<a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/">EndPointの設定の完全なリファレンス</a>
+にあります。</p>
+<table>
+<thead>
+<tr>
+<th>パラメータ</th>
+<th>役割</th>
+<th>既定値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server_ip</code></td>
+<td>EndPointが報告するPandora FMSサーバーのIPまたはFQDN。</td>
+<td><code>localhost</code></td>
+</tr>
+<tr>
+<td><code>interval</code></td>
+<td>収集と送信のサイクル間の秒数。</td>
+<td><code>300</code></td>
+</tr>
+<tr>
+<td><code>group</code></td>
+<td>Webコンソールでエージェントに割り当てるグループ。</td>
+<td>コード上は値なし。インストールテンプレートは<code>Servers</code>を持ちます。</td>
+</tr>
+<tr>
+<td><code>agent_alias</code></td>
+<td>コンソールに表示されるエージェントの名前。空にするとマシン名（<em>hostname</em>）になります。<code>agent_name</code>（サーバーがエージェントの重複を防ぐために使う内部識別子）と混同しないでください。エイリアスを変えてもエージェントの名前は変わりません。</td>
+<td>空（hostname）</td>
+</tr>
+<tr>
+<td><code>remote_config</code></td>
+<td>この設定とそのモジュールをコンソールから編集できるようにします。次のセクションで詳しく扱います。</td>
+<td>コード上は<code>0</code>。インストールテンプレートは<code>1</code>のままにします</td>
+</tr>
+<tr>
+<td><code>debug</code></td>
+<td><code>1</code>にすると、EndPointはログに詳細を記録し、各XMLを送信した後に一時フォルダーへ（接尾辞<code>sent</code>を付けて）コピーを残します（削除しません）。データは同じように送信されます。実際に何が送られているかを見るためのもので、こっそり試すためのものではありません。</td>
+<td><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="webコンソールからのリモート設定">Webコンソールからのリモート設定<a class="headerlink" href="#webコンソールからのリモート設定" title="Permanent link">¶</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">はじめから有効です</p>
+<p>LinuxとWindowsのインストールテンプレートは<code>remote_config 1</code>を持っています。
+標準パッケージでインストールされたEndPointは、最初の1分から、コンソールへの
+アクセス権を持つ誰かがマシンに触れずにその設定とモジュールを編集できる状態
+です。オンラインインストーラーは、変数<code>PANDORA_REMOTE_CONFIG</code>を明示的に渡した
+場合にだけこの値を変えます。何も指定しなければ有効のままです。<code>remote_config</code>
+トークン自体がファイルにない場合、コードが想定する値は<code>0</code>ですが、標準の
+インストールがそうなっているわけではありません。手で編集して削られたファイル
+の状態です。EndPointがリモート変更を受け付けないと判断する前に、トークンを
+確認してください。</p>
+</div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-configuracion-remota.png" data-desc-position="bottom"><img alt="コンソールでのエージェントのリモート設定エディター" class="captura" src="../../../assets/img/parte-02/endpoint-configuracion-remota.png"></a></p>
+<p>リモート設定が有効な場合、コンソールはEndPointの<code>pandora_agent.conf</code>を丸ごと
+置き換え、誰もマシンに接続せずにローカルモジュールを作成・変更できます。下にある
+仕組みは3つのEndPointで同じで、細かな違いがあります。EndPointは各サイクルで現在の
+設定のMD5を計算し、サーバーにあるものと比較します。</p>
+<ul>
+<li>サーバーにまだそのエージェントのMD5がなければ、EndPointはローカル設定を
+  アップロードします。最初の接触であり、コンソールはゼロから書くことを求めず、
+  マシンにすでにあったものを起点にします。</li>
+<li>サーバーのMD5がローカルのものと異なる場合、EndPointは新しい設定をダウンロード
+  し、有効なファイルとして保持します。</li>
+<li>一致している場合は何も起きません。通常はその状態がサイクルごとに続きます。</li>
+</ul>
+<p>無効にするのは<code>remote_config 0</code>を設定してサービスを再起動するだけです。それ以降、
+変更はマシン上でファイルを手で編集する方法でしか入りません。</p>
+<p>最初から知っておくとよい設定がもう2つあります。EndPointがファイル内で宣言できる
+エージェントの<em>custom fields</em>（<code>custom_field1_name</code>、<code>custom_field1_value</code>など）で、
+リモート設定が有効ならコンソールからも編集できます。もう1つはパスワードで保護された
+グループです。コンソールのグループがパスワードを要求する場合、EndPointは
+<code>group_password</code>でそれを宣言する必要があり、そうして初めてサーバーはそのグループに
+エージェントを作成します。</p>
+<p>カスタムフィールドは、同じ名前でコンソールにすでに存在している場合にのみ埋まり
+ます（<strong>リソース → カスタムフィールド</strong>。詳細は
+<a href="../2.21-configuracion-comun-de-los-agentes/#エージェントのカスタムフィールド">2.21、エージェントのカスタムフィールド</a>
+にあります）。存在しなければ、サーバーは値をそのまま破棄します。そこで種類も定義
+します。自由テキスト、値のリスト、パスワード（コンソールではアスタリスクで表示
+されます）、リンクです。リンク種類のフィールドでは、EndPointはテキストとアドレスの
+組を送信します。</p>
+<div class="highlight"><pre><span></span><code>custom_field1_name ドキュメント
+custom_field1_value ["サーバーマニュアル","https://intranet.example.com/srv01"]
+</code></pre></div>
+<p>EndPoint間の違いとして見過ごせないものがあります。EndPoint Perlはどの
+<code>transfer_mode</code>（<code>tentacle</code>、<code>ssh</code>、<code>ftp</code>、<code>local</code>）でもリモート設定を適用しますが、
+EndPoint Goは<code>tentacle</code>または<code>local</code>の場合にだけ適用します。<code>ssh</code>や<code>ftp</code>では
+リモート設定をダウンロードしません。</p>
+<h3 id="endpointの自動設定">EndPointの自動設定<a class="headerlink" href="#endpointの自動設定" title="Permanent link">¶</a></h3>
+<p>リモート設定には、大規模展開向けの自然な拡張があります。自動設定です。登録された
+新しいEndPointに対して、あらかじめ定義したルールに従ってグループ、ポリシー、追加の
+設定を、1台ずつ触れずに適用します。詳細は
+<a href="../../parte-6/6.6-mecanismos-de-autoprovision/">自動プロビジョニングの仕組み</a>で
+説明しています。</p>
+<h2 id="システムの基本を監視する">システムの基本を監視する<a class="headerlink" href="#システムの基本を監視する" title="Permanent link">¶</a></h2>
+<p>独自のスクリプトや珍しい連携を考える前に、当然のことを押さえておきましょう。
+CPUと空きメモリがどれだけあるか、ディスクがどれだけ残っているか、プロセスや
+サービスが生きているか。EndPointに求められることの80 %がここにあり、その多くは
+はじめから用意されています。何も設定しなくても、インストールのテンプレートが基本
+項目を収集します。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-modulos.png" data-desc-position="bottom"><img alt="CPU LoadとCPU IOWaitを含むエージェントのモジュール一覧" class="captura" src="../../../assets/img/parte-02/endpoint-modulos.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>既定で得られるもの</th>
+<th>Linux（GoとPerl）</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU使用率</td>
+<td>モジュール<code>CPU Load</code>（<code>vmstat</code>を使用）、さらに<code>CPU IOWait</code>と<code>Load Average</code></td>
+<td>モジュール<code>CPU Load</code>（WMIクエリ）</td>
+</tr>
+<tr>
+<td>各ディスクの使用率（%）</td>
+<td>プラグイン<code>pandora_df_used</code>。EndPoint Goではエグゼキューター<code>pandora-plugin_exec</code>のテンプレート<code>df_used</code></td>
+<td>プラグイン<code>df_percent_used.vbs</code></td>
+</tr>
+<tr>
+<td>メモリ使用率（%）</td>
+<td>プラグイン<code>pandora_mem_used</code>（<em>swap</em>を含む）</td>
+<td>プラグイン<code>mem_percent_used.vbs</code></td>
+</tr>
+<tr>
+<td>ネットワークトラフィック</td>
+<td>プラグイン<code>pandora_netusage</code>と<code>net_usage</code>。EndPoint Goではテンプレート<code>pandora_netusage</code></td>
+<td>プラグイン<code>network.vbs</code></td>
+</tr>
+<tr>
+<td>TCP接続</td>
+<td>モジュール<code>TCP_Connections</code></td>
+<td>モジュール<code>TCP_Connections</code></td>
+</tr>
+<tr>
+<td>既知のサービス</td>
+<td>プラグイン<code>autodiscover --default</code>：一般的なサービス（データベース、Webサーバーなど）を検出し、その状態、CPU、メモリを監視します</td>
+<td>同じ。<code>autodiscover.exe --default</code>を使用</td>
+</tr>
+<tr>
+<td>ハードウェア情報（CPU、RAM、ディスク、インターフェース）</td>
+<td>プラグイン<code>hardware_info</code>、1日1回</td>
+<td>同じ。<code>hardware_info.exe</code>を使用</td>
+</tr>
+</tbody>
+</table>
+<p>LinuxでのEndPoint Goの新規インストールでは、プラグイン<code>hardware_info</code>は診断ログを
+<code>/opt/pandorafms/endpoint/var/log/pandora/hardware_info.log</code>に書ききます。以前の
+インストールは設定をそのままの形で保ちます。</p>
+<div class="admonition note">
+<p class="admonition-title">EndPoint Goが既定で対象外とするもの</p>
+<p>Linuxで既定でインストールされるEndPoint Goのテンプレートは、ブート
+パーティション（<code>/boot</code>と<code>/boot/efi</code>）や、ループバックインターフェースと
+仮想インターフェース（<code>lo</code>、<code>docker</code>、<code>br-*</code>、<code>veth</code>、<code>tailscale</code>、<code>incus</code>）の
+トラフィックのモジュールを作成しません。インストール直後のマシンでは
+システムの状態について何も語らないからです。各テンプレートは独自の
+フィルターを持ち、ディスクには<code>exclude</code>、インターフェースには<code>deny_regexp</code>を
+使います。EndPoint Perlは従来のプラグインをそのまま維持します。</p>
+<p>既知のサービスも同じ考え方です。<code>autodiscover --default</code>は、systemdがユニット
+ファイルを持たずに列挙するユニット（ロード状態<code>not-found</code>）を無視します。
+そうでなければ、サービスが落ちているかのように常に<code>0</code>と表示されてしまいます。
+インストール済みで停止しているサービスは報告されます。そこでの赤は求めている
+アラートだからです。</p>
+</div>
+<p>それでも、それぞれを手作業でどう行うかを知っておくとよいでしょう。特定の
+ディスク、プロセス、サービスを監視するため、しきい値を調整するため、テンプレートを
+独自のものに置き換えるためです。以下では各EndPointのネイティブモジュールを説明
+します。まず3つに共通するもの、次にオペレーティングシステムによって変わるものを
+扱います。</p>
+<h3 id="すべてのendpointに共通するモジュール">すべてのEndPointに共通するモジュール<a class="headerlink" href="#すべてのendpointに共通するモジュール" title="Permanent link">¶</a></h3>
+<p>Go、Perl、Windowsは、同じ構文で使える5つのモジュールを共有しています。</p>
+<table>
+<thead>
+<tr>
+<th>モジュール</th>
+<th>測定内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module_cpuusage</code></td>
+<td>CPU使用率（%）。</td>
+</tr>
+<tr>
+<td><code>module_freememory</code></td>
+<td>空きメモリ（MB）。</td>
+</tr>
+<tr>
+<td><code>module_freepercentmemory</code></td>
+<td>空きメモリ（%）。</td>
+</tr>
+<tr>
+<td><code>module_freedisk</code></td>
+<td>パーティションまたはドライブの空き容量（MB）。</td>
+</tr>
+<tr>
+<td><code>module_freepercentdisk</code></td>
+<td>パーティションまたはドライブの空き容量（%）。</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name CPU
+module_type generic_data
+module_cpuusage
+module_end
+
+module_begin
+module_name 空きメモリ
+module_type generic_data
+module_freememory
+module_end
+
+module_begin
+module_name 空きメモリ（%）
+module_type generic_data
+module_freepercentmemory
+module_end
+
+module_begin
+module_name ディスク / 空き（%）
+module_type generic_data
+module_freepercentdisk /
+module_end
+</code></pre></div>
+<p><code>module_freedisk</code>と<code>module_freepercentdisk</code>は、どのドライブを見るかを知っておく
+必要があります。LinuxとUnixでは<code>df</code>に表示されるのとおりのマウントポイント
+（<code>/</code>、<code>/var</code>）、Windowsではドライブレター（<code>C:</code>）です。残り（どのディスク、どの
+パーティションか）は推測されません。マウントポイントやレターがマシンに存在しなければ、
+そのモジュールはデータを生成しません。</p>
+<p><code>module_cpuusage</code>は測定するコア番号を任意で受け付けます（<code>0</code>が1番目、<code>1</code>が2番目…）。
+値を指定しないか、<code>all</code>を指定すると、すべてのコアの使用率を1つに合算します。</p>
+<h3 id="linuxとunix固有のモニタリングendpoint-goとperl">LinuxとUnix固有のモニタリング（EndPoint GoとPerl）<a class="headerlink" href="#linuxとunix固有のモニタリングendpoint-goとperl" title="Permanent link">¶</a></h3>
+<p>Linuxとその他のUnixでは、<code>module_proc</code>と<code>module_service</code>は名前が2つある同じ
+モジュールです。実行中のプロセスの中から、完全なコマンドライン（<code>ps aux</code>が表示
+するとおり、バイナリ名から後ろまで）がパラメータと完全に一致するものを探します。
+結果は一致があれば<code>1</code>、なければ<code>0</code>です。プロセスの数<strong>ではありません</strong>ので、その
+プロセスが1つ動いているか5つ動いているかは関係ありません。非同期モードも
+watchdogもありません。プロセスが終了すれば次のサイクルで反映され、監視はそれで
+終わりです。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name SSHD 稼働
+module_type generic_proc
+module_service /usr/sbin/sshd -D
+module_end
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">名前ではなくコマンドライン全体を</p>
+<p>実際のプロセスが<code>/usr/sbin/sshd -D</code>として動いている場合、
+<code>module_service sshd</code>では何も見つかりません。<code>ps aux</code>が示すとおりの行を、
+引数も含めてコピーする必要があります。</p>
+</div>
+<p>Unix専用の2つのモジュールが、同じプロセスについての詳細を加えます。
+<code>module_cpuproc</code>（CPU使用率）と<code>module_memproc</code>（常駐メモリ、MB）です。どちらも
+<code>module_proc</code>と同じ完全一致を要求し、プロセスが動いていなければそのサイクルで
+モジュールはデータを生成しません。Unix専用なのは<code>module_occupiedpercentdisk</code>も同じ
+で、<code>module_freepercentdisk</code>の対となる、空きではなく使用中の割合です。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name SSHD、CPU使用率
+module_type generic_data
+module_cpuproc /usr/sbin/sshd -D
+module_end
+
+module_begin
+module_name ディスク / 使用中（%）
+module_type generic_data
+module_occupiedpercentdisk /
+module_end
+</code></pre></div>
+<p>ネイティブモジュールがカバーしないものには<code>module_exec</code>があります。渡された
+コマンドやスクリプトを実行し、その標準出力をデータとします。LinuxとUnixでは
+<code>/bin/sh</code>を通して実行されますが、一部のシステム（とくにDebianとその派生）では
+その<code>/bin/sh</code>は<code>bash</code>ではなく<code>dash</code>です。コマンドが<code>bash</code>固有の構文
+（<code>[[ ]]</code>、<em>配列</em>、<code>source</code>など）を使っていると、黙って失敗するか、
+対話的な端末で期待されるのとは違う結果になります。確実に避けるには、コマンドを
+<code>bash -c</code>で包みます。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 確立済み接続
+module_type generic_data
+module_exec bash -c "ss -tn state established | wc -l"
+module_end
+</code></pre></div>
+<h3 id="ms-windows固有のモニタリング">MS Windows固有のモニタリング<a class="headerlink" href="#ms-windows固有のモニタリング" title="Permanent link">¶</a></h3>
+<p>Windowsでは<code>module_service</code>と<code>module_proc</code>は同じモジュールではなくなり、
+それぞれ別のものを見ます。</p>
+<p><code>module_service</code>はサービスの状態をその<strong>短い名前</strong>（内部の名前、サービスマネージャーの
+「サービス名」列に表示されるもので、表示名ではありません）で確認します。空白が
+含まれる場合は引用符で囲みます。サービスが実行中なら<code>1</code>、停止しているか存在しなければ
+<code>0</code>を返します。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 印刷スプーラー
+module_type generic_proc
+module_service Spooler
+module_end
+</code></pre></div>
+<p><code>module_proc</code>はプロセス名で探し、拡張子<code>.exe</code>も含めます（<code>notepad</code>ではなく
+<code>notepad.exe</code>）。Unixと異なり、単純なyes/noではなく実行中のインスタンス数を返します。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name notepadのインスタンス
+module_type generic_data
+module_proc notepad.exe
+module_end
+</code></pre></div>
+<p>どちらのモジュールもWindowsでは非同期モード（<code>module_async</code>）を受け付けます。次の
+間隔を待たずに、EndPointが状態の変化を監視し、変化が起きた時点でデータを送信
+します。サービスではサービスマネージャーのイベントログの通知を利用します。
+それらを提供しないWindowsのエディション（Home）では、EndPointは10秒ごとの状態
+確認に自動で切り替えます。非同期モジュールはbrokerエージェントでは使えません。</p>
+<p>非同期モードの上に載るのがwatchdog（<code>module_watchdog yes</code>）で、モジュールを
+能動的な監視役に変えます。値に注意してください。これがないとwatchdogは
+有効になりません。</p>
+<ul>
+<li>
+<p><strong>サービス。</strong> サービスが停止すると、EndPointが自ら再起動します。コマンドを
+  指定する必要はありません。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 印刷スプーラー
+module_type generic_proc
+module_service Spooler
+module_async yes
+module_watchdog yes
+module_end
+</code></pre></div>
+</li>
+<li>
+<p><strong>プロセス。</strong> 再起動の方法を<code>module_start_command</code>で伝える必要があります
+  （これがないと、EndPointはそのモジュールを破棄し、ログに記録します）。
+  <code>module_startdelay</code>と<code>module_retrydelay</code>は起動前と再試行の間の待ち時間を
+  ミリ秒で定め、<code>module_retries</code>は試行回数を定めます。プロセスはEndPointの
+  サービス自体と同じように、つまり<code>SYSTEM</code>として起動されます。デスクトップを
+  開いているユーザーのセッションで起動するには、<code>module_user_session yes</code>を
+  追加します。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name Notepad
+module_type generic_proc
+module_proc notepad.exe
+module_async yes
+module_watchdog yes
+module_start_command c:\windows\notepad.exe
+module_startdelay 3000
+module_retrydelay 2000
+module_retries 5
+module_end
+</code></pre></div>
+</li>
+</ul>
+<p>Windowsには<code>module_cpuproc</code>、<code>module_memproc</code>、<code>module_occupiedpercentdisk</code>は
+ありません。Windowsで特定のプロセスのCPUやメモリを使うには
+<code>module_perfcounter</code>または<code>module_wmiquery</code>に頼る必要があります（後述）。</p>
+<h3 id="macos固有のモニタリングendpoint-go">macOS固有のモニタリング（EndPoint Go）<a class="headerlink" href="#macos固有のモニタリングendpoint-go" title="Permanent link">¶</a></h3>
+<p>macOS（Apple Silicon）のEndPoint GoはLinuxと同じ設定形式を使い、いくつかの
+モジュール、ハードウェアインベントリー、RMMエージェント（無効）、メニューバーの
+アイコンをはじめから備えています。インストールは
+<a href="../../parte-1/1.1-instalacion/#macos">macOSでのEndPointのインストール</a>にあります。</p>
+<p><strong>既定のモジュール。</strong> パッケージの設定は5つのモジュールを定義しており、すべて
+<code>generic_data</code>です。</p>
+<table>
+<thead>
+<tr>
+<th>モジュール</th>
+<th>測定内容</th>
+<th>しきい値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CPU Usage</code></td>
+<td>CPU全体の使用率（%）。</td>
+<td>警告は70から90、危険は91以上。</td>
+</tr>
+<tr>
+<td><code>Free Memory</code></td>
+<td>利用可能なメモリ（MB）。</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Free Memory Percent</code></td>
+<td>利用可能なメモリ（%）。</td>
+<td>危険は0から5。</td>
+</tr>
+<tr>
+<td><code>Free Disk /</code></td>
+<td><code>/</code>の空き容量（MB）。</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Free Disk Percent /</code></td>
+<td><code>/</code>の空き容量（%）。</td>
+<td>危険は0から5。</td>
+</tr>
+</tbody>
+</table>
+<p>既定の間隔は300秒で、エージェント名は<code>agent_name</code>を設定するまでランダムです
+（<code>agent_name_cmd __rand__</code>）。<code>xml_buffer 1</code>と<code>remote_config 1</code>も有効です。
+後者により、コンソールがファイルへのローカルな変更を上書きできます（
+<a href="#webコンソールからのリモート設定">Webコンソールからのリモート設定</a>を
+参照）。</p>
+<p><strong>RMM。</strong> パッケージはRMMエージェント（<code>plugins/pandora_rmm_agent</code>）を含み、
+コンソールからコンピューターをリモートで管理できます。<strong>無効</strong>（<code>rmm_enabled 0</code>）
+で入っています。有効にするには、インストール画面でそのオプションを選ぶか、
+<code>/etc/pandora/pandora_agent.conf</code>に<code>rmm_enabled 1</code>を設定してサービスを再起動
+します。他の<code>rmm_*</code>オプションはファイル自体に記載されています。するとEndPointは
+<code>pandora_rmm_agent -c /etc/pandora/pandora_agent.conf</code>を起動し、サービスの停止時に
+停止させます。何ができるかは
+<a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/">スクリプトとコマンドのリモート実行</a>
+で説明しています。</p>
+<p><strong>ハードウェアインベントリー。</strong> プラグイン<code>hardware_info</code>を持つモジュールは有効で、
+1日1回（<code>module_absoluteinterval 1d</code>）実行されるため、インベントリーが現れるまでに
+最大24時間かかることがあります。待たずに済ませるには、
+<code>/usr/local/share/pandora_agent/plugins/hardware_info</code>を手で実行します。macOSでは
+デバイス、CPU、RAM、ストレージ、シャーシ、ネットワークを収集し、シリアル番号、
+GPU、モニター、USBデバイス、プリンターは<strong>収集しません</strong>。コンピューターは<code>en0</code>の
+物理アドレスで識別され、ストレージはAPFSコンテナごとに並べられます。<code>/</code>の
+コンテナと<code>/Volumes</code>のボリュームです。データはエージェントのインベントリーとして
+現れます（<a href="../../parte-3/3.1-inventario/">インベントリー</a>を参照）。</p>
+<p><strong>メニューバーのアイコン。</strong> インストールされている場合、ログイン時にPandora FMSの
+アイコンがメニューバーに現れ、サービスが停止していると暗くなります。画像を読めない
+場合は<code>PFMS</code>というテキストを表示します。メニューには次のものがあります。</p>
+<table>
+<thead>
+<tr>
+<th>オプション</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>バージョンと<code>Service: running</code> / <code>stopped</code> / <code>not installed</code></td>
+<td>情報を表示します。状態の読み取りにパスワードは不要です。</td>
+</tr>
+<tr>
+<td><code>Start service</code>と<code>Stop service</code></td>
+<td>サービスを開始または停止します。管理者パスワードを要求します。</td>
+</tr>
+<tr>
+<td><code>Restart service</code></td>
+<td><strong>インストールされている設定ファイルで</strong>サービスを再起動します。管理者パスワードを要求します。</td>
+</tr>
+<tr>
+<td><code>Edit configuration…</code></td>
+<td>設定の作業コピーを既定のテキストエディターで開きます。</td>
+</tr>
+<tr>
+<td><code>Apply configuration and restart</code></td>
+<td>編集したコピーをインストールし、サービスを再起動します。コピーに変更がある場合にだけ有効です。</td>
+</tr>
+<tr>
+<td><code>Quit</code></td>
+<td>アイコンだけを閉じます。エージェントは動作を続けます。</td>
+</tr>
+</tbody>
+</table>
+<p>メニューから設定を変更するには：</p>
+<ol>
+<li><code>Edit configuration…</code>を選びます。<code>/etc/pandora/pandora_agent.conf</code>を作業
+   コピーとして一時フォルダーにコピーして開きます。原本はrootのものなので、
+   読めない場合は管理者パスワードを要求します。</li>
+<li>コピーを編集して<strong>保存</strong>します。インストール済みの設定はまだ変わっていません。</li>
+<li><code>Apply configuration and restart</code>を選びます。パスワードを1回求められた後、
+   <code>pandora_agent.conf.bak</code>を保存し、原本を上書きして（所有者とモードを保ちます）
+   サービスを再起動します。いずれかの手順が失敗した場合、それ以降の手順は
+   実行されません。</li>
+</ol>
+<div class="admonition warning">
+<p class="admonition-title">再起動では編集内容は適用されません</p>
+<p><code>Restart service</code>はコピーではなくインストール済みのファイルで再起動します。
+変更を反映するには<code>Apply configuration and restart</code>を使う必要があります。
+さらに、適用前にファイルは検証されず、<code>remote_config 1</code>の場合はコンソールが
+ファイルを置き換えることがあります。古いバージョンに対して行った変更は、
+適用時にリモートの内容を上書きしてしまいます。</p>
+</div>
+<p>適用していない編集は保たれます。<code>Edit configuration…</code>をもう一度選ぶと再び開き
+ます。アイコンを閉じるまで保たれます。</p>
+<h2 id="独自モジュールの作成">独自モジュールの作成<a class="headerlink" href="#独自モジュールの作成" title="Permanent link">¶</a></h2>
+<p>モジュールを作るときに最初に決めるのは、その種類（<code>module_type</code>）です。サーバーに
+どの種類のデータを受け取るか、状態をどう計算するかを伝えます。EndPointで使うのは
+次のものです。</p>
+<table>
+<thead>
+<tr>
+<th>種類</th>
+<th>受け取るもの</th>
+<th>解釈</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>generic_data</code></td>
+<td>数値。</td>
+<td>値そのまま。状態はしきい値から決まります。既定の種類です。</td>
+</tr>
+<tr>
+<td><code>generic_proc</code></td>
+<td><code>1</code>または<code>0</code>。</td>
+<td>直接的な状態。<code>1</code>が正常、<code>0</code>が危険。 「生きているか」に使います。</td>
+</tr>
+<tr>
+<td><code>generic_data_string</code></td>
+<td>テキスト。</td>
+<td>テキストそのまま。状態はテキストのしきい値から決まります。</td>
+</tr>
+<tr>
+<td><code>generic_data_inc</code></td>
+<td>増える一方のカウンター。</td>
+<td>2回の読み取り間の1秒あたりの変化速度（バイト/秒、リクエスト/秒など）。</td>
+</tr>
+<tr>
+<td><code>generic_data_inc_abs</code></td>
+<td>増える一方のカウンター。</td>
+<td>2回の読み取り間の絶対差。時間で割りません。</td>
+</tr>
+<tr>
+<td><code>async_data</code>、<code>async_proc</code>、<code>async_string</code></td>
+<td><code>generic_*</code>の対応物と同じもの。</td>
+<td>一定間隔で届かないデータ（イベント、状態変化）。不明にはなりません。2倍の間隔の間にデータが届かなければ正常に戻ります（サーバーの<code>async_recovery 1</code>、既定値）。</td>
+</tr>
+<tr>
+<td><code>log</code></td>
+<td>ログの行。</td>
+<td>監視データではなく、ログ収集に送られます。</td>
+</tr>
+</tbody>
+</table>
+<p>2つのインクリメンタル型は何かを計算するために前の読み取りを必要とするため、最初に
+送信するデータは破棄されます。リモートモニタリングのものを含むPandora FMSの
+モジュール種類の完全な一覧は、
+<a href="../../parte-1/1.2-introduccion-y-arquitectura/">概要とアーキテクチャ</a>で扱っています。</p>
+<p>すべてのモジュールは、ネイティブでも独自でも、同じ包みで宣言します。<code>module_begin</code>
+が定義を開き、<code>module_end</code>が閉じます。その間に<code>module_name</code>（必須）、データ
+モジュール本体（<code>module_exec</code>、前述のネイティブモジュールのいずれかなど）、
+必要に応じて<code>module_description</code>、<code>module_type</code>（既定は<code>generic_data</code>、数値）、
+そしてしきい値のトークンを書きます。<code>module_min_warning</code>、<code>module_max_warning</code>、
+<code>module_min_critical</code>、<code>module_max_critical</code>が警告と危険の範囲を定め、
+<code>module_str_warning</code>と<code>module_str_critical</code>は文字列型のモジュールでテキスト比較や
+正規表現によって同じことを行います。<code>module_unit</code>はWebコンソールに表示される値に
+単位を加え（<code>%</code>、<code>GB</code>など）、<code>module_group</code>は関連するモジュールをエージェント
+ビューで同じ見出しの下にまとめます。3つのEndPointとも、これらのトークンを同じ
+名前と同じ効果で受け付けます。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name ディスク /var 空き（%）
+module_type generic_data
+module_freepercentdisk /var
+module_min_warning 20
+module_min_critical 10
+module_unit %
+module_group ディスク
+module_end
+</code></pre></div>
+<p>既定では、各モジュールはEndPointのすべてのサイクル、つまり<code>interval</code>秒ごとに
+実行されます。間隔を空けるには<code>module_interval</code>があります。これは秒ではなく
+サイクルで測ります。全体の<code>interval</code>の倍数です。<code>interval 300</code>（5分）の場合、
+<code>module_interval 4</code>のモジュールは4サイクルに1回、20分ごとに実行されます。他の
+モジュールのリズムを変えずに、高コストなチェックや頻繁に変わらないチェックに
+使えます。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 更新待ちのパッケージ
+module_type generic_data
+module_exec apt list --upgradable 2&gt;/dev/null | grep -c upgradable || true
+module_interval 12
+module_end
+</code></pre></div>
+<p><code>interval</code>から独立した固定の時間間隔（1日1回、1時間ごと）が必要なら、
+<code>module_absoluteinterval</code>があります。
+<a href="#スケジュールされたモニタリング">スケジュールされたモニタリング</a>で説明しています。</p>
+<p>ネイティブモジュールがどれもカバーしないものには、<code>module_exec</code>がマシンに
+インストールされた任意のコマンドやスクリプトを受け付け、その標準出力をモジュールの
+データにします。ローカルプラグインへの入口であり、その開発は
+<a href="../../parte-9/9.8-creacion-de-plugins-locales/">ローカルプラグインの作成</a>で
+扱っています。</p>
+<p>例の前に2つのルールです。1つ目：コマンドは1行で1つの値だけを返すこと。2つ目、
+最も悩みの種になるもの：コマンドの終了コードが<code>0</code>以外の場合、何かを出力していても
+EndPointはデータを破棄します。LinuxとUnixでは<code>sh -c</code>で、Windowsでは<code>cmd.exe /c</code>
+で起動されます。</p>
+<p>Linuxサーバーにログインしているユーザー。5人から警告：</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 接続中のユーザー
+module_type generic_data
+module_exec who | wc -l
+module_min_warning 5
+module_end
+</code></pre></div>
+<p>直近24時間のバックアップはありますか。モジュールは<code>1</code>または<code>0</code>を返し、
+<code>generic_proc</code>型なので、<code>0</code>はしきい値を定義しなくてもモジュールを危険にします。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 最近のバックアップ
+module_type generic_proc
+module_exec [ -n "$(find /backup -name '*.tar.gz' -mtime -1)" ] &amp;&amp; echo 1 || echo 0
+module_end
+</code></pre></div>
+<p>Windowsで、更新の適用を終えるために再起動を待っているか。<code>reg query</code>はキーが
+存在しないときエラーコードを返しますが、それはまさに通常のケースなので、
+<code>&amp;&amp; … ||</code>が結果を常に正しく終わる<code>1</code>か<code>0</code>に変換します。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 再起動待ち
+module_type generic_data
+module_exec reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired" &gt;nul 2&gt;&amp;1 &amp;&amp; echo 1 || echo 0
+module_min_warning 1
+module_end
+</code></pre></div>
+<div class="admonition tip">
+<p class="admonition-title">終了コードは常に制御下に</p>
+<p><code>grep -c</code>は何も見つからないと<code>0</code>を書きますが、終了コード<code>1</code>で終了するため、
+EndPointはデータを捨てます。通常のケースでコマンドが失敗しうるなら、
+<code>&amp;&amp; echo … || echo …</code>で出力を強制するか、<code>wc -l</code>のように必ず正常終了する
+コマンドでパイプを締めくくってください。</p>
+</div>
+<h3 id="webコンソールからのモジュール作成">Webコンソールからのモジュール作成<a class="headerlink" href="#webコンソールからのモジュール作成" title="Permanent link">¶</a></h3>
+<p>リモート設定が有効なら（前述）、Webコンソールから<code>pandora_agent.conf</code>を手で
+触らずに同じローカルモジュールを作成・編集できます。フォームはこのセクションで
+見たのと同じトークンを生成し、EndPointは次のリモート設定の確認でそれらを
+取り込みます。リモート設定がなければ、方法はマシン上のファイルを直接編集する
+ことだけです。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-crear-modulo.png" data-desc-position="bottom"><img alt="Endpoint moduleが選択されたモジュール種類のセレクター" class="captura" src="../../../assets/img/parte-02/endpoint-crear-modulo.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-formulario-modulo.png" data-desc-position="bottom"><img alt="Basic、Information、Thresholds、Intervals、Data、Categorization、Macrosのタブを持つEndPointモジュール作成フォーム" class="captura" src="../../../assets/img/parte-02/endpoint-formulario-modulo.png"></a></p>
+<h3 id="module-execフィールド">Module execフィールド<a class="headerlink" href="#module-execフィールド" title="Permanent link">¶</a></h3>
+<p>コマンドを実行するEndPointモジュールのフォームには、<strong>Module exec</strong>という1行の
+フィールドがあり、<strong>データ構成</strong>ブロックのすぐ上にあります。エージェントが
+モジュールのデータを収集するために実行するコマンドで、基本データのうち専用の
+フィールドを持たなかった唯一のものです。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-module-exec-campo.png" data-desc-position="bottom"><img alt="データ構成ブロックの上のModule execフィールド。コマンドが定義に反映されている" class="captura" src="../../../assets/img/parte-02/endpoint-module-exec-campo.png"></a></p>
+<p>エージェントが起動するとおりの実行ファイルと引数を書きます。<code>module_exec</code>
+トークンはコンソールが担当します。</p>
+<p>フィールドと<strong>データ構成</strong>の<code>module_exec</code>行は同じデータです。入力するとその行が
+更新され、存在しなければ<code>module_end</code>の隣に作成されます。既存の設定を読み込むとき
+（<strong>Load basic</strong>またはローカルコンポーネント）は、そのテキストがフィールドに
+入ります。作成済みのモジュールを編集するときは、保存されたコマンドが表示され、
+空のフィールドにはなりません。基本設定を作るときに空のままにすると、既定で<code>exec</code>
+が使われ、フィールド自身にヘルプテキストとして表示されます。最後の編集が優先
+されます。<strong>データ構成</strong>で行を変更して保存すると、モジュールを開き直したときに
+その変更が見えます。</p>
+<p>このフィールドは何かを実行するEndPointモジュール（数値、真偽、テキスト、
+インクリメンタル、非同期）に現れ、何も実行しない<em>keep-alive</em>モジュールでは
+非表示になります。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-module-exec-politica.png" data-desc-position="bottom"><img alt="ポリシーモジュールの編集でのModule execフィールド" class="captura" src="../../../assets/img/parte-02/endpoint-module-exec-politica.png"></a></p>
+<p>ポリシーモジュールの作成・編集（Command Centerでもノードでも）や、ローカル
+コンポーネントの定義でも現れます。モジュールがポリシーから来てノードから編集
+される場合、他の継承された設定と同様にフィールドは無効で表示されます。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-module-exec-nodo.png" data-desc-position="bottom"><img alt="ポリシーから継承したモジュールをノードから開いたときの、無効になっているModule execフィールド" class="captura" src="../../../assets/img/parte-02/endpoint-module-exec-nodo.png"></a></p>
+<p>フィールドは1行で、テキストブロックを置き換えるものではありません。残りの
+コマンドパラメータと定義の残りは<strong>データ構成</strong>にあります。コンテキストヘルプは、
+エージェントがコマンドを実行すること、フィールドが<code>module_exec</code>トークンと
+同期していることを思い出させます。フォームのチェックは変わりません。空の設定、
+正しいトークン、構築エラーです。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-module-exec-ayuda.png" data-desc-position="bottom"><img alt="Module execフィールドのコンテキストヘルプ" class="captura" src="../../../assets/img/parte-02/endpoint-module-exec-ayuda.png"></a></p>
+<h3 id="ローカルコンポーネント用意されたモジュール">ローカルコンポーネント：用意されたモジュール<a class="headerlink" href="#ローカルコンポーネント用意されたモジュール" title="Permanent link">¶</a></h3>
+<p>フォームの最初のフィールドは空欄ではなくセレクターです。<strong>ローカルコンポーネント
+の使用</strong>。ゼロから入力し始める前に、それが何を隠しているかを知っておくとよい
+でしょう。この節ではそれを扱います。</p>
+<p>Linuxの空きメモリやWindowsのディスク容量を測るモジュールを手で書くのは、1回目は
+面白く、10回目は面白くありません。そのためにコンソールは<strong>ローカルコンポーネント</strong>
+を保存しています。<code>module_begin … module_end</code>の定義、データ型、しきい値、説明を
+備えたEndPointモジュールで、モジュール作成フォームに読み込める状態になっています。</p>
+<p>コンポーネントはテンプレートであり、生きたモジュールではありません。選ぶと、
+コンソールはそのフィールド（名前、種類、しきい値、<em>Module exec</em>のコマンド、
+<em>データ構成</em>のブロック）をフォームにコピーし、その時点から他と同じローカルモジュール
+になり、保存前に手直しできます。コンポーネントとの結び付きは残りません。後でそれを
+変更したり削除したりしても、それから作られたモジュールは変わりません。</p>
+<div class="admonition note">
+<p class="admonition-title">EndPointにはじめから入っているモジュールではありません</p>
+<p>インストール直後のEndPointに自然に現れるモジュール（CPU Load、ディスク使用量、
+メモリなど）は、EndPoint自身の設定テンプレートから来ます。
+<a href="#システムの基本を監視する">システムの基本を監視する</a>で説明しています。
+ローカルコンポーネントは別のカタログで、コンソールからモジュールを作るときに
+だけ登場します。</p>
+</div>
+<p><strong>コンポーネントを使う。</strong> リモート設定が有効な場合、エージェントの編集で：</p>
+<ol>
+<li>モジュールのタブで「モジュールの作成」を押し、「エンドポイントモジュール」を
+   選びます。</li>
+<li><strong>ローカルコンポーネントの使用</strong>で、まずグループを選びます。コンポーネントは
+   リモートのものと同じコンポーネントグループのツリーにぶら下がっています。
+   たとえば「Operating Systems」→「UNIX Systems」→「Linux」です。</li>
+<li>グループのコンポーネントを持つ2つ目のドロップダウンが現れます。1つ選ぶと
+   フォームが埋まります。</li>
+<li>読み込まれた内容を確認し、必要なところ（名前、しきい値、ディスクのマウント
+   ポイントなど）を調整して保存します。</li>
+</ol>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-componente-local.png" data-desc-position="bottom"><img alt="LinuxグループとLinux CPU Freeコンポーネントを持つローカルコンポーネントのセレクター、およびその定義で埋まったフォーム" class="captura" src="../../../assets/img/parte-02/endpoint-componente-local.png"></a></p>
+<p>保存する前に<em>データ構成</em>のブロックを読んでおくとよいでしょう。EndPointが実際に
+何を実行するかを知る唯一の方法です。</p>
+<p><strong>コンソールにはじめから入っているもの。</strong> 50を超えるコンポーネントが技術ごとに
+まとめられています。</p>
+<table>
+<thead>
+<tr>
+<th>グループ</th>
+<th>コンポーネントの例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>Linux CPU Free</code>、<code>Linux Load Average</code>、<code>Linux Memory Free</code>、<code>Linux Disk Free</code>、<code>SSH Status</code>、<code>Free i-nodes</code>、<code>Linux Zombie processes</code>、<code>Disk_IO_Wait</code>、<code>OpenedFiles</code></td>
+</tr>
+<tr>
+<td>Microsoft Windows</td>
+<td><code>Windows CPU Load</code>、<code>Windows Free Memory</code>、<code>Windows Free Disk C</code>、<code>Windows_Update_LastRun</code>、<code>Microsoft Firewall</code>、<code>Microsoft Antivirus</code>、<code>Kaspersky Antivirus</code></td>
+</tr>
+<tr>
+<td>Citrix</td>
+<td><code>Citrix_Sessions</code>、<code>Busy XML Threads</code>、<code>Windows Users Connected</code>、サービス<code>Serv_IMA</code>と<code>Serv_HCA</code>、および8つのWindowsイベントモジュール（<code>Event 1000</code>、<code>Event 1004</code>など）</td>
+</tr>
+<tr>
+<td>Solaris、BSD、HP-UX、MacOS、AIX</td>
+<td>システムとユーザーのCPU（<code>CPU_System</code>、<code>cpu_user</code>）、ルートパーティションの空き容量（<code>disk_root_free</code>）、空きメモリとswap、平均負荷、デーモンの監視（<code>InetdDaemon</code>、<code>sshDaemon</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>管理と独自のものの作成。</strong> コンポーネントは「管理」→「設定」→「テンプレート」→
+「ローカルコンポーネント」（「ローカルコンポーネント管理」）で管理します。一覧には
+名前、説明、グループが表示され、各行に複製と削除のアクションがあり、新規作成用の
+「作成」ボタンがあります。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-componentes-locales.png" data-desc-position="bottom"><img alt="名前、説明、グループを持つローカルコンポーネントの一覧" class="captura" src="../../../assets/img/parte-02/endpoint-componentes-locales.png"></a></p>
+<p>コンポーネントのフォームはモジュールのものと同じで、<strong>グループ</strong>フィールドが1つ
+増え、間隔のタブがありません。独自のものを作るには2つの道があります。「作成」で
+ゼロから作るか、既定のものを複製して手を入れるかです。後者のほうが定義がすでに
+書かれているので、ほとんどの場合速いです。独自のコンポーネントは、どのテンプレート
+にも当てはまることに役立ちます。50のエージェントで繰り返すモジュールを1回だけ
+書けるようにすることです。</p>
+<p><strong>リモート</strong>コンポーネント（サーバーが実行するネットワーク、SNMP、WMIのもの）も
+同じ考えで動作します。
+<a href="../2.6-monitorizacion-de-redes/#ネットワークコンポーネントゼロから始めない">ネットワークコンポーネント：ゼロから始めない</a>
+で説明しています。</p>
+<h2 id="ms-windowsの高度なモニタリング">MS Windowsの高度なモニタリング<a class="headerlink" href="#ms-windowsの高度なモニタリング" title="Permanent link">¶</a></h2>
+<p>EndPoint Windowsは、GoにもPerlにも同等のものがないモジュールをいくつか追加します。
+Windows固有の技術に依存しているためです。</p>
+<p><code>module_wmiquery</code>はWMIに対してWQLクエリを実行し、<code>module_wmicolumn</code>は結果のどの列を
+モジュールの値として取るかを指定します。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 空き物理メモリ（KB）
+module_type generic_data
+module_wmiquery SELECT FreePhysicalMemory FROM Win32_OperatingSystem
+module_wmicolumn FreePhysicalMemory
+module_end
+</code></pre></div>
+<p>クエリが複数の行を返す場合、モジュールは1行につき1つのデータを集めます。
+単一の値が欲しいときは、クエリが1行だけを返すようにするとよいでしょう。</p>
+<p><code>module_perfcounter</code>はWindowsのパフォーマンスカウンター（パフォーマンスモニターが
+表示するものと同じ）を直接読みます。カウンターの名前はシステムの言語で書きます。
+例はスペイン語のWindowsのものです。レートを表すカウンター（「毎秒」）では、
+<code>module_cooked 1</code>が生のカウンター値ではなく計算済みの値を返します。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name ネットワークで受信したバイト数
+module_type generic_data
+module_perfcounter \Interfaz de red(*)\Bytes recibidos/segundo
+module_cooked 1
+module_end
+</code></pre></div>
+<p>Windowsのイベントビューアーは<code>module_logchannel</code>（推奨）または互換性のために
+維持されている<code>module_logevent</code>で読みます。どちらもログ（<code>module_source</code>、唯一の
+必須項目）、種類、イベントコード、アプリケーション、パターンでフィルターし、主な
+用途はログ収集で、それには専用の章があります：
+<a href="../2.19-recoleccion-y-monitorizacion-de-logs/">ログの収集とモニタリング</a>。</p>
+<p>最後に、<code>module_exec_powershell</code>は指定したコマンドやスクリプトをPowerShell
+（<code>powershell -C "&lt;コマンド&gt;"</code>）経由で実行します。<code>cmd.exe</code>のコマンドよりも
+コマンドレットで解くのが適切なものに使います。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 停止したサービス
+module_type generic_data
+module_exec_powershell (Get-Service | Where-Object {$_.Status -eq 'Stopped'}).Count
+module_end
+</code></pre></div>
+<h2 id="endpointプラグイン">EndPointプラグイン<a class="headerlink" href="#endpointプラグイン" title="Permanent link">¶</a></h2>
+<p>ローカルプラグインは、マシンにインストールされたプログラムをEndPointが各サイクルで
+実行する点で<code>module_exec</code>に似ていますが、重要な違いがあります。1つのデータではなく
+モジュール全体を返すのです。プラグインは1つまたは複数のモジュールのXML（名前、
+種類、データ、説明など）を出力に書き、EndPointはそれをそのまま自分のデータ
+ファイルに加えます。そのため、<code>pandora_df_used</code>のような1つのプラグインが見つけた
+ディスクごとにモジュールを作成します。3つのEndPointとも<code>module_plugin</code>でこれを
+受け付けます。<code>module_exec</code>と同じく、プラグインの終了コードが<code>0</code>以外なら、その
+出力は破棄されます。</p>
+<p>最も短い形は、各サイクルで実行される1行です。</p>
+<div class="highlight"><pre><span></span><code>module_plugin nagios_plugin_wrapper Disk_tmp /usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /tmp
+</code></pre></div>
+<p>実行方法を調整する必要がある場合は、<code>module_plugin</code>も<code>module_begin</code> /
+<code>module_end</code>のブロックの中に、実行を制御するトークンと並べて書きます。
+<code>module_interval</code>（EndPointの何サイクルごとか：<code>2</code>なら2つに1回）、
+<code>module_absoluteinterval</code>（<code>1d</code>のような独自の間隔）、<code>module_timeout</code>（失敗とみなす
+までの待ち秒数）、<code>module_crontab</code>です。この場合<code>module_type</code>は不要です。型と
+データはプラグイン自身がXMLに書きます。<code>module_name</code>が必要なのは、ブロックが
+<code>module_absoluteinterval</code>を使うときだけです。そのときは各プラグインに独自の<code>.ref</code>
+ファイルを持たせるために必要です。インストールテンプレートはすでにそうしています。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_plugin hardware_info
+module_absoluteinterval 1d
+module_end
+
+module_begin
+module_plugin autodiscover --default
+module_timeout 30
+module_end
+</code></pre></div>
+<p>LinuxとUnixのパッケージは、プラグインフォルダーにすぐ使えるプラグインをいくつも
+入れて持っています。<code>pandora_df_used</code>や<code>autodiscover</code>のように、既定のモニタリングの
+表にすでに登場したものもあります。パスを書かずに名前で指定するだけです。その中に
+<code>nagios_plugin_wrapper</code>があり、すでに書かれたNagiosプラグインを実行して（最初の
+引数がモジュール名、残りがパラメータ付きのプラグイン呼び出し）、その終了コードと
+テキストを書き直しなしにPandora FMSのモジュールに変換します。Windowsでは、
+パッケージに入っているプラグインはVBScriptのスクリプトと<code>util\</code>フォルダーの単体の
+実行ファイルです（前述の表の<code>df_percent_used.vbs</code>、<code>mem_percent_used.vbs</code>、
+<code>autodiscover.exe</code>）。PowerShellの独自プラグインは他のコマンドと同じように
+<code>module_plugin</code>で呼び出します。</p>
+<div class="highlight"><pre><span></span><code>module_plugin powershell.exe -File "%ProgramFiles%\pandora_agent\util\mi_plugin.ps1"
+</code></pre></div>
+<p>任意の言語で独自プラグインを書く方法は
+<a href="../../parte-9/9.8-creacion-de-plugins-locales/">ローカルプラグインの作成</a>で
+扱っています。</p>
+<h3 id="ファイルコレクション">ファイルコレクション<a class="headerlink" href="#ファイルコレクション" title="Permanent link">¶</a></h3>
+<p>プラグインを各マシンに手でコピーしなくて済むように、
+<a href="../2.9-colecciones/">コレクション</a>があります。一度Webコンソールにアップロードし、
+必要なEndPointに割り当てるファイルのパッケージで、EndPointはそれをダウンロードし、
+<code>module_plugin</code>から使える状態にします。3つのEndPointとも受け付けます。作成、割り当て、
+ポリシーからの使い方はその章、<a href="../2.9-colecciones/">コレクション</a>で説明しています。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-colecciones.png" data-desc-position="bottom"><img alt="エージェントに割り当て可能なコレクションを示すCollectionタブ" class="captura" src="../../../assets/img/parte-02/endpoint-colecciones.png"></a></p>
+<div class="admonition note">
+<p class="admonition-title">リモート設定が前提条件です</p>
+<p>コレクションはリモート設定と同じ経路で配布されます（
+<a href="#webコンソールからのリモート設定">Webコンソールからのリモート設定</a>を
+参照）。リモート設定が有効でなければ、コレクションをEndPointに押し込む手段は
+ありません。</p>
+</div>
+<h2 id="endpointによる高度なモニタリング">EndPointによる高度なモニタリング<a class="headerlink" href="#endpointによる高度なモニタリング" title="Permanent link">¶</a></h2>
+<h3 id="条件付きモニタリング">条件付きモニタリング<a class="headerlink" href="#条件付きモニタリング" title="Permanent link">¶</a></h3>
+<p>前提条件（<code>module_precondition</code>）は、モジュールが実行されるかどうかを決めます。
+条件（<code>module_condition</code>）は、すでに取得した結果を評価します。どちらも3つの
+EndPointで同じ構文を使います。</p>
+<table>
+<thead>
+<tr>
+<th>形</th>
+<th>構文</th>
+<th>成立するとき</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数値比較</td>
+<td><code>&lt;演算子&gt; &lt;値&gt; &lt;コマンド&gt;</code></td>
+<td>値が<code>&lt;演算子&gt; &lt;値&gt;</code>を満たす。演算子：<code>&gt;</code>、<code>&lt;</code>、<code>=</code>、<code>!=</code>（<code>&gt;=</code>と<code>&lt;=</code>はない）。</td>
+</tr>
+<tr>
+<td>範囲</td>
+<td><code>(&lt;最小&gt;,&lt;最大&gt;) &lt;コマンド&gt;</code></td>
+<td>値が2つの境界の間にあり、境界を含まない。</td>
+</tr>
+<tr>
+<td>正規表現</td>
+<td><code>=~ &lt;パターン&gt; &lt;コマンド&gt;</code></td>
+<td>値が<code>&lt;パターン&gt;</code>に一致する。</td>
+</tr>
+</tbody>
+</table>
+<p>変わるのは、値がどこから来るかとコマンドが何をするかです：</p>
+<ul>
+<li><strong>前提条件</strong>では、EndPointはまず<code>&lt;コマンド&gt;</code>を実行し、その出力を比較します。
+  モジュールに複数ある場合はすべてが成立する必要があり、1つでも成立しなければ
+  そのサイクルでモジュールは実行されません。</li>
+<li><strong>条件</strong>では、値はモジュールがたった今取得したデータです。成立すれば、
+  EndPointは<code>&lt;コマンド&gt;</code>を応答アクションとして別に起動します（何かを再起動する、
+  ディレクトリを掃除するなど）。モジュールのデータは変わりません。</li>
+</ul>
+<p>誤報を出さないための前提条件：モジュールは<code>/backup</code>にマウントされたネットワーク
+リソースに最近のバックアップがあるかを確認しますが、そのリソースがマウント
+されている場合に限ります。マウントされていなければ、見ることすらできなかった
+バックアップを危険にする代わりに、そのサイクルでモジュールは実行されません。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 最近のバックアップ
+module_type generic_proc
+module_precondition = 1 mountpoint -q /backup &amp;&amp; echo 1 || echo 0
+module_exec [ -n "$(find /backup -name '*.tar.gz' -mtime -1)" ] &amp;&amp; echo 1 || echo 0
+module_end
+</code></pre></div>
+<p>応答アクションとしての条件：モジュールはルートディスクの占有状況を測り、90 %を
+超えるとEndPointは30日より古い圧縮ログを削除します。データは同じように送信され、
+削除は別の効果です。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name ディスク / 使用中（%）
+module_type generic_data
+module_occupiedpercentdisk /
+module_condition &gt; 90 find /var/log -name '*.gz' -mtime +30 -delete
+module_min_warning 85
+module_end
+</code></pre></div>
+<h3 id="集中モニタリング">集中モニタリング<a class="headerlink" href="#集中モニタリング" title="Permanent link">¶</a></h3>
+<p>集中モニタリングは、送信するデータを増やさずに、何かが落ちる前に気づくためのもの
+です。グローバルトークン<code>intensive_interval</code>で有効にします。単位は秒で、
+<code>interval</code>より短くします。EndPointは<code>intensive_interval</code>秒ごとに一巡するように
+なります。各巡回で<code>module_intensive_condition</code>を付けたモジュールを実行しますが、
+条件が成立するかどうかが変わったとき、または通常の間隔が来たときにだけデータを
+送信します。<code>intensive_interval</code>が<code>0</code>（既定値）の場合、<code>interval</code>と同じ意味に
+なり、集中モニタリングはありません。条件は前の表と同じ構文で、コマンドは
+付けません。</p>
+<div class="highlight"><pre><span></span><code># ファイルの一般部分
+interval 300
+intensive_interval 10
+
+module_begin
+module_name ゲートウェイへのPing
+module_type generic_proc
+module_exec ping -c 1 -W 1 192.168.1.1 &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo 1 || echo 0
+module_intensive_condition = 0
+module_end
+</code></pre></div>
+<h3 id="スケジュールされたモニタリング">スケジュールされたモニタリング<a class="headerlink" href="#スケジュールされたモニタリング" title="Permanent link">¶</a></h3>
+<p>モジュールがEndPointの通常のリズムに従わない方法は2つあります。</p>
+<p><code>module_absoluteinterval</code>は独自の間隔を与えます。<code>module_interval</code>のような
+サイクルではなく実時間です。接尾辞付きの数値（<code>30s</code>、<code>15m</code>、<code>6h</code>、<code>1d</code>）か、
+接尾辞なしなら<code>interval</code>のサイクル数を受け付けます。内部でEndPointは切り上げて
+サイクルに変換します。<code>interval 300</code>の場合、<code>module_absoluteinterval 7m</code>は2
+サイクルごとに、つまり10分ごとに実行されます。したがって<code>interval</code>自体より高い
+精度は期待できません。</p>
+<p><code>module_interval</code>と本当に違うのは記憶です。3つのEndPointとも、モジュールの最終
+実行時刻を参照ファイル（<code>.ref</code>）に保存するため、EndPointが再起動しても間隔が
+守られます。1日1回のモジュールは1日1回実行され、1日1回に加えて再起動ごとに1回
+実行されることはありません。特別な値<code>once</code>はモジュールを1度だけ実行させ、
+非同期にします。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name Web証明書：有効期限までの日数
+module_type generic_data
+module_exec echo $(( ( $(date -d "$(openssl x509 -enddate -noout -in /etc/ssl/certs/web.pem | cut -d= -f2)" +%s) - $(date +%s) ) / 86400 ))
+module_absoluteinterval 1d
+module_end
+</code></pre></div>
+<p><code>module_crontab</code>はもう一歩進みます。モジュールは時刻が5フィールドのcron式（分、
+時、日、月、曜日）と一致するときにだけ実行され、それ以外のサイクルでは何もし
+ません。夜間の締め処理や週次レポートのように、特定の時刻に意味のあるものに
+適しています。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name 週次レポート生成済み（月曜、9:00）
+module_type generic_proc
+module_exec [ -f /var/reports/weekly.done ] &amp;&amp; echo 1 || echo 0
+module_crontab 0 9 * * 1
+module_end
+</code></pre></div>
+<h3 id="後処理flip-flopその他のモジュール設定">後処理、flip-flop、その他のモジュール設定<a class="headerlink" href="#後処理flip-flopその他のモジュール設定" title="Permanent link">¶</a></h3>
+<p>3つのEndPointに共通するいくつかのトークンが、データの取得方法は変えずに、取得後の
+扱いを細かく定めます。
+<a href="../2.20-configuracion-comun-de-los-modulos/">2.20、モジュールの共通設定</a>で
+説明しているフォームのフィールドの、設定ファイルでの同等物です。</p>
+<table>
+<thead>
+<tr>
+<th>トークン</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>module_postprocess</code></td>
+<td>サーバーがデータを受け取ったときに数値を掛ける係数（バイトをMBに換算するなど）。EndPointはデータと一緒にそのまま送ります。</td>
+</tr>
+<tr>
+<td><code>module_ff_interval</code>、<code>module_ff_type</code>、<code>module_each_ff</code>、<code>module_min_ff_event*</code></td>
+<td><em>flip-flop</em>を調整します。変化ごとに1件ではなく、何回連続で状態が変わったらサーバーがイベントを発生させるかを定めます。</td>
+</tr>
+<tr>
+<td><code>module_timeout</code></td>
+<td>モジュールのコマンドやプラグインが完了するまでの待ち秒数。これを超えると失敗とみなします。</td>
+</tr>
+<tr>
+<td><code>module_save &lt;変数&gt;</code></td>
+<td>モジュールの値を指定した環境変数に保存し、後に実行されるモジュールが使えるようにします。</td>
+</tr>
+</tbody>
+</table>
+<p>Windowsのサービスとプロセスの監視ですでに見た<code>module_async</code>は、そのEndPoint専用
+です。サイクルを待つのではなく、状態が変わった時点で通知する監視役にモジュールを
+変えます。GoもPerlも実装していません。</p>
+<h2 id="ネットワーク監視ポイントとしてのendpoint">ネットワーク監視ポイントとしてのEndPoint<a class="headerlink" href="#ネットワーク監視ポイントとしてのendpoint" title="Permanent link">¶</a></h2>
+<h3 id="endpointからのリモートチェック">EndPointからのリモートチェック<a class="headerlink" href="#endpointからのリモートチェック" title="Permanent link">¶</a></h3>
+<p>EndPointは、インストールされている場所からネットワーク上の別のマシンを監視する
+こともできます。そのマシンに独自のEndPointは不要です。システム間の違いは本質的で、
+細部ではありません。Windowsはそのためのネイティブモジュールを持っています。Linuxと
+Unixでは、GoでもPerlでも同等のものはなく、<code>module_exec</code>で組み立てます。</p>
+<p>Windowsでは、<code>module_ping</code>が指定したホストにpingを送り、応答があれば<code>1</code>、なければ
+<code>0</code>を返します。<code>module_ping_count</code>と<code>module_ping_timeout</code>が試行回数と待ち時間を
+調整します。<code>module_tcpcheck</code>はTCPポートが応答するかを確認し、<code>module_port</code>で
+ポートを、<code>module_timeout</code>で待ち時間を指定します。<code>module_snmpget</code>はSNMPクエリを
+実行し、返された値をモジュールのデータとします。<code>module_snmp_version</code>、
+<code>module_snmp_community</code>、<code>module_snmp_agent</code>（ホスト）、<code>module_snmp_oid</code>を
+使います。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name ゲートウェイへのPing
+module_type generic_proc
+module_ping 192.168.1.1
+module_ping_count 2
+module_ping_timeout 1
+module_end
+
+module_begin
+module_name サーバーのWebポート
+module_type generic_proc
+module_tcpcheck 192.168.1.10
+module_port 443
+module_end
+</code></pre></div>
+<p>LinuxとUnixでは、システムのツールを使って<code>module_exec</code>で同じ結果が得られます。
+ここでは他の<code>module_exec</code>と同じルールが当てはまります。終了コードがデータを
+送るかどうかを決めるので、コマンドの終了コードに頼らず明示的に強制する必要が
+あります。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name ゲートウェイへのPing
+module_type generic_proc
+module_exec ping -c 1 -W 1 192.168.1.1 &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo 1 || echo 0
+module_end
+
+module_begin
+module_name サーバーのWebポート
+module_type generic_proc
+module_exec nc -z -w 2 192.168.1.10 443 &amp;&amp; echo 1 || echo 0
+module_end
+
+module_begin
+module_name SNMPによるUptime
+module_type generic_data
+module_exec snmpget -Ovq -c public -v 2c 192.168.1.10 sysUpTime.0
+module_end
+</code></pre></div>
+<p>対象マシンの外からのネットワーク監視（EndPointをまったく必要としないもの）は、
+<a href="../2.6-monitorizacion-de-redes/">ネットワークのモニタリング</a>にあります。</p>
+<h3 id="brokerモード">brokerモード<a class="headerlink" href="#brokerモード" title="Permanent link">¶</a></h3>
+<p>brokerモードのEndPointは、1つのエージェントとして報告するのをやめ、同じサイクルで
+1つまたは複数の追加エージェントを生成して送信するようになります。
+<code>pandora_agent.conf</code>の各<code>broker_agent &lt;名前&gt;</code>が子エージェントを立ち上げます。その
+設定は主EndPointのものから派生します（同じサーバー、同じ間隔、同じ転送モード）が、
+名前とモジュールは独自です。これにより例えば、ゲートウェイに1つ設置したEndPointで、
+その奥にある複数のデバイスのデータを、それぞれをコンソール上の独自のエージェント
+として報告できます。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-broker.svg" data-desc-position="bottom"><img alt="brokerモードのEndPointが複数のデバイスにリモートチェックを行い、それぞれについて1つのXMLをサーバーに送信する" class="diagrama-oscuro" src="../../../assets/img/parte-02/endpoint-broker.svg"></a></p>
+<p>3つのEndPointとも受け付けます。EndPoint Windowsでは、brokerエージェントは非同期
+モジュールを受け付けません。brokerの設定にある<code>module_async</code>のモジュールは破棄
+されます。</p>
+<div class="highlight"><pre><span></span><code>broker_agent Router-planta-1
+broker_agent Router-planta-2
+</code></pre></div>
+<h4 id="各brokerの設定">各brokerの設定<a class="headerlink" href="#各brokerの設定" title="Permanent link">¶</a></h4>
+<p>brokerの設定ファイル（<code>&lt;名前&gt;.conf</code>、<code>pandora_agent.conf</code>の隣）は、主EndPointの
+confのコピーとして1回だけ作られます。<code>broker_agent</code>、<code>agent_name_cmd</code>、
+<code>udp_server</code>、<code>cron_mode</code>を含まず、<code>agent_name</code>はbrokerの名前になり、<code>#broker active</code>
+の印が付き、<code>logfile</code>は<code>&lt;名前&gt;.log</code>に移されます。ファイルがすでに存在する場合は
+二度と書き直されないので、brokerの独自モジュールとリモート設定は保たれます。
+EndPoint Go 8.0.2608が生成した縮小版のconfは<code>&lt;名前&gt;.conf.bak</code>として保存され、
+1回だけ再生成されます。各brokerは自分のconfを読み、各サイクルで自分のリモート
+設定を適用します。</p>
+<div class="admonition warning">
+<p class="admonition-title">主の変更はすでに作成されたbrokerには届きません</p>
+<p>各brokerは<code>agent_threads</code>（およびその他のオプション）を自分の<code>&lt;名前&gt;.conf</code>
+から読みます。それは最初に存在しないときに主からコピーされるだけです。後で
+主のconfの<code>agent_threads</code>を変えても、既存のbrokerはそれを引き継ぎません。
+各<code>&lt;名前&gt;.conf</code>で変更するか、そのファイルを削除して再生成する必要があり、
+その場合は変更が失われます。確認済みです：<code>agent_threads 1</code>のconfを持つ
+brokerは1 sのモジュールを3つで3 sかかり、<code>agent_threads 5</code>の主から作られた
+別のbrokerは1 sかかりました。EndPoint Perlもすでに作成されたファイルに対して
+同じ振る舞いをします。</p>
+</div>
+<h4 id="brokerの実行方法">brokerの実行方法<a class="headerlink" href="#brokerの実行方法" title="Permanent link">¶</a></h4>
+<p><code>broker_max_parallel</code>オプションが実行方法を決めます。EndPoint Goにだけ存在し、
+EndPoint Perlは無視します。</p>
+<table>
+<thead>
+<tr>
+<th>設定</th>
+<th>振る舞い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>broker_max_parallel 0</code>（既定）</td>
+<td>逐次：主エージェントのサイクルの後、各brokerがEndPoint自身の中で順番に実行されます。最も単純で、メモリ使用量が最も少ない方式です。</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel 1</code></td>
+<td><code>0</code>と同じ。</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel N</code>（N ≥ 2）</td>
+<td>並列：最大Nのbrokerが同時に、それぞれ自分のプロセスで実行されます（EndPointが自分自身をbrokerモードで立ち上げます）。主エージェントのサイクルとともに起動し、EndPointはすべてが終わるのを待ちます。EndPoint Perlの<code>fork</code>と同じです。Nがbrokerの数以上なら、すべてが同時に動きます。</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code># 最大10のbrokerを同時に
+broker_max_parallel 10
+</code></pre></div>
+<p>brokerの数が<code>broker_max_parallel</code>より多い場合、余ったものは空きを待ち、前のものが
+終わるにつれて入っていきます。同時に動くプロセスが指定の最大を超えることはありません。
+例えば、3つのモジュールを持つ50のbrokerと<code>broker_max_parallel 10</code>では、全体の
+サイクルは74 MBのピークで3,1 s、すべて同時なら0,64 sと291 MB、逐次なら31,3 s
+です。主エージェントは最後のbrokerが終わるのを待ってからサイクルを閉じます。</p>
+<h4 id="別解スレッドを増やした逐次broker">別解：スレッドを増やした逐次broker<a class="headerlink" href="#別解スレッドを増やした逐次broker" title="Permanent link">¶</a></h4>
+<p><code>agent_threads</code>はbrokerを並列化するのではなく、各エージェント内のモジュールを
+並列化します。逐次brokerで<code>agent_threads</code>をモジュールの数と同じにすると、実行が
+大きく改善され、資源の面で最も効率的な選択肢です。</p>
+<ul>
+<li>3つのモジュールを持つ50のbrokerで、31,3 sから10,4 sに、メモリ18 MB。</li>
+<li>1エージェントあたり10のモジュールで、104 sから10,4 sに、27 MB。</li>
+<li>制限：brokerは依然として順番に進むため、時間はbrokerの数とともに増え続けます。</li>
+</ul>
+<p>同じ作業量（モジュールの実行50回）で、スレッドとプロセスを比べると：時間は同じ
+（0,23 s対0,24 s）ですが、50のスレッドは約50 MBと0,19 sのCPUを使い、50のプロセス
+は約287 MBと0,52 sのCPUを使います。スレッドのほうが効率的で、プロセスは隔離と
+Perlと同じモデルを提供します。</p>
+<p>各エージェント（主と各broker）は<code>agent_threads</code>個のスレッドのグループを持ち、
+自分のモジュールだけをその間で振り分けます。したがって1エージェントあたりの
+同時モジュールの実際の上限はモジュールの数です。<code>agent_threads</code>をそれより大きく
+しても無害ですが、何も速くなりません。5つのモジュールを持つ10のbrokerと、同じく
+5つのモジュールを持つ主エージェント、<code>agent_threads 50</code>の例：</p>
+<table>
+<thead>
+<tr>
+<th>モード</th>
+<th>同時に実行されるモジュールの最大数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐次（<code>broker_max_parallel</code>が0または1）</td>
+<td>5：各エージェントが自分の5つのモジュールを同時に実行するが、11のエージェントは順番に進む</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel 5</code></td>
+<td>30：主エージェントと5つのbroker、それぞれ5つのモジュール</td>
+</tr>
+<tr>
+<td><code>broker_max_parallel 10</code>以上</td>
+<td>55：主エージェントと10のbrokerが同時に</td>
+</tr>
+</tbody>
+</table>
+<h4 id="どの形をいつ使うか">どの形をいつ使うか<a class="headerlink" href="#どの形をいつ使うか" title="Permanent link">¶</a></h4>
+<ul>
+<li><strong>brokerが少ない（1から5）でモジュールが速い：</strong> 既定値。</li>
+<li><strong>brokerが少なく遅いモジュールが多い：</strong> 逐次brokerと、モジュールの数と同じ
+  <code>agent_threads</code>。</li>
+<li><strong>brokerが多い（おおよそ10以上）：</strong> <code>broker_max_parallel N</code>。<code>agent_threads</code>と
+  組み合わせられます。</li>
+<li><strong>メモリが限られている：</strong> 小さなプール。3つのモジュールを持つ50のbrokerで、
+  <code>broker_max_parallel 5</code>は6,1 sと43 MB、10なら3,1 sと74 MB、50なら0,64 sと
+  291 MB。同時に動くbroker1つあたり約5 MBかかります。</li>
+</ul>
+<h4 id="xmlの送信と長引くサイクル">XMLの送信と長引くサイクル<a class="headerlink" href="#xmlの送信と長引くサイクル" title="Permanent link">¶</a></h4>
+<p>各エージェント（主と各broker）は、自分のモジュールを実行し終わった時点で自分のXML
+を送信します。サイクルの終わりも他のbrokerも待たず、逐次でも並列でも同じです。
+1、2、3、5 sのエージェント4つと<code>broker_max_parallel 3</code>で確認しました。XMLは
+1,1 s、2,1 s、3,0 s、5,1 sにサーバーに届き、それぞれ自分のエージェントが終わった
+時点でした。逐次モードではbrokerが順番に進むため、送信の間隔はもっと空きます。</p>
+<p>サイクルが<code>interval</code>より長くかかる場合、サイクルは重なりません。主エージェントは
+自分のbrokerが終わるのを待ち、次のサイクルは前のものが終わった時点で始まり、
+失われたサイクルを取り戻すことはありません。<code>interval 2</code>、5 sのモジュール、
+<code>broker_max_parallel 3</code>で確認しました。サイクルは5 sごとに始まり、あるサイクルの
+brokerは次のサイクルが始まる前に終わります。その場合は<code>broker_max_parallel</code>や
+<code>agent_threads</code>を上げるか、<code>interval</code>を増やすとよいでしょう。</p>
+<h4 id="endpoint-perlとの比較">EndPoint Perlとの比較<a class="headerlink" href="#endpoint-perlとの比較" title="Permanent link">¶</a></h4>
+<p>時間はs · CPUはs · ピークメモリはMB。</p>
+<table>
+<thead>
+<tr>
+<th>EndPoint</th>
+<th>3モジュール、10 broker</th>
+<th>3モジュール、50 broker</th>
+<th>10モジュール、10 broker</th>
+<th>10モジュール、50 broker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perl、1スレッド</td>
+<td>0,67 · 0,36 · 56</td>
+<td>0,71 · 1,50 · 137</td>
+<td>2,10 · 0,65 · 57</td>
+<td>2,15 · 2,81 · 152</td>
+</tr>
+<tr>
+<td>Perl、スレッド＝モジュール</td>
+<td>0,34 · 1,22 · 221</td>
+<td>0,67 · 7,61 · 885</td>
+<td>0,46 · 3,23 · 503</td>
+<td>1,75 · 23,66 · 1569</td>
+</tr>
+<tr>
+<td>Go逐次、1スレッド</td>
+<td>6,76 · 0,19 · 11</td>
+<td>31,31 · 0,73 · 13</td>
+<td>22,50 · 0,52 · 15</td>
+<td>104,34 · 2,31 · 16</td>
+</tr>
+<tr>
+<td>Go逐次、スレッド＝モジュール</td>
+<td>2,25 · 0,15 · 13</td>
+<td>10,42 · 0,58 · 18</td>
+<td>2,25 · 0,38 · 24</td>
+<td>10,42 · 1,61 · 27</td>
+</tr>
+<tr>
+<td>Go <code>broker_max_parallel</code>＝broker数、1スレッド</td>
+<td>0,62 · 0,21 · 66</td>
+<td>0,64 · 0,85 · 302</td>
+<td>2,04 · 0,47 · 74</td>
+<td>2,06 · 1,85 · 301</td>
+</tr>
+<tr>
+<td>Go <code>broker_max_parallel</code>＝broker数、スレッド＝モジュール</td>
+<td>0,21 · 0,18 · 84</td>
+<td>0,25 · 0,80 · 369</td>
+<td>0,23 · 0,40 · 156</td>
+<td>0,32 · 1,81 · 668</td>
+</tr>
+</tbody>
+</table>
+<p>これらの数値は測定値であり、保証ではありません。試験はDockerで、同じイメージと同じ
+方法を使って3つのEndPointすべてに対して行い、<code>transfer_mode local</code>、
+<code>sleep 0.2</code>のモジュール、16コアのマシンで各セル1回の実行でした。メモリは
+ファイルキャッシュを含むcgroupのピークで、モジュールは遅延だけを測り、CPU負荷は
+測っていません。すべての場合で受信したデータファイルは一致しました。</p>
+<h3 id="proxyモード">proxyモード<a class="headerlink" href="#proxyモード" title="Permanent link">¶</a></h3>
+<p>proxyモードでは、EndPointは自分のデータを送るだけにとどまらず、同じネットワークで
+直接サーバーに届かない他のEndPointのためにTentacleの中継も行います。<code>proxy_mode 1</code>
+で起動すると、独自のローカルTentacleサーバー（<code>tentacle_server</code>）を<code>proxy_address</code>と
+<code>proxy_port</code>（既定はすべてのインターフェースと、サーバーと同じポート<code>41121</code>）で
+待ち受けさせ、受け取ったものを<code>server_ip</code>と<code>server_port</code>に転送します。
+<code>proxy_max_connection</code>は同時に受け付ける接続数を（既定は<code>10</code>）、<code>proxy_timeout</code>は
+各接続の待ち時間を（既定は<code>1</code>秒）制限します。proxyを利用するEndPointは、本当の
+サーバーの代わりに<code>server_ip</code>をproxyのマシンに向けるだけで済みます。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-proxy.svg" data-desc-position="bottom"><img alt="複数のEndPointがXMLをproxyモードのEndPointに送り、それがすべてPandora FMSサーバーに転送する" class="diagrama-oscuro" src="../../../assets/img/parte-02/endpoint-proxy.svg"></a></p>
+<div class="highlight"><pre><span></span><code># proxyの役割をするEndPointで
+proxy_mode 1
+proxy_address 0.0.0.0
+proxy_port 41121
+</code></pre></div>
+<p>Linuxでは、バイナリ<code>tentacle_server</code>はEndPoint Goの新規インストールでは
+<code>/opt/pandorafms/endpoint/bin</code>に、システムのパスでインストールされたものでは
+<code>/usr/bin</code>にあります。</p>
+<h3 id="セカンダリサーバー">セカンダリサーバー<a class="headerlink" href="#セカンダリサーバー" title="Permanent link">¶</a></h3>
+<p><code>secondary_mode</code>は、EndPointが主サーバー（<code>server_ip</code>）に加えて2番目のサーバーにも
+データを送るかどうか、どのような状況で送るか、そして<code>ha_fallback</code>ではリモート設定
+のためにそれを使うかどうかを決めます。</p>
+<table>
+<thead>
+<tr>
+<th>値</th>
+<th>振る舞い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>never</code>（既定）</td>
+<td>主サーバーにのみ送信します。</td>
+</tr>
+<tr>
+<td><code>on_error</code></td>
+<td>まず主を試し、失敗した場合にだけセカンダリに送信します。</td>
+</tr>
+<tr>
+<td><code>always</code></td>
+<td>常に両方のサーバーに送信します。</td>
+</tr>
+<tr>
+<td><code>ha_fallback</code></td>
+<td>データについては<code>on_error</code>と同じで、主が利用できない場合はセカンダリからリモート設定をダウンロードします。</td>
+</tr>
+</tbody>
+</table>
+<p>セカンダリサーバーは、主サーバーのものと独立した、鏡像のトークンの組で設定します：
+<code>secondary_server_ip</code>、<code>secondary_server_port</code>、<code>secondary_transfer_mode</code>、
+<code>secondary_server_ssl</code>、<code>secondary_server_path</code>、<code>secondary_server_user</code>、
+<code>secondary_server_pwd</code>。主サーバーが利用できないときに報告をやめないための経路、
+または2つの異なるPandora FMSインストールを同時に養うための経路で、proxyモードも
+完全な分散アーキテクチャも必要としません。</p>
+<p><code>ha_fallback</code>では、EndPointが主サーバーのリモート設定を読めない場合、同じ
+<code>secondary_*</code>トークンでセカンダリに探します。そこにもなければ、自分のローカルな
+<code>pandora_agent.conf</code>とそのMD5をアップロードし、そのサーバーからも管理できるように
+します。ダウンロードはTentacleを使います（Windowsでは<code>secondary_transfer_mode</code>が
+空なら<code>tentacle</code>と同じ。Goでは<code>local</code>も受け付けます）。主が応答している間は
+セカンダリを問い合わせず、すでにセカンダリに送った設定は主が戻っても削除され
+ません。エージェントは両方のコピーを比べないため、その管理は環境を運用する人の
+手に委ねられます。</p>
+<p><code>ha_fallback</code>はEndPoint GoとWindowsで利用できます。</p>
+<div class="highlight"><pre><span></span><code>secondary_mode ha_fallback
+secondary_server_ip 10.0.0.5
+secondary_transfer_mode tentacle
+</code></pre></div>
+<h2 id="endpointに対するリモート操作">EndPointに対するリモート操作<a class="headerlink" href="#endpointに対するリモート操作" title="Permanent link">¶</a></h2>
+<p>EndPoint PerlとWindowsは、小さなUDPサーバーで命令を聞くことができます。
+<code>udp_server 1</code>で有効にし（無効で入っています）、<code>udp_server_port</code>（既定は<code>41122</code>）
+で待ち受け、<code>udp_server_auth_address</code>（<code>0.0.0.0</code>、既定値、どれでも許可）の
+アドレスにだけ応じます。EndPoint GoにUDPサーバーはありません。</p>
+<p>理解する命令は少なく、意図的に限定されています。</p>
+<table>
+<thead>
+<tr>
+<th>命令</th>
+<th>役割</th>
+<th>Perl</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REFRESH AGENT</code></td>
+<td>サイクルを即座に1回実行させます。EndPointは間隔を待たずにデータを収集して送信します。</td>
+<td>はい</td>
+<td>はい（注記参照）</td>
+</tr>
+<tr>
+<td><code>START PROCESS &lt;名前&gt;</code> / <code>STOP PROCESS &lt;名前&gt;</code></td>
+<td><code>process_&lt;名前&gt;_start</code> / <code>process_&lt;名前&gt;_stop</code>で定義されたコマンドを実行します。そのトークンがなければ命令は拒否されます。</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td><code>START SERVICE &lt;名前&gt;</code> / <code>STOP SERVICE &lt;名前&gt;</code></td>
+<td>指定したWindowsサービスの開始または停止を、<code>service_&lt;名前&gt; 1</code>で許可されている場合にだけ行います。</td>
+<td>いいえ</td>
+<td>はい</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>udp_server 1
+udp_server_port 41122
+udp_server_auth_address 10.0.0.20
+process_backup_start /usr/local/bin/run_backup.sh
+process_backup_stop /usr/local/bin/stop_backup.sh
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>udp_server 1
+udp_server_auth_address 10.0.0.20
+service_spooler 1
+process_informe_start C:\scripts\informe.bat
+</code></pre></div>
+<div class="admonition note">
+<p class="admonition-title">Windowsでは3語</p>
+<p>EndPoint Windowsは、すべての命令がちょうど3語であることを要求します。そのため
+更新するには命令は<code>REFRESH AGENT *</code>になります。これが既定で入っているアラート
+アクション「Restart agent」が使う形式です。2語の命令がEndPoint Windowsで何も
+しない場合、原因はこれです。</p>
+</div>
+<p>サーバーからは<code>udp_client.pl</code>
+（<code>/usr/share/pandora_server/util/udp_client.pl &lt;ip&gt; 41122 "&lt;命令&gt;"</code>）で命令を送り
+ます。アラートコマンド「Remote agent control」とアクション「Restart agent」が
+使っているのもこれです。</p>
+<p>このUDPサーバーや定義済みのアクションに頼らず、コンソールからEndPointで任意の
+コマンドやスクリプトを実行するには、コマンドとスクリプトのリモート実行があります：
+<a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/">スクリプトとコマンドのリモート実行</a>。</p>
+<h2 id="その他のモニタリング技術">その他のモニタリング技術<a class="headerlink" href="#その他のモニタリング技術" title="Permanent link">¶</a></h2>
+<p>点的に使うもう3つの仕組みが、EndPointがモジュールの先にもたらせるものを補います。</p>
+<ul>
+<li><strong>KeepAlive。</strong> エージェントがデータを送らなくなったときに危険になる<code>keep_alive</code>
+  型のモジュール。Webコンソールからだけ作られ（リモート設定がなくても）、
+  <code>pandora_agent.conf</code>に痕跡を残しません。</li>
+<li><strong>Command Snapshot。</strong> 長いコマンド（<code>ps aux</code>、<code>netstat -n</code>）の出力全文を集め、
+  スクリーンショットのようにそのままコンソールで見るためのテキスト型モジュール。
+  Webコンソールの設定で<em>Command line snapshot</em>オプションを有効にする必要があり
+  ます。EndPoint Goでは使えません。<code>module_exec</code>は出力の1行目しか取りません。</li>
+<li><strong>画像のモニタリング。</strong> テキスト型（<code>generic_data_string</code>または
+  <code>async_string</code>）のモジュールで、データがbase64でエンコードされた画像
+  （<code>data:image/jpeg;base64,…</code>）であり、コンソールがテキストではなく画像として
+  表示します。通常はプラグインが生成します。</li>
+</ul>
+<p>EndPointは独自の章を持つ2つの領域にも関わっています。システムのインベントリーは
+<a href="../../parte-3/3.1-inventario/">インベントリー</a>、ログの収集は
+<a href="../2.19-recoleccion-y-monitorizacion-de-logs/">ログの収集とモニタリング</a>です。</p>
+<h3 id="module_regexpによるテキストファイルの監視">module_regexpによるテキストファイルの監視<a class="headerlink" href="#module_regexpによるテキストファイルの監視" title="Permanent link">¶</a></h3>
+<p><code>module_regexp</code>はテキストファイルを監視し、<code>module_pattern</code>（正規表現）を満たす
+新しい行を探します。<code>module_pattern_exclude</code>は、それを満たしつつこちらにも一致
+する行を破棄します。返すものは型によって変わります。<code>generic_data</code>なら一致した
+行数、<code>generic_proc</code>なら一致する行があれば<code>1</code>、<code>generic_data_string</code>なら行そのもの
+です。3つのEndPointとも、<code>module_pattern_exclude</code>を含む同じトークンでこれを受け
+付けます。古い文書の一部が言っていることとは異なり、Linux専用ではなく、
+EndPoint Windowsでも動作します。Windowsだけが<code>module_noseekeof</code>を加えます。<code>1</code>に
+すると、モジュールは前回以降に追加された部分だけでなく、毎回ファイル全体を
+見直します。</p>
+<div class="highlight"><pre><span></span><code>module_begin
+module_name アプリケーションログのエラー
+module_type generic_data_string
+module_regexp /var/log/miapp/error.log
+module_pattern ERROR
+module_pattern_exclude ERROR_CONOCIDO
+module_end
+</code></pre></div>
+<p>単独のファイルを監視する最小の仕組みです。本格的なログ収集（集中化され、複数の
+ソースを持ち、後から検索できるもの）については
+<a href="../2.19-recoleccion-y-monitorizacion-de-logs/">ログの収集とモニタリング</a>にあります。</p>
+<h2 id="内部の仕組み">内部の仕組み<a class="headerlink" href="#内部の仕組み" title="Permanent link">¶</a></h2>
+<p>ここまでのすべて（モジュール、プラグイン、コレクション）は同じ配送の仕組みに
+行き着きます。一度理解しておくとよいでしょう。エージェントがコンソールに自然に
+現れる理由、<code>debug 1</code>が実際に何をするのか、満杯のバッファがなぜデータを捨てない
+のかが、一度に分かります。</p>
+<p><strong>データXMLと自動作成。</strong> EndPointは各サイクルで、すべてのモジュールの結果を
+1つのXML文書にまとめます。エージェントの属性（名前、エイリアス、グループ、間隔、
+バージョンなど）を持つ<code>&lt;agent_data&gt;</code>タグで包み、モジュールごとに<code>&lt;module&gt;</code>を
+持ち、その名前、型、データを書きます。このファイルはまず<code>temporal</code>フォルダーに
+<code>&lt;エージェントのハッシュ&gt;.&lt;timestamp&gt;.data</code>という名前で書かれ、そこから送信され
+ます。XMLは送信時にその場で生成されるのではなく、サイクルの間ずっとディスクに
+痕跡が残ります。サーバーがエージェントとそのモジュールを最初に現れたときに作る
+ために処理するのも、この同じXMLです（<code>autocreate 1</code>、すでに
+<a href="#インストール直後のendpointの最初の手順">インストール直後のEndPointの最初の手順</a>
+で見ました）。登録用と日常用の2つの形式があるわけではありません。各属性と各
+モジュール要素の詳細は
+<a href="../../anexos/a11-formato-xml-de-datos/">付録A11：データXMLフォーマット</a>にあります。</p>
+<p><strong>学習モード、通常モード、自動無効化モード。</strong> XMLの新しいモジュールがコンソールに
+届くかどうかは、エージェントのモードにもよります。Webコンソールでエージェントを
+編集するときに選びます。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/endpoint-modo-aprendizaje.png" data-desc-position="bottom"><img alt="エージェント編集のAdvancedタブ。モジュール定義のモード（学習、通常、自動無効化）" class="captura" src="../../../assets/img/parte-02/endpoint-modo-aprendizaje.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>モード</th>
+<th>XMLに対する振る舞い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学習モード（既定）</td>
+<td>新しいモジュールを作成し、エージェントのデータ（IPアドレス、間隔、オペレーティングシステムとEndPointのバージョン、カスタムフィールド）と既存モジュールの設定を更新します。ポリシーからのものは除きます。</td>
+</tr>
+<tr>
+<td>通常モード</td>
+<td>既存モジュールのデータだけを処理します。新しいものは破棄され、XMLが送るエージェントのデータはコンソールのものを上書きしません。</td>
+</tr>
+<tr>
+<td>自動無効化モード</td>
+<td>学習モードと同じですが、すべてのモジュール（非同期を除く）が不明になったときにサーバーがエージェントを無効にし、新しいデータが届いた時点で再度有効にします。出たり消えたりするマシン向けです。</td>
+</tr>
+</tbody>
+</table>
+<p>EndPointに<code>module_begin</code>を加え、XMLがちゃんと出ているのを確認し、なのにモジュールが
+いっこうに現れないとき、まず疑うのはこれです。エージェントは通常モードで、サーバー
+はそれに従って無視しています。</p>
+<p><strong>転送：Tentacle、SSH、FTP、local。</strong> 送信そのものは、EndPointが<code>.data</code>ファイルに
+対して<code>transfer_mode</code>に従って起動する外部プログラムが行います。3つのEndPointとも
+4つのモード（<code>tentacle</code>（既定）、<code>ssh</code>（<code>scp</code>を使用）、<code>ftp</code>、<code>local</code>（EndPointが
+サーバーと同じマシンで動いている場合のファイルコピー））を、Go、Perl、Windowsで
+同じ揃いで受け付けます。</p>
+<div class="admonition note">
+<p class="admonition-title">Tentacle、既定のモード</p>
+<p><code>tentacle</code>はインストールテンプレートが持ってくるもので、そのクライアントは
+EndPointのパッケージ自体に入っています。<code>ssh</code>と<code>ftp</code>は、マシンに<code>scp</code>や
+FTPクライアントがあるかどうかに依存します。</p>
+</div>
+<p>Tentacleでは2つのトークンがクライアントのオプションを有効にします。<code>server_ssl 1</code>
+は<code>tentacle_client</code>の呼び出しに<code>-c</code>（暗号化）を加え、<code>server_pwd</code>は<code>-x &lt;キー&gt;</code>
+（サーバーと共有するパスワード）を加えます。どちらも3つのEndPointで同じように
+変換されます。</p>
+<p><strong>XMLバッファ。</strong> サイクルの送信が失敗した場合（サーバーが落ちている、ネットワークが
+切れた）、既定ではEndPointはそのXMLを捨てます。次の巡回で新しいものが生成され、
+失われたデータは戻りません。<code>xml_buffer 1</code>はその方針を変えます。送れなかった
+<code>.data</code>ファイルは<code>temporal</code>に残り、EndPointは次のサイクルで次の巡回のファイルと
+一緒に再送を試みます。方針はGo、Perl、Windowsで同じように適用され、同じ3つの
+上限を持ち、すべて同じ既定値（<code>1024</code>、それぞれが示す意味で）です。</p>
+<table>
+<thead>
+<tr>
+<th>トークン</th>
+<th>上限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>temporal_min_size</code></td>
+<td><code>temporal</code>のパーティションに必要な最小の空きメガバイト数。これより少なければバッファには何も新しく保存されません。</td>
+</tr>
+<tr>
+<td><code>temporal_max_files</code></td>
+<td><code>temporal</code>に溜まる<code>.data</code>ファイルの最大数。</td>
+</tr>
+<tr>
+<td><code>temporal_max_size</code></td>
+<td>それらのファイルが合わせて占める最大メガバイト数。</td>
+</tr>
+</tbody>
+</table>
+<p><code>xml_buffer 0</code>（既定値）では、この3つの上限は検査すらされません。EndPointはすぐに
+送れないものを何も溜め込みません。</p>
+<p><strong><code>debug</code>、もう一度。</strong> すでに
+<a href="#pandora_agentconf-の基本パラメータ">設定ファイルの基本パラメータ</a>に
+登場しました。<code>debug 1</code>でも送信は変わりません（データはサイクルごとに同じように
+出ます）が、EndPointは毎回の巡回でリモート設定とコレクションの確認をしなくなり、
+送信した<code>.data</code>を削除せずに接尾辞<code>sent</code>を付けて保存し、後から確認できるように
+します。</p>
+<p><strong><code>autotime</code>。</strong> 既定では、EndPointはXMLに動作しているマシンのローカル時刻
+（<code>timestamp</code>）を入れます。<code>autotime 1</code>ではその属性がXMLから消え、データを処理
+するときにサーバーが自分の受信時刻を入れます。時計が信用できないマシン
+（同期がずれた仮想マシン、NTPのない機器）のEndPointに有用で、そうでなければ
+時刻がずれたデータを生成してしまいます。振る舞いは3つのEndPointで同一です。</p>
+<h2 id="endpoint間の機能比較">EndPoint間の機能比較<a class="headerlink" href="#endpoint間の機能比較" title="Permanent link">¶</a></h2>
+<p>特定のEndPointをマシンにインストールする前に、何ができて何ができないかを手元に
+置いておくとよいでしょう。表は機能ごとにまとめたもので、トークンごとではありません。
+それは<a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/">EndPointの設定の完全なリファレンス</a>
+にあり、各トークンを正確な対応状況とともに1つずつ詳述しています。</p>
+<table>
+<thead>
+<tr>
+<th>機能</th>
+<th>Go</th>
+<th>Perl</th>
+<th>Windows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基本のネイティブモジュール（CPU、メモリ、ディスク）</td>
+<td>はい</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>Unixのプロセスモジュール（<code>module_proc</code>/<code>module_service</code>の yes/no、<code>module_cpuproc</code>、<code>module_memproc</code>、<code>module_occupiedpercentdisk</code>）</td>
+<td>はい</td>
+<td>はい</td>
+<td>いいえ</td>
+</tr>
+<tr>
+<td>Windowsのサービスとプロセス（非同期モードとwatchdog付き）</td>
+<td>いいえ</td>
+<td>いいえ</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>WMI、パフォーマンスカウンター、イベントビューアー、PowerShell</td>
+<td>いいえ</td>
+<td>いいえ</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>ネイティブのネットワークチェック（<code>module_ping</code>、<code>module_tcpcheck</code>、<code>module_snmpget</code>）</td>
+<td>いいえ（<code>module_exec</code>で）</td>
+<td>いいえ（<code>module_exec</code>で）</td>
+<td>はい</td>
+</tr>
+<tr>
+<td><code>module_exec</code></td>
+<td>はい、出力の1行目</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>ローカルプラグイン（<code>module_plugin</code>）</td>
+<td>はい</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>ファイルコレクション</td>
+<td>はい</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>リモート設定</td>
+<td>はい、<code>tentacle</code>と<code>local</code>のみ</td>
+<td>はい、4つの転送モードすべて</td>
+<td>はい、4つの転送モードすべて</td>
+</tr>
+<tr>
+<td>前提条件、条件、集中、<code>module_crontab</code>、<code>module_absoluteinterval</code></td>
+<td>はい</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>brokerモード</td>
+<td>はい</td>
+<td>はい</td>
+<td>はい、brokerエージェントでは非同期モジュールなし</td>
+</tr>
+<tr>
+<td>proxyモード</td>
+<td>はい</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>セカンダリサーバー</td>
+<td>はい</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td>UDPサーバー（リモート操作）</td>
+<td>いいえ</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+<tr>
+<td><code>module_regexp</code></td>
+<td>はい</td>
+<td>はい</td>
+<td>はい、さらに<code>module_noseekeof</code>付き</td>
+</tr>
+<tr>
+<td>データXMLの転送モード（<code>tentacle</code>、<code>ssh</code>、<code>ftp</code>、<code>local</code>）</td>
+<td>4つすべて</td>
+<td>4つすべて</td>
+<td>4つすべて</td>
+</tr>
+<tr>
+<td>XMLバッファ（<code>xml_buffer</code>）</td>
+<td>はい</td>
+<td>はい</td>
+<td>はい</td>
+</tr>
+</tbody>
+</table>
+<h2 id="トラブルシューティング">トラブルシューティング<a class="headerlink" href="#トラブルシューティング" title="Permanent link">¶</a></h2>
+<p>EndPointの問題のほとんどは、次の確認のいずれかに帰着します。ここに挙げる順番で
+行うとよいでしょう。</p>
+<ol>
+<li><strong>エージェントはコンソールに現れていますか？</strong> 何も現れない場合は、サーバーの
+   <code>autocreate</code>（
+   <a href="#インストール直後のendpointの最初の手順">インストール直後のEndPointの最初の手順</a>
+   を参照）と、EndPointがサーバーに届いているかを確認してください。Tentacleの
+   ポート（既定は<code>41121</code>）が2台のマシン間で開いている必要があります。</li>
+<li><strong>設定ファイルは思っているとおりのものですか？</strong> リモート設定が有効な場合、
+   マシン上で手で行った変更は、MD5が一致しなければ次のサイクルでサーバーに
+   上書きされることがあります（
+   <a href="#webコンソールからのリモート設定">Webコンソールからのリモート設定</a>
+   を参照）。変更を失ったと判断する前に、ローカルのファイルとコンソールが
+   表示するものを比べてください。</li>
+<li><strong>プラグインや<code>module_exec</code>に権限と正しいパスがありますか？</strong> 独自のプラグインや
+   プラグインフォルダーの外にあるスクリプトには完全なパスが必要で、ファイルには
+   実行権限（LinuxとUnixでは<code>chmod 755</code>）が必要です。</li>
+<li>
+<p><strong>出力と終了コードはEndPointが期待するとおりですか？</strong> コマンドやプラグインを、
+   EndPointが動いているのと同じアカウントで手で実行し、2つを確認してください。
+   終了コードが<code>0</code>であること（そうでなければ、良いものが書かれていてもEndPointは
+   データを破棄します）、出力が期待どおりそのままであること（<code>module_exec</code>には
+   1つの値だけ、プラグインには完全で妥当なXML）。プラグインのXMLを確認するには、
+   目で見るよりも<code>xmllint</code>のほうが確実です。プラグインはルート要素を持たない
+   単体の<code>&lt;module&gt;</code>を1つまたは複数書くので、検証する前に包む必要があります：</p>
+<div class="highlight"><pre><span></span><code><span class="o">(</span><span class="nb">echo</span><span class="w"> </span><span class="s2">"&lt;plugin&gt;"</span><span class="p">;</span><span class="w"> </span>./mi_plugin<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"&lt;/plugin&gt;"</span><span class="o">)</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>xmllint<span class="w"> </span>--noout<span class="w"> </span>-
+</code></pre></div>
+</li>
+<li>
+<p><strong>debugモード。</strong> <code>debug 1</code>（
+   <a href="#pandora_agentconf-の基本パラメータ">設定ファイルの基本パラメータ</a>を
+   参照）では、送信した<code>.data</code>が接尾辞<code>sent</code>を付けて<code>temporal</code>フォルダーに保存
+   されるので、コンソールに届くのを待たずに開いて、そのサイクルで各モジュールや
+   プラグインが何を生成したかを確認できます。</p>
+</li>
+<li><strong>EndPointのログ。</strong> LinuxとUnixでは既定で
+   <code>/var/log/pandora/pandora_agent.log</code>（<code>pandora_agent.conf</code>の<code>logfile</code>）、
+   またはEndPoint Goの新規インストールでは
+   <code>/opt/pandorafms/endpoint/var/log/pandora/pandora_agent.log</code>です。Windowsでは
+   インストールフォルダーの<code>pandora_agent.log</code>で、debugモードが有効ならその隣に
+   <code>pandora_debug.log</code>があります。</li>
+<li><strong>サービスを再起動する。</strong> 設定ファイルを手動で変更した後は必ず：
+   LinuxとUnixでは<code>systemctl restart pandora_agent_daemon</code>、macOSでは
+   <code>sudo launchctl kickstart -k system/com.pandorafms.pandorafms</code>、Windowsでは
+   <code>NET STOP</code> / <code>NET START PandoraFMSAgent</code>（
+   <a href="#インストール直後のendpointの最初の手順">インストール直後のEndPointの最初の手順</a>
+   を参照）。</li>
+<li>
+<p><strong>EndPointをサービスなしで手で実行する。</strong> 各EndPointにはサービス外で動かす
+   独自の方法があり、メッセージが発生するたびに見るのに便利です。EndPoint Goは
+   <code>pandora_agent --once /etc/pandora</code>（Linuxの新規インストールでは
+   <code>pandora_agent --once /opt/pandorafms/endpoint/etc/pandora</code>）で収集と送信の
+   1サイクルだけを実行できます。EndPoint Windowsは<code>PandoraAgent.exe --process</code>で
+   サービスではなくユーザーのプロセスとして動かせ、<code>--test-ssh</code> / <code>--test-ftp</code>で
+   現在の設定での2つの転送モードを個別に試せます。</p>
+</li>
+<li>
+<p><strong>macOSの場合。</strong> ログは<code>/var/log/pandora/pandora_agent.log</code>で、サービスの
+   状態は<code>sudo launchctl print system/com.pandorafms.pandorafms | head</code>で見られます。
+   メニューバーのアイコンが<code>PFMS</code>というテキストを表示している場合、画像を読め
+   なかったということで、サービスが壊れているとは限りません。インストール時に
+   設定画面が現れないのは、更新、SSH経由、<code>installer -pkg</code>、MDMの場合は通常の
+   ことで、コンソールにユーザーが1人も接続していない場合も同じです。その場合
+   サーバーは<code>install.conf</code>で、または手で設定します（
+   <a href="../../parte-1/1.1-instalacion/#macosの無人インストールmdmとスクリプト">macOSでのEndPointのインストール</a>
+   を参照）。</p>
+</li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">プラグインだけでなく、EndPointの権限</p>
+<p>Linuxでは、設定で<code>pandora_user</code>を指定しない限り、サービス
+<code>pandora_agent_daemon</code>は<code>root</code>として動きます。macOSでは<code>root</code>の<code>launchd</code>
+デーモンとして、Windowsではサービスは<code>SYSTEM</code>として動きます。対話的な端末で
+動くコマンドも、その端末を開いたユーザーだけが持つ環境変数や権限に依存して
+いれば、EndPointの中では失敗することがあります。</p>
+</div>
+<p>EndPoint固有ではないもの（サーバー、Webコンソール、その他のコンポーネントの
+エラー）については、
+<a href="../../parte-9/9.13-troubleshooting-con-pandora/">トラブルシューティングの一般ガイド</a>
+にあります。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

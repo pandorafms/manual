@@ -1,0 +1,7546 @@
+<!DOCTYPE html><html lang="ja" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Pandora FMS 製品ドキュメント">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ja/parte-6/6.7-optimizacion-de-la-base-de-datos/">
+      
+      
+        <link rel="prev" href="../6.6-mecanismos-de-autoprovision/">
+      
+      
+        <link rel="next" href="../6.8-backup-y-restore/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="fr">
+        
+          <link rel="alternate" href="../../../ru/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="ru">
+        
+          <link rel="alternate" href="./" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>7. データベースの最適化 - Pandora FMS — 製品ドキュメント</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#データベースの最適化" class="md-skip">
+          コンテンツにスキップ
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>作成中です。</strong>このドキュメントは現在作成中で、内容が
+      不完全であったり、予告なく変更されたりする場合があります。
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    現在有効なバージョンではないものを表示しています（最後に公開された
+    バージョンより古いバージョンです）。
+    <a href="../../../..">
+      <strong>最後に公開されたバージョンを見る。</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="ヘッダー">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-header__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — 製品ドキュメント
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              7. データベースの最適化
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ダークモードに切り替える" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="ダークモードに切り替える" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="ライトモードに切り替える" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="ライトモードに切り替える" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="言語切り替え">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ru/parte-6/6.7-optimizacion-de-la-base-de-datos/" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="検索" placeholder="検索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="検索">
+        
+        <button type="reset" class="md-search__icon md-icon" title="クリア" aria-label="クリア" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            検索を初期化
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="ナビゲーション" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — 製品ドキュメント" class="md-nav__button md-logo" aria-label="Pandora FMS — 製品ドキュメント" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — 製品ドキュメント
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1">
+        
+          
+          <label class="md-nav__link" for="__nav_1" id="__nav_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 01. クイックスタート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 01. クイックスタート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 概要とアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. バージョンとサポートのポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. アップデート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 02. Pandora FMS によるモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoints によるモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 認証情報マネージャー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Discovery による自動モニタリングと検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Host &amp; Devices によるネットワーク検出
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. コンソールタスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.6-monitorizacion-de-redes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワークのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. SNMP トラップのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. NetFlow トラフィックのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. コレクション
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. モニタリングポリシー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. アプリケーションのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. コンテナとオーケストレーターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ユーザーエクスペリエンス（UX）のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. クラウド環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. 仮想化環境のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. IoT のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. API のモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. ログの収集とモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. モジュールの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. エージェントの共通設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-2/2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Web モニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 03. IT 資産管理と自動化
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 03. IT 資産管理と自動化
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. インベントリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. RC によるリモート制御
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ソフトウェアの自動配布
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. スクリプトとコマンドのリモート実行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. システムのパッチ適用
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ネットワーク構成管理（NCM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. IP アドレス管理（IPAM）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 計画停止
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. ITSM とのアセット連携
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 04. ユーザーと権限の管理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 04. ユーザーと権限の管理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. グループ、ユーザー、プロファイル、タグ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 外部認証とアクセスの集中化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 高度なセキュリティと可視性（advanced ACL）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 命名とタグ付けのベストプラクティス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 05. モニタリングから価値を引き出す
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. ダッシュボード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2">
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. レポート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. レポート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. レポートの概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. 動的レポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. 従来のレポート
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. 従来のレポートの項目タイプ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. ビジネスとサービスのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 集中イベントコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. アラートと通知
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. ビジュアルコンソール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. ネットワークトポロジーマップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. インシデント管理 / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 予測分析とキャパシティプランニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. GIS マップ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. モバイルアプリ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 06. スケーラビリティと複雑な環境
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 分散アーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サテライトサーバー
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エージェントの自動配布とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 履歴データベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. セルフプロビジョニングの仕組み
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. データベースの最適化
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. データベースの最適化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#はじめにデータベースが劣化する理由" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        はじめに：データベースが劣化する理由
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-fms-が導入するエンジン設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora FMS が導入するエンジン設定
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#エンジンパラメータのチューニング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エンジンパラメータのチューニング
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ディスクバイナリレプリケーションシステム負荷" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ディスク、バイナリレプリケーション、システム負荷
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#データベースの健全性の診断" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        データベースの健全性の診断
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#断片化作業前に測定する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        断片化：作業前に測定する
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#テーブルの最適化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        テーブルの最適化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インデックス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インデックス
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#スロークエリ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        スロークエリ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#データベースの再構築" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        データベースの再構築
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#大きなテーブルの手動パーティショニング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        大きなテーブルの手動パーティショニング
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#クイックリファレンスと他章との分担" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        クイックリファレンスと他章との分担
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. バックアップと復元
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 高可用性（HA）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 07. セキュリティとモニタリング
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 07. セキュリティとモニタリング
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Pandora のセキュリティアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. 脆弱性分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. ハードニング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. セキュリティモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 内部監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 動的 IoC 連携（MISP）と独自ルールの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンプライアンス: NIS2、ISO 27001、ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. セキュアな設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. 概要とインストール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. チャットの使い方
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. タスクの自動化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. セキュリティ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. 監査
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 09. Pandora FMS のその他の高度な機能
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. EndPoint の全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. コンソールの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. サーバーの全設定リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Tentacle の全リファレンス（サーバーとクライアント）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. データベースの暗号化
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. クラスターのモニタリング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Discovery プラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. ローカルプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. リモートプラグインの作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. コンソール拡張の作成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. 管理 CLI（pandora_manage）の全リファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. 高度な自動検出: IPMI とカスタム探索タスク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Pandora でのトラブルシューティング
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. ボリューム分析と大容量環境向けの設計
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_9_15" id="__nav_9_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. 管理 CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 10. データベース
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 10. データベース
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. データベーススキーマ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. テーブルリファレンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 11. テクニカル付録
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 11. テクニカル付録
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. PHP バージョンのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. 用語集
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 新しいサーバーアーキテクチャとの互換性と移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. カスタムコンポーネントによる SNMP および WMI ウィザードの拡張
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Netflow 用の fprobe の設定
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. LTS 777 から 800 へのアップグレード
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. AI エージェント向けドキュメントガイド
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. XML データファイル形式
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 12. よくある質問（FAQ）
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 12. よくある質問（FAQ）
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. この FAQ について
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. サーバーとデータベース
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. エージェントとシステム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Web コンソールとライセンス
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. モジュールとネットワーク
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. アラートとイベント
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. レポート、ログ、メール
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. 大規模環境
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. 自動化とプラグイン
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. 一括操作
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    パート 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    パート 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. はじめにと認証
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. API の規約
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. 使用例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. エンドポイントリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_4" id="__nav_13_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. エンドポイントリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. API v2 の CLI（pandora-cli）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. CLI コマンドリファレンス
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_13_6" id="__nav_13_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_13_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. CLI コマンドリファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ホーム
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目次">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目次
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#はじめにデータベースが劣化する理由" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        はじめに：データベースが劣化する理由
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pandora-fms-が導入するエンジン設定" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pandora FMS が導入するエンジン設定
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#エンジンパラメータのチューニング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        エンジンパラメータのチューニング
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ディスクバイナリレプリケーションシステム負荷" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ディスク、バイナリレプリケーション、システム負荷
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#データベースの健全性の診断" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        データベースの健全性の診断
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#断片化作業前に測定する" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        断片化：作業前に測定する
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#テーブルの最適化" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        テーブルの最適化
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#インデックス" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        インデックス
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#スロークエリ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        スロークエリ
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#データベースの再構築" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        データベースの再構築
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#大きなテーブルの手動パーティショニング" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        大きなテーブルの手動パーティショニング
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#クイックリファレンスと他章との分担" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        クイックリファレンスと他章との分担
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="データベースの最適化">データベースの最適化<a class="headerlink" href="#データベースの最適化" title="Permanent link">¶</a></h1>
+<h2 id="はじめにデータベースが劣化する理由">はじめに：データベースが劣化する理由<a class="headerlink" href="#はじめにデータベースが劣化する理由" title="Permanent link">¶</a></h2>
+<p>Pandora FMSのインストールでは書き込みが止まりません。モジュールが値を送り、
+イベントが蓄積し、トラップが絶え間なく届きます。時系列テーブルは休みなく
+成長し、定期メンテナンスが古いものを徐々に消去しますが、解放された領域が
+常にうまく再利用されるわけではありません。数か月経つと、結果として内部に
+すき間のあるデータベースになります。最も多く読み取るグラフやレポートの
+クエリは次第に遅くなり、かつては自然に描けていた画面が時間がかかるように
+なる日が来ます。</p>
+<p>これが劣化であり、何ができて何ができないのかを最初に理解しておくべきです。
+Pandora FMSは<strong>データベースを自動では最適化しません</strong>。cronで毎時実行される
+定期メンテナンスが行うのは4つです。保持期間を超えたデータを消去する、
+データベースの整合性を確認する、参照整合性を確認する、そして履歴データ
+ベースが設定されていれば古いデータをそこへ移す、の4つです。最後に、直近の
+実行時刻を記録します。<strong>行わない</strong>のは、断片化の解消や再構築です。
+メンテナンスの中に隠れた<code>OPTIMIZE TABLE</code>はありませんし、Webコンソールに
+「最適化」ボタンもありません。そのボタンを探してここに来たのであれば、探す
+手間を省きます。存在しません。</p>
+<p>そこからこの章の構えが決まります。ここで説明するのは製品の機能ではなく、
+エンジン、つまりMySQLまたはPercona Server for MySQLの管理です。エンジンを
+調整するのはあなた、断片化を測定するのはあなた、いつ最適化し、いつ再構築
+するかを決めるのもあなたです。Pandora FMSは、それを判断をもって行うための
+診断とドキュメントを提供します。</p>
+<p>このパズルの残りの部品は他の章にあり、ここでは繰り返しません。履歴データ
+ベース、その保持期間、テーブルの自動パーティショニングは<a href="../6.5-base-de-datos-de-historico/">6.5（履歴データ
+ベース）</a>にあります。再構築が終わる場所で
+あるバックアップと復元は<a href="../6.8-backup-y-restore/">6.8（バックアップと
+復元）</a>にあります。そしてシナリオごとに必要な
+メモリとCPUを含むシステムのサイジングは<a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">9.14（ボリューム分析と大容量環境
+向けの設計）</a>
+にあります。</p>
+<h2 id="pandora-fms-が導入するエンジン設定">Pandora FMS が導入するエンジン設定<a class="headerlink" href="#pandora-fms-が導入するエンジン設定" title="Permanent link">¶</a></h2>
+<p>Pandora FMSはMySQL 8と、その推奨バリアントであるPercona Server for MySQL 8
+上で動作します。両者は互いに互換性があり、簡便のため、この章では単に
+「MySQL」と呼びます。テストや推奨値について述べる箇所は、Perconaで取得した
+ものです。</p>
+<p>まず知っておくべきことは、ゼロから始めるのではないという点です。Pandora
+FMSのインストーラーはエンジンを工場出荷値のまま残すのではなく、製品向けに
+あらかじめ設計されたパラメータブロックを含む<code>my.cnf</code>を書き込みます。この
+ブロックは次のような値を定めます。</p>
+<table>
+<thead>
+<tr>
+<th>パラメータ</th>
+<th>値</th>
+<th>パラメータ</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>max_allowed_packet</code></td>
+<td><code>64M</code></td>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td><code>90</code></td>
+</tr>
+<tr>
+<td><code>innodb_file_per_table</code></td>
+<td>有効</td>
+<td><code>innodb_flush_log_at_trx_commit</code></td>
+<td><code>0</code></td>
+</tr>
+<tr>
+<td><code>innodb_flush_method</code></td>
+<td><code>O_DIRECT</code></td>
+<td><code>innodb_log_buffer_size</code></td>
+<td><code>16M</code></td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td><code>512M</code></td>
+<td><code>innodb_io_capacity</code></td>
+<td><code>1000</code></td>
+</tr>
+<tr>
+<td><code>thread_cache_size</code></td>
+<td><code>32</code></td>
+<td><code>thread_stack</code></td>
+<td><code>256K</code></td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td><code>300</code></td>
+<td><code>key_buffer_size</code></td>
+<td><code>4M</code></td>
+</tr>
+<tr>
+<td><code>sql_mode</code></td>
+<td>空</td>
+<td><code>character-set-server</code></td>
+<td><code>utf8mb4</code></td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td><code>128K</code></td>
+<td><code>read_rnd_buffer_size</code></td>
+<td><code>128K</code></td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td><code>1M</code></td>
+<td><code>join_buffer_size</code></td>
+<td><code>4M</code></td>
+</tr>
+</tbody>
+</table>
+<p>最後の2行はグローバルではなくセッションごとのバッファで、接続ごとに予約
+されます。エンジンはすべてのシステムで<code>utf8mb4</code>を使用します。MySQL 8の
+デフォルト値だからです。さらにUbuntu 22.04向けの専用データベース
+インストーラーは、ファイル内で明示的にもこれを設定します。またこのブロック
+は<code>skip-log-bin</code>でバイナリログを無効にします。これは<a href="#ディスクバイナリレプリケーションシステム負荷">ディスク、バイナリ
+レプリケーション、システム負荷</a>
+で見るように、単一サーバーでのみ正しい設定です。</p>
+<p>このうち4つの値は固定ではありません。インストーラーはシステムと、データ
+ベースが同じサーバーにあるのか専用サーバーにあるのかに応じて調整し、2つの
+プロファイルの間で動きます。<code>innodb_log_file_size</code>は<code>64M</code>から<code>512M</code>、
+<code>innodb_io_capacity</code>は<code>100</code>から<code>1000</code>、<code>thread_cache_size</code>は<code>8</code>から<code>32</code>、
+<code>max_connections</code>は<code>100</code>から<code>300</code>です。より新しいシステム、とりわけ
+エンジンがMySQL 8.4の場合は、他のシステムには現れない2つのパラメータも
+インストーラーが追加します。<code>innodb_change_buffering = ALL</code>と
+<code>performance_schema = OFF</code>です。正確な値は状況によって変わるため、表を信じ
+ないでください。稼働中のエンジンが持っている値を確認してください。それが
+すぐ下で説明する内容です。</p>
+<p>InnoDBのバッファだけは固定値を持ちません。インストーラーがサーバーのメモリ
+から計算します。一般的な規則は<strong>RAMの40 %</strong>で、システムとインストーラーの
+組み合わせによっては、サーバーのメモリが7,5 GB未満のときに<strong>25 %</strong>へ下がり
+ます。メモリの大部分をバッファに割り当て、残りをシステムとPandora FMS
+サーバーに残すという考え方です。これはエンジン設定全体の中で最も重要な判断
+であり、<a href="#エンジンパラメータのチューニング">エンジンパラメータのチューニング</a>
+で詳しく説明します。</p>
+<p><strong>有効な設定を知る方法。</strong></p>
+<p>設定ファイルは必ずしも思っている場所にあるとは限らないので、最も速いのは
+エンジン自身に尋ねることです。サーバーのバイナリは<code>--verbose</code>を付けると、
+読み込むファイルの一覧とその順序を出力します。</p>
+<div class="highlight"><pre><span></span><code>mysqld<span class="w"> </span>--help<span class="w"> </span>--verbose<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+</code></pre></div>
+<p>これで実際に適用されている<code>my.cnf</code>を特定できます（Ubuntuでは通常
+<code>/etc/mysql/my.cnf</code>、RHEL系ディストリビューションでは<code>/etc/my.cnf</code>です）。
+ファイルを開かずに稼働中の値を確認するには、エンジンの変数を照会します。</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'innodb%'</span><span class="p">;</span>
+</code></pre></div>
+<p>特定のパラメータについては、同じクエリを名前に絞り込みます。</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'innodb_buffer_pool_size'</span><span class="p">;</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">パラメータは所定のセクション内に置く</p>
+<p><code>my.cnf</code>の<code>[mysqld]</code>セクションの外に書いたパラメータは適用されず、
+エンジンは以前の値のまま何食わぬ顔で起動します。これが最も多く、最も
+見つけにくい誤りです。警告が出ないため、値が変わらないだけです。常に
+<code>SHOW VARIABLES</code>で稼働中の値を確認し、ファイルを信用しないでください。</p>
+</div>
+<p>オペレーティングシステムと対応バージョンを含むデータベースサーバーの要件は
+<a href="../../parte-1/1.1-instalacion/">1.1（インストール）</a>にあります。高可用性環境
+が使う<code>my.cnf</code>はこれではなく、<a href="../6.9-alta-disponibilidad-ha/">6.9（高可用性（HA））</a>
+で説明するレプリケーション用のものです。特定のボリュームにどれだけのマシン
+が必要かを知りたい場合は、<a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">9.14（ボリューム分析と大容量環境向けの
+設計）</a>
+を参照してください。</p>
+<h2 id="エンジンパラメータのチューニング">エンジンパラメータのチューニング<a class="headerlink" href="#エンジンパラメータのチューニング" title="Permanent link">¶</a></h2>
+<p>ここが管理作業の中心です。次の表は、重要なパラメータをPandora FMSが適用
+する値とその用途とともにまとめたものです。値が固定されているものは
+インストーラーが書き込むもので、システムに依存するものはその旨を示して
+あります。</p>
+<table>
+<thead>
+<tr>
+<th>パラメータ</th>
+<th>Pandora FMSが適用する値</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>innodb_buffer_pool_size</code></td>
+<td>計算値：システムに応じてRAMの25 %または40 %</td>
+<td>InnoDBのデータとインデックスのメモリキャッシュ。性能への影響が最も大きいパラメータです</td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td>システムに応じて<code>64M</code>または<code>512M</code></td>
+<td>InnoDBの各ログファイルのサイズ</td>
+</tr>
+<tr>
+<td><code>innodb_log_buffer_size</code></td>
+<td><code>16M</code></td>
+<td>InnoDBがログへの書き込みをディスクに下ろす前に蓄えるメモリバッファ</td>
+</tr>
+<tr>
+<td><code>innodb_io_capacity</code></td>
+<td>システムに応じて<code>100</code>、<code>300</code>または<code>1000</code></td>
+<td>InnoDBがディスクに要求できる入出力能力</td>
+</tr>
+<tr>
+<td><code>innodb_file_per_table</code></td>
+<td>有効</td>
+<td>共有ではなくテーブルごとのテーブルスペース</td>
+</tr>
+<tr>
+<td><code>innodb_flush_log_at_trx_commit</code></td>
+<td><code>0</code></td>
+<td>各トランザクションの確定時の書き込みポリシー</td>
+</tr>
+<tr>
+<td><code>innodb_flush_method</code></td>
+<td><code>O_DIRECT</code></td>
+<td>オペレーティングシステムのキャッシュを経由しないInnoDBの書き込み方法</td>
+</tr>
+<tr>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td><code>90</code></td>
+<td>トランザクションがロックを諦めるまで待つ秒数</td>
+</tr>
+<tr>
+<td><code>innodb_thread_concurrency</code></td>
+<td><code>0</code>（エンジンのデフォルト値）</td>
+<td>InnoDBの同時スレッド数の上限。<code>0</code>は「無制限」を意味します</td>
+</tr>
+<tr>
+<td><code>max_allowed_packet</code></td>
+<td><code>64M</code></td>
+<td>クライアントとエンジンの間のデータパケットの最大サイズ</td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td>システムに応じて<code>100</code>または<code>300</code></td>
+<td>許容される同時接続数</td>
+</tr>
+<tr>
+<td><code>thread_cache_size</code></td>
+<td>システムに応じて<code>8</code>または<code>32</code></td>
+<td>再利用のためにエンジンが予備として保持するスレッド</td>
+</tr>
+<tr>
+<td><code>thread_stack</code></td>
+<td><code>256K</code></td>
+<td>各スレッドに割り当てられるメモリスタック</td>
+</tr>
+<tr>
+<td><code>key_buffer_size</code></td>
+<td><code>4M</code></td>
+<td>MyISAM固有のキーバッファ。InnoDBは高速化しません</td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td><code>128K</code></td>
+<td>シーケンシャル読み取り用のセッションごとのバッファ</td>
+</tr>
+<tr>
+<td><code>read_rnd_buffer_size</code></td>
+<td><code>128K</code></td>
+<td>ランダム順の読み取り用のセッションごとのバッファ</td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td><code>1M</code></td>
+<td>ソート用のセッションごとのバッファ</td>
+</tr>
+<tr>
+<td><code>join_buffer_size</code></td>
+<td><code>4M</code></td>
+<td>インデックスを使わない結合用のセッションごとのバッファ</td>
+</tr>
+<tr>
+<td><code>sql_mode</code></td>
+<td>空</td>
+<td>SQLの厳格モードが無効</td>
+</tr>
+</tbody>
+</table>
+<p><strong>InnoDBのバッファ：CPUを増やす前にメモリを増やす。</strong></p>
+<p>1つしか触れられないのであれば、これを触ってください。
+<code>innodb_buffer_pool_size</code>はInnoDBが読み取るデータページとインデックス
+ページをキャッシュしておくメモリで、大きいほどディスクにアクセスする回数が
+減ります。読み取りが多く書き込みが絶え間なく続くというパターンを持つ
+モニタリング用のデータベースでは、これが応答するWebコンソールと
+もたつくWebコンソールの分かれ目になります。</p>
+<p>製品での経験は常に同じ方向を指します。<strong>CPUを増やすよりもメモリを増やす方が
+効果があります</strong>。企業システムは4 GBのRAMで問題なく起動します。大規模な
+環境では、16 GBが妥当な出発点です。インストーラーはすでに利用可能なメモリ
+から値を計算しますが、大きなマシンでは見直す価値があります。割合はあくまで
+近似であり、本当に重要な数値は、稼働中のデータとインデックスが占める容量
+だからです。バッファ全体がメモリに収まれば、読み取りにとってディスクは
+ボトルネックではなくなります。</p>
+<p><strong>InnoDBのログとディスク容量。</strong></p>
+<p>InnoDBは変更をテーブルに反映する前にログに書き込みます。インストーラーは
+各ログファイルをシステムに応じて<code>64M</code>または<code>512M</code>に、バッファを<code>16M</code>に
+設定します。小さなログはエンジンにディスクへ下ろす頻度を高めさせ、そこで
+性能を失います。大きなログは、やり直す量が増えるため、障害後の復旧を長く
+します。Pandora FMSの値は、大量のトランザクションを扱う本番環境向けに
+考えられた妥協点です。</p>
+<p><code>innodb_io_capacity</code>は、InnoDBがディスクに要求できる入出力の量を表します。
+インストーラーはこれを控えめな値、システムに応じて<code>100</code>から<code>1000</code>の間に
+置きます。十分な能力のあるディスクを前提とした値です。ディスクが異なる場合
+は、そのディスクが耐えられる値に調整します。目安はディスクのIOPSです。</p>
+<table>
+<thead>
+<tr>
+<th>ディスクの種類</th>
+<th>おおよそのIOPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7.500 RPMのハードディスク</td>
+<td>100</td>
+</tr>
+<tr>
+<td>15.000 RPMのハードディスク</td>
+<td>190</td>
+</tr>
+<tr>
+<td>SSD</td>
+<td>1.500</td>
+</tr>
+</tbody>
+</table>
+<p>モニタリング用データベースサーバーにとってSSDは贅沢ではありません。
+メンテナンスが時間内に終わるか、次のメンテナンスと重なるかの違いになり
+ます。</p>
+<p><code>innodb_file_per_table</code>は他のすべてを条件づけるため、別の段落に値します。
+テーブルごとのテーブルスペースが有効であれば、各テーブルは独自のファイル
+で管理されます。これにより、特定のテーブルを別のディスクに移動でき、他の
+テーブルに触れずに復元でき、そして何より、あるテーブルの断片化が他の
+テーブルを巻き込まないようにできます。パラメータが有効でない場合、すべての
+テーブルが単一のスペースを共有し、断片化も共通になるため、性能はより早く
+劣化します。インストーラーはこれを標準で有効にし、大きなテーブルの手動
+パーティショニングもこれを要求します。</p>
+<p><strong>確定時の書き込みポリシー。</strong></p>
+<p><code>innodb_flush_log_at_trx_commit</code>は、速くするためにエンジンがどれだけリスク
+を負うかを決めます。値が<code>0</code>の場合、InnoDBは書き込みをまとめ、トランザク
+ションごとにディスクへ下ろすのではなく、およそ1秒に1回書き出します。その
+代償は明確です。障害が起きると、最後の1秒分のデータを失う可能性があります。
+モニタリング用のデータベースでは、その1秒はモジュール値のごくわずかな集まり
+であり、引き換えに見合います。Pandora FMSはインストーラーで<code>0</code>を適用
+します。高可用性環境では別の値を使います。そこではレプリケーションが状況を
+一変させ、<code>my.cnf</code>も別物だからです。</p>
+<p>密接に関係するのが<code>innodb_flush_method = O_DIRECT</code>で、これは書き込みが
+オペレーティングシステムのキャッシュを通るのを避けます。すでに独自の大きな
+バッファを持つデータベースでは、システム側でキャッシュを二重に持つことは
+役に立たず、邪魔になります。</p>
+<p><strong>ロック、パケット、並列性。</strong></p>
+<p><code>innodb_lock_wait_timeout</code>は、トランザクションがロックを待つ最大時間を<code>90</code>
+秒に定めます。その時間を使い切ると操作は失敗し、クライアントはおなじみの
+<strong>「MySQL has gone away」</strong>を受け取ります。90秒あれば、一時的な詰まりが
+自力で解消する余地があり、エンジンが最初から諦めることはありません。待ち
+時間が日常的に使い切られるのは、足りない設定があるからではなく、別の何かが
+うまくいっていない兆候です。</p>
+<p><code>max_allowed_packet</code>の<code>64M</code>は、EndPointsからの大量データ送信や復元といった
+大きなパケットを扱えるようにします。<code>max_connections</code>（システムに応じて
+<code>100</code>または<code>300</code>）は、コンソール、サーバー、メンテナンスの接続を十分に
+まかないます。それぞれが小さな接続の集まりを持っています。
+<code>thread_cache_size</code>と<code>thread_stack</code>がスレッドの項目を補います。エンジンは
+接続ごとにスレッドを作成・破棄しないよう予備のスレッドを保持し（システムに
+応じて<code>8</code>または<code>32</code>）、各スレッドに256Kのスタックを割り当てます。</p>
+<p><code>innodb_thread_concurrency</code>について、デフォルト値の<code>0</code>はInnoDBが可能な
+かぎり多くのスレッドを開くことを許します。これは高度なパラメータで、誤って
+設定すると、触らないままにしておくより遅くなります。並列性の高いシステムで
+調整が必要な場合の推奨式は、物理プロセッサ数に2を掛け、InnoDBが存在する
+ディスクの数を足したものです。迷ったら<code>0</code>のままにします。</p>
+<p><strong>セッションごとのバッファ。</strong></p>
+<p>4つのセッションごとのバッファ（<code>read_buffer_size</code>、<code>read_rnd_buffer_size</code>、
+<code>sort_buffer_size</code>、<code>join_buffer_size</code>）は一度だけではなく接続ごとに予約
+されます。同時接続数を掛けた量になるため、気軽に増やすとメモリ消費が
+膨らみます。Pandora FMSの値は控えめで、製品のクエリには十分です。
+<code>key_buffer_size</code>の<code>4M</code>はMyISAMのバッファで、InnoDBを高速化しません。
+製品が使うエンジンに何も貢献しないため、低い値のままにされています。</p>
+<p><strong>すでに存在しないもの：クエリキャッシュ。</strong></p>
+<p>MySQL 8は以前のバージョンにあったクエリキャッシュを廃止しました。それを
+制御していたパラメータ（<code>query_cache_size</code>、<code>query_cache_limit</code>、
+<code>query_cache_type</code>）は存在せず、Pandora FMSの<code>my.cnf</code>も定義していません。
+ここで設定すべきものは何もありません。古いインストールから来て、これらの
+パラメータがファイルに残っている場合は削除してください。現在のエンジンは
+それを認識せず、起動を拒否する可能性があります。<code>my.cnf</code>から取り除いて
+先に進みます。</p>
+<div class="admonition warning">
+<p class="admonition-title">変更のたびに再起動と確認が必要</p>
+<p>エンジンのパラメータは稼働中には適用されません。サービスを再起動し、
+エラーなく起動すること、Webコンソールとサーバーが引き続きデータベース
+に接続できることを確認する必要があります。構文誤りや範囲外の値がある
+<code>my.cnf</code>は、エンジンを起動できない状態にする可能性があります。ブロック
+を1つ変え、再起動し、確認し、それから次に進んでください。</p>
+</div>
+<h2 id="ディスクバイナリレプリケーションシステム負荷">ディスク、バイナリレプリケーション、システム負荷<a class="headerlink" href="#ディスクバイナリレプリケーションシステム負荷" title="Permanent link">¶</a></h2>
+<p>データベースでよくあるボトルネックはCPUでもメモリでもなく、ディスクです。
+3つの黄金律があり、ボリュームが厳しい場合はどれも譲れません。第1に、
+オペレーティングシステム、データベースのデータ、レプリケーションログを
+別々のディスクに分け、同じヘッドや同じコントローラーを奪い合わないように
+します。第2に、SSDを使います。第3に、クライアントとエンジンが同じマシンに
+ある場合は、TCP/IPではなくソケットで接続します。これは他に何も変えずに
+約7.5 %の改善になります。接続時に<code>localhost</code>を強制するのではなく、ホスト
+名を指定しないだけで済みます。</p>
+<p><strong>バイナリログ</strong>はディスクのもう1つの要素です。単一のPandora FMSサーバー
+であれば不要で、インストーラーがすでに<code>skip-log-bin</code>で無効にしています。
+高可用性を構成している場合は<strong>必須</strong>です。レプリケーションがそれに依存して
+おり、<code>my.cnf</code>も別物になります。レプリケーション用のパラメータブロックに
+加えて、書き込みポリシーにも別の値（<code>innodb_flush_log_at_trx_commit = 2</code>）、
+接続数にも独自の上限（<code>200</code>）を持ちます。このファイルを、そのノードと注意
+事項とともに説明しているのは<a href="../6.9-alta-disponibilidad-ha/">6.9（高可用性（HA））</a>
+です。</p>
+<p><strong>システムが苦しんでいるかどうかを知る方法。</strong></p>
+<p>データベースに触る前に、問題が本当にそこにあるのかを確認する価値があり
+ます。オペレーティングシステムには必要なツールが備わっています。</p>
+<div class="highlight"><pre><span></span><code>vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<p>1秒ごとに10個のサンプルを返します。見るべきは最後の列です。健全なシステム
+の出力はこのような形になります。</p>
+<div class="highlight"><pre><span></span><code>procs -----------memory---------- ---swap-- -----io---- --system-- -----cpu------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+ 0  0  46248  78664 154644 576800    0    0     2   147    0    9  7 10 83  0  0
+ 2  0  46248  78904 154648 576740    0    0     0   184  728 2484 63  6 31  0  0
+ 0  0  46248  79028 154648 576736    0    0     0    20   35   37  0  1 98  1  0
+ 1  0  46248  79028 154648 576736    0    0     0     0   28   22  0  0 100  0  0
+</code></pre></div>
+<p>読み方の説明は簡単です。10を超える<code>wa</code>列（入出力待ち）は、解決すべき
+ディスクの問題を示します。<code>sy</code>列（システム時間）は10または15を超えるべき
+ではありません。<code>si</code>と<code>so</code>（スワップメモリ）は0であるべきです。そうでない
+場合、システムはswapを使っており、それはまさに性能の破壊者です。その場合の
+解決策はデータベース側にはありません。サーバーのスレッドやエンジンのバッファ
+から始めて、メモリを増やすか、消費しているものを減らす必要があります。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-vmstat.png" data-desc-position="bottom"><img alt="稼働中のサーバーでのvmstatの出力" src="../../../assets/img/parte-06/optimizacion-vmstat.png"></a></p>
+<h2 id="データベースの健全性の診断">データベースの健全性の診断<a class="headerlink" href="#データベースの健全性の診断" title="Permanent link">¶</a></h2>
+<p>何かを最適化する前に、測定してください。Webコンソールには最適化の操作は
+ありませんが、データベースの完全な診断は用意されています。他のすべての
+入口になるので、知っておく価値があります。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-diagnostico-general.png" data-desc-position="bottom"><img alt="診断ツールでのデータベースのサイズと健全性の統計（英語インタフェース）" src="../../../assets/img/parte-06/optimizacion-diagnostico-general.png"></a></p>
+<p>主要なツールは<strong>管理ツール → 診断情報</strong>にあります。データベースのサイズ、
+その健全性、エンジンの情報、そしてここで関心のある2つのブロックを1つの画面
+にまとめます。</p>
+<ul>
+<li><strong>推奨値と比較したエンジンの変数</strong>。診断はMySQLの変数を走査し、推奨される
+  最小値に達していないものを、現在の値とそうあるべき値とともに赤字で示し
+  ます。次の表はその最小値をまとめたものです。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>変数</th>
+<th>診断が推奨する値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>innodb_buffer_pool_size</code></td>
+<td>250 MB以上（警告自体はサーバーメモリの40 %に言及しています）</td>
+</tr>
+<tr>
+<td><code>innodb_file_per_table</code></td>
+<td>有効</td>
+</tr>
+<tr>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td>90秒以上</td>
+</tr>
+<tr>
+<td><code>innodb_log_buffer_size</code></td>
+<td>16M以上</td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td>64M以上</td>
+</tr>
+<tr>
+<td><code>max_allowed_packet</code></td>
+<td>32M以上</td>
+</tr>
+<tr>
+<td><code>max_connections</code></td>
+<td>90以上</td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td>32K以上</td>
+</tr>
+<tr>
+<td><code>read_rnd_buffer_size</code></td>
+<td>32K以上</td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td>32K以上</td>
+</tr>
+<tr>
+<td><code>thread_cache_size</code></td>
+<td>8以上</td>
+</tr>
+<tr>
+<td><code>thread_stack</code></td>
+<td>256K以上</td>
+</tr>
+<tr>
+<td><code>sql_mode</code></td>
+<td>空</td>
+</tr>
+</tbody>
+</table>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-diagnostico-variables.png" data-desc-position="bottom"><img alt="診断でのMySQLの性能指標。1つの変数が赤字で示されています（英語インタフェース）" src="../../../assets/img/parte-06/optimizacion-diagnostico-variables.png"></a></p>
+<p>これらの最小値に加えて、診断はInnoDBの書き込みポリシーを含め、各変数を
+期待する値と比較します。ある変数が赤字で表示される場合は<code>my.cnf</code>を確認して
+ください。よくあるのは、セクションの外に置かれたためにパラメータが適用され
+ていないか、後から誰かが変更したというケースです。</p>
+<p>赤字で表示される可能性があり、<strong>触る必要がない</strong>行が1つあります。<strong>InnoDBの
+書き込みポリシー</strong>の行です。診断は保守的な値を期待しますが、単一サーバー
+用のインストーラーは高速な値を適用するため、出来たばかりのインストールでは
+何も悪いところがなくてもこの行が赤字になります。インストーラーが設定した
+値のまま、そのままにしておいてください。高可用性環境ではそうはなりません。
+そこでは<code>my.cnf</code>が保守的な値を使うため、この行は緑で表示されます。
+<a href="#ディスクバイナリレプリケーションシステム負荷">ディスク、バイナリレプリケーション、システム負荷</a>
+で説明したとおりです。</p>
+<ul>
+<li><strong>数値シリーズテーブルの断片化</strong>。これが<strong>10 %</strong>を超えると、診断はテーブル
+  が断片化しており、断片化を解消すべきだと警告します。同じパネルで測定され、
+  <a href="#断片化作業前に測定する">断片化：作業前に測定する</a>で説明しています。</li>
+</ul>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-diagnostico-fragmentacion.png" data-desc-position="bottom"><img alt="診断のテーブル断片化ブロック（英語インタフェース）" src="../../../assets/img/parte-06/optimizacion-diagnostico-fragmentacion.png"></a></p>
+<p>メニューの他の2つのツールは別の役割を持ちます。<strong>管理ツール → DB
+スキーマチェック</strong>はデータベースが正しいことを確認します。移行や更新の後
+に欠けているテーブルやフィールドを検出します。実行するには、データベース
+ユーザーに選択、削除、作成、参照の権限が必要です。そして<strong>管理ツール → DB
+インタフェース</strong>は、コンソールから直接データベースにクエリを投げられ、
+別のクライアントを開かずに一度だけ確認したいときに便利です。データベースを
+超えた製品全体の診断は<a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13（Pandoraでのトラブルシューティング）</a>
+にまとめてあります。</p>
+<p><strong>サーバーの診断スクリプト。</strong></p>
+<p>インシデントを起票するときはコンソールでは足りません。サーバーのスナップ
+ショットが必要です。そのための診断スクリプトは、マシン上で手動で実行します。</p>
+<div class="highlight"><pre><span></span><code>./pandora_diagnostic.sh
+</code></pre></div>
+<p>これは<code>/tmp/pandora_diag.&lt;日付&gt;.data</code>という1つのファイルに、プロセッサと
+メモリの情報、稼働時間、動作中のPandora FMSプロセス、エンジンの<code>my.cnf</code>の
+内容、サーバーの設定（パスワードなし）、そのログの一覧、ディスク使用量、
+<code>vmstat</code>とシステムログのサンプルを集めます。起票時に最初に求められるのが
+このファイルで、20ほどの質問を省けるからです。サーバー上で実行し、コンソール
+からは実行しません。また結果は画面で読むものではなく、添付するファイル
+です。</p>
+<p><strong>定期メンテナンスの状態。</strong></p>
+<p>最後に、データベースのメンテナンスの状態は<strong>セットアップ → システム設定 →
+パフォーマンス</strong>のデータベースメンテナンスのタブで監視します。この画面は
+診断の下部を締めくくるものです。各行は最後にいつ実行されたかを示し、信号を
+表示するので、データベースが想定したペースで消去・確認されているのか、
+メンテナンスが止まってしまったのかが一目でわかります。指標とそのしきい値の
+詳細は<a href="../6.5-base-de-datos-de-historico/">6.5（履歴データベース）</a>に、この
+画面のオプションの完全な一覧とデフォルト値は<a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/">9.2（コンソールの全設定
+リファレンス）</a>
+にあります。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-mantenimiento-estado.png" data-desc-position="bottom"><img alt="データベースメンテナンスの状態。信号は緑（英語インタフェース）" src="../../../assets/img/parte-06/optimizacion-mantenimiento-estado.png"></a></p>
+<h2 id="断片化作業前に測定する">断片化：作業前に測定する<a class="headerlink" href="#断片化作業前に測定する" title="Permanent link">¶</a></h2>
+<p>データベースはディスクと同じように断片化します。挿入と挿入の間に削除があ
+り、空いた領域はすき間として分布します。Pandora FMSのパターンは明確です。
+時系列テーブルは絶え間ない挿入を受け、消去は古いシリーズを連続的に削除する
+ので、これらのテーブルが最初に未使用の空き領域を溜め込みます。時間が経つと、
+グラフを読むためにエンジンはすき間を飛び回る必要があり、すべてが遅くなり
+ます。</p>
+<p>断片化の測定は安価で何も変えないので、判断の前に必ず行います。クエリは
+製品のテーブルではなくエンジン自身のカタログに問い合わせるので、そのまま
+公開できます。</p>
+<div class="highlight"><pre><span></span><code><span class="k">SELECT</span><span class="w"> </span><span class="n">ENGINE</span><span class="p">,</span>
+<span class="w">       </span><span class="k">TABLE_NAME</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">data_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">data_free</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">+</span><span class="n">DATA_LENGTH</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">frag_ratio</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_TYPE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BASE TABLE'</span>
+<span class="w">   </span><span class="k">AND</span><span class="w"> </span><span class="n">DATA_FREE</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">frag_ratio</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</code></pre></div>
+<p>各行は空き領域を持つテーブルで、各列は1つのことを表します。エンジン
+（<code>ENGINE</code>）、テーブル名（<code>TABLE_NAME</code>）、データのメガバイト数
+（<code>data_length</code>）、インデックスのメガバイト数（<code>index_length</code>）、空き領域の
+メガバイト数（<code>data_free</code>）、そして空き領域と使用領域の比（<code>frag_ratio</code>）
+です。結果は断片化の大きい順に並ぶので、最初の行が候補になります。</p>
+<p>正しく読むための注意が2つあります。第1に、比は小さなテーブルでは当てに
+なりません。数メガバイトの空きがあるだけの小さなテーブルが、誰にも関係の
+ない高い<code>frag_ratio</code>を出すことがあります。常に比<strong>と</strong>絶対サイズの両方を見
+て、比が高く、かつ大きなテーブルを選んでください。第2に、10 %はクエリから
+出てくるものではありません。Webコンソールの診断が数値シリーズテーブルに
+適用するしきい値で、<a href="#データベースの健全性の診断">データベースの健全性の
+診断</a>で見たとおりです。クエリは地図を与え、
+しきい値は判断が決めます。</p>
+<div class="admonition warning">
+<p class="admonition-title">測定はあくまで測定</p>
+<p>クエリはデータに触れませんが、負荷の高いサーバーで巨大なテーブルがある
+と、エンジンのカタログを読む必要があるため時間がかかることがあります。
+落ち着いた時間帯に実行してください。また、測定が何かを解決することを
+期待しないでください。テーブルを最適化するまで断片化はそのまま残ります。</p>
+</div>
+<p>スキーマにどんなテーブルがあり、その名前は何かという詳細は<a href="../../parte-10/10.1-esquema-de-la-base-de-datos/">10.1（データ
+ベーススキーマ）</a>と<a href="../../parte-10/10.2-referencia-de-tablas/">10.2
+（テーブルリファレンス）</a>にあり
+ます。この章全体で、テーブルは名前ではなく機能で説明しています。</p>
+<h2 id="テーブルの最適化">テーブルの最適化<a class="headerlink" href="#テーブルの最適化" title="Permanent link">¶</a></h2>
+<p>領域を取り戻す操作は<code>OPTIMIZE TABLE</code>です。必要とするテーブルに対して実行
+します。テーブル名をパート10のリファレンスに委ねたコマンドは次のとおり
+です。</p>
+<div class="highlight"><pre><span></span><code><span class="n">OPTIMIZE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="err">テーブル</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+<p>最適化する価値があるのは、成長して絶えず消去されるテーブルです。<strong>時系列
+テーブル</strong>（数値のものとテキストシリーズのもの）、<strong>イベントテーブル</strong>、
+<strong>モジュールインベントリテーブル</strong>、そして<strong>エージェント</strong>、<strong>モジュール</strong>、
+<strong>モジュール状態</strong>のテーブルです。名前の具体的な一覧を、内容と一般的な
+サイズとともに示しているのは<a href="../../parte-10/10.2-referencia-de-tablas/">10.2（テーブルリファレンス）</a>
+です。一連の作業が終わったら、エンジンをリフレッシュするとよいでしょう。</p>
+<div class="highlight"><pre><span></span><code><span class="n">FLUSH</span><span class="w"> </span><span class="n">TABLES</span><span class="p">;</span>
+</code></pre></div>
+<p>InnoDBでは、<code>OPTIMIZE TABLE</code>は魔法の操作ではありません。エンジンはそれを
+テーブルの再構築に変換し、インデックスの統計を更新してクラスタ化インデック
+スの未使用領域を解放します。MySQLのマニュアル自身がそう述べており、それが
+有用さと費用の両方を説明します。エンジンは通常、その変換を確認するメッセージ
+で応答します。<strong>「Table does not support optimize, doing recreate + analyze
+instead」</strong>です。これはエラーではなく、再構築を行うというInnoDBなりの伝え方
+です。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-optimize-table.png" data-desc-position="bottom"><img alt="MySQLクライアントでのOPTIMIZE TABLEの出力。再構築を確認するメッセージが表示されています（テーブル名は隠されています）" src="../../../assets/img/parte-06/optimizacion-optimize-table.png"></a></p>
+<p>そしてそこに問題があります。テーブルを再構築するとは<strong>全体を書き直す</strong>こと
+で、操作はテーブルをロックし、その間コピーを置くための十分な空き容量も
+ディスクに要求します。ディスクが満杯であれば、コマンドは失敗し実行され
+ません。テーブルが非常に大きい場合、再構築には何時間もかかり、ロックされた
+ままになることがあります。その時点で再構築は選択肢ではなくなり、適切なのは
+データベースの再構築です。<a href="#データベースの再構築">データベースの再構築</a>で
+説明します。</p>
+<p>頻度を決めるのは製品ではなく判断です。通常の環境では<strong>年に1回</strong>、大規模な
+環境では<strong>6か月ごと</strong>に最適化します。そして常にメンテナンスウィンドウの中で
+行います。操作中はテーブルが利用できないからです。何かがうまくいかない場合
+に備えて、バックアップと復元の手順は<a href="../6.8-backup-y-restore/">6.8（バックアップと
+復元）</a>を参照してください。</p>
+<h2 id="インデックス">インデックス<a class="headerlink" href="#インデックス" title="Permanent link">¶</a></h2>
+<p>Pandora FMSのインストールで最も苦しむクエリはグラフとレポートのもので、
+そのほとんどがモジュールと時間範囲で絞り込みます。これらのクエリがテーブル
+全体を走査しないよう、<strong>時系列テーブル</strong>には2つのインデックスがあります。
+モジュールとタイムスタンプによる複合インデックスと、タイムスタンプのみの
+インデックスです。前者は1つのモジュールのグラフという典型的なクエリを解き、
+後者は期間ごとの走査を担当します。</p>
+<p>長年にわたり、ドキュメントはこれらのインデックスを「任意」のものとして、
+インストール後に手動で追加するものとして紹介してきました。それはもう正しく
+ありません。現在のスキーマは標準で備えています。それらがない古いインストール
+に遭遇した場合、無効になっているのではなく、スキーマが不完全なのです。
+追加する必要があります。</p>
+<p>備わっているかを確認するには2つの方法があります。第1はWebコンソールのスキーマ
+チェック、<strong>管理ツール → DB スキーマチェック</strong>で、不足しているものを警告
+します。</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-06/optimizacion-comprobacion-esquema.png" data-desc-position="bottom"><img alt="コンソールからのデータベーススキーマの確認（英語インタフェース）" src="../../../assets/img/parte-06/optimizacion-comprobacion-esquema.png"></a></p>
+<p>第2は、特定のテーブルのインデックスをエンジンに尋ねることです。</p>
+<div class="highlight"><pre><span></span><code><span class="k">SHOW</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="err">テーブル</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+<p>出力は各インデックスを構成する各列につき1行を返し、その名前、インデックス内
+での位置、一意性を示します。期待される2つのインデックス、複合のものと
+タイムスタンプのものが現れることを確認するだけで十分です。照会すべき具体的な
+テーブル名は<a href="../../parte-10/10.2-referencia-de-tablas/">10.2（テーブルリファレンス）</a>
+にあります。</p>
+<p>不足している場合は、次のような命令で追加します。プレースホルダを実際の
+テーブル名と列名に置き換えますが、それらもリファレンスにあります。</p>
+<div class="highlight"><pre><span></span><code><span class="k">ALTER</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="err">テーブル</span><span class="o">&gt;</span>
+<span class="w">  </span><span class="k">ADD</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="o">&lt;</span><span class="err">インデックス名</span><span class="o">&gt;</span><span class="w"> </span><span class="p">(</span><span class="o">&lt;</span><span class="err">モジュール列</span><span class="o">&gt;</span><span class="p">,</span><span class="w"> </span><span class="o">&lt;</span><span class="err">タイムスタンプ列</span><span class="o">&gt;</span><span class="p">);</span>
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">稼働中のインデックス追加は影響が出る</p>
+<p>大きなテーブルにインデックスを作成するとロックし、リソースを消費し、
+本番環境では体感されます。メンテナンスウィンドウの中で、新しいバック
+アップを取った上で行い、その後<code>SHOW INDEX</code>でインデックスが作成されたこと
+を確認してください。インシデントの一般的な診断は<a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13（Pandoraでの
+トラブルシューティング）</a>
+にあります。</p>
+</div>
+<h2 id="スロークエリ">スロークエリ<a class="headerlink" href="#スロークエリ" title="Permanent link">¶</a></h2>
+<p>エンジンは、しきい値を超える時間がかかったクエリを記録できます。その記録は
+優れた診断ツールです。同時に、記録されるクエリのたびにディスクへ書き込み、
+通常の処理と競合するため、費用のかかるツールでもあります。Pandora FMSの
+推奨は明快です。<strong>恒久的に有効にしたままにしないでください</strong>。問題がある
+ときに有効にし、必要なものを確認し、無効にします。</p>
+<p>有効化は<code>my.cnf</code>に行を追加して行います。</p>
+<div class="highlight"><pre><span></span><code><span class="na">slow_query_log</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">1</span>
+<span class="na">long_query_time</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">2</span>
+<span class="na">slow_query_log_file</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">/var/log/mysql_slow.log</span>
+</code></pre></div>
+<p><code>long_query_time</code>のしきい値は秒単位です。<code>2</code>であれば、2秒を超えるすべての
+クエリが記録されます。起動する前に、エンジンが自身のユーザーで書き込むため、
+ファイルを作成して正しい権限を与える必要があります。</p>
+<div class="highlight"><pre><span></span><code>touch<span class="w"> </span>/var/log/mysql_slow.log
+chown<span class="w"> </span>mysql:mysql<span class="w"> </span>/var/log/mysql_slow.log
+chmod<span class="w"> </span><span class="m">640</span><span class="w"> </span>/var/log/mysql_slow.log
+</code></pre></div>
+<p>その後MySQLを再起動し、しばらく動かします。十分なサンプルが集まったら、
+ファイルを読んでパターンを探します。繰り返されるクエリ、インデックスを
+活かせない絞り込み、避けられるソートなどです。そこから導かれる対処は2つ
+あります。不足しているインデックスを追加する（<a href="#インデックス">インデックス</a>
+で見たとおり）か、そのクエリ自体を修正するかです。分析が終わったら、追加
+した行を<code>my.cnf</code>でコメントアウトし、サービスを再起動して通常状態に戻します。
+現れたクエリの診断は、他のインシデントとともに<a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13（Pandoraでの
+トラブルシューティング）</a>
+にあります。</p>
+<h2 id="データベースの再構築">データベースの再構築<a class="headerlink" href="#データベースの再構築" title="Permanent link">¶</a></h2>
+<p>最適化が役に立たなくなる地点があります。テーブルが大きすぎて
+<code>OPTIMIZE TABLE</code>が終わらない、ロックされたままになる、あるいは存在しない
+空き容量を要求するという場合、代替手段は再構築です。そしてそれが何を意味
+するのかをよく理解しておく価値があります。エンジンの調整ではなく、復元
+だからです。</p>
+<p>再構築とは、サービスを停止し、データベースの完全で整合性のあるダンプを
+取り、空にしてからダンプを再読み込みすることです。効果は極限まで行った
+最適化と同じで、データベースはコンパクトになり、統計も新しくなります。代価
+は1時間ほど続く可能性のあるサービス停止に、ダンプと再読み込みの時間が加わ
+ることで、大きなデータベースでは時間単位になります。だからこそ再構築は、
+火曜の午後にさっと行う調整ではなく、バックアップ・ウィンドウ・事後の確認を
+伴う復元操作として扱います。</p>
+<p>判断の基準は簡単です。テーブルがメンテナンスウィンドウに収まり、再構築の
+ための空き容量があれば最適化します。収まらなければ再構築します。データベース
+の部分再構築と全体再構築、サービスの停止、整合性のあるダンプと再読み込みを
+含む完全な手順は<a href="../6.8-backup-y-restore/">6.8（バックアップと復元）</a>にあり
+ます。ここに残るのは2つの操作の境界だけです。再構築の前に理解できない性能
+問題がある場合、一般的な診断は<a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13（Pandoraでの
+トラブルシューティング）</a>
+にあります。</p>
+<h2 id="大きなテーブルの手動パーティショニング">大きなテーブルの手動パーティショニング<a class="headerlink" href="#大きなテーブルの手動パーティショニング" title="Permanent link">¶</a></h2>
+<p>巨大なテーブルを小さな断片に分けることには、毎日感じられる2つの利点があり
+ます。第1に、日付範囲によるクエリはテーブル全体を走査するのではなく対象の
+パーティションだけに触れます。第2に、古いデータの消去は大量削除ではなく、
+はるかに安価な処理になります。パーティション全体を切り捨てられるからです。
+ボリュームの大きいインストールでは、最も感謝される最適化の1つです。</p>
+<p>前提条件はテーブルごとのテーブルスペース、つまり<code>innodb_file_per_table</code>が
+有効であることです。それなしではパーティショニングに意味はありません。
+操作は、データのタイムスタンプに対する範囲パーティションを宣言する
+<code>ALTER TABLE</code>で行います。手順と完全な構文は<a href="../6.5-base-de-datos-de-historico/">6.5（履歴データ
+ベース）</a>にあります。そこには履歴データの
+<strong>自動</strong>パーティショニングもあり、プロセスを手動で制御する必要がない場合の
+推奨ルートです。Webコンソールから設定でき、SQLを書く必要はありません。
+手動パーティショニングは、その制御を好む人、または自動が扱わない稼働中の
+データベースを分割したい人向けです。</p>
+<p>ただしこれを、ちょっとした調整ではなく管理操作として扱うべきです。メンテ
+ナンスウィンドウと新しいバックアップを伴って計画する必要があり、6.5には
+手順に付随する費用の注意があります。適用するスキーマとテーブル・列の具体的
+な名前は<a href="../../parte-10/10.1-esquema-de-la-base-de-datos/">10.1（データベーススキーマ）</a>
+と<a href="../../parte-10/10.2-referencia-de-tablas/">10.2（テーブルリファレンス）</a>
+にあります。</p>
+<h2 id="クイックリファレンスと他章との分担">クイックリファレンスと他章との分担<a class="headerlink" href="#クイックリファレンスと他章との分担" title="Permanent link">¶</a></h2>
+<p>締めくくりに、チートシートです。まず、手元に置いておくためのエンジンの
+パラメータとPandora FMSが適用する値です。</p>
+<table>
+<thead>
+<tr>
+<th>パラメータ</th>
+<th>値</th>
+<th>パラメータ</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>innodb_buffer_pool_size</code></td>
+<td>システムに応じてRAMの25 %または40 %</td>
+<td><code>max_allowed_packet</code></td>
+<td><code>64M</code></td>
+</tr>
+<tr>
+<td><code>innodb_lock_wait_timeout</code></td>
+<td><code>90</code></td>
+<td><code>innodb_file_per_table</code></td>
+<td>有効</td>
+</tr>
+<tr>
+<td><code>innodb_flush_log_at_trx_commit</code></td>
+<td><code>0</code>（高可用性では<code>2</code>）</td>
+<td><code>innodb_flush_method</code></td>
+<td><code>O_DIRECT</code></td>
+</tr>
+<tr>
+<td><code>innodb_log_file_size</code></td>
+<td>システムに応じて<code>64M</code>または<code>512M</code></td>
+<td><code>innodb_log_buffer_size</code></td>
+<td><code>16M</code></td>
+</tr>
+<tr>
+<td><code>innodb_io_capacity</code></td>
+<td>システムに応じて<code>100</code>、<code>300</code>または<code>1000</code></td>
+<td><code>thread_cache_size</code></td>
+<td>システムに応じて<code>8</code>または<code>32</code></td>
+</tr>
+<tr>
+<td><code>thread_stack</code></td>
+<td><code>256K</code></td>
+<td><code>max_connections</code></td>
+<td>システムに応じて<code>100</code>または<code>300</code></td>
+</tr>
+<tr>
+<td><code>key_buffer_size</code></td>
+<td><code>4M</code></td>
+<td><code>sql_mode</code></td>
+<td>空</td>
+</tr>
+<tr>
+<td><code>read_buffer_size</code></td>
+<td><code>128K</code></td>
+<td><code>read_rnd_buffer_size</code></td>
+<td><code>128K</code></td>
+</tr>
+<tr>
+<td><code>sort_buffer_size</code></td>
+<td><code>1M</code></td>
+<td><code>join_buffer_size</code></td>
+<td><code>4M</code></td>
+</tr>
+</tbody>
+</table>
+<p>そしてこの章のコマンドを、コピーしやすいように短いリストにまとめます。</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># エンジンが適用する設定ファイルを特定する</span>
+mysqld<span class="w"> </span>--help<span class="w"> </span>--verbose<span class="w"> </span><span class="p">|</span><span class="w"> </span>head<span class="w"> </span>-40
+
+<span class="c1"># システム負荷を測定する</span>
+vmstat<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1">-- エンジンの値を稼働中に確認する</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="n">VARIABLES</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">'innodb%'</span><span class="p">;</span>
+
+<span class="c1">-- テーブルの断片化を測定する</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">ENGINE</span><span class="p">,</span><span class="w"> </span><span class="k">TABLE_NAME</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">data_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">index_length</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="mi">1024</span><span class="o">/</span><span class="mi">1024</span><span class="p">)</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">data_free</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="n">DATA_FREE</span><span class="o">/</span><span class="p">(</span><span class="n">INDEX_LENGTH</span><span class="o">+</span><span class="n">DATA_LENGTH</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">frag_ratio</span>
+<span class="w">  </span><span class="k">FROM</span><span class="w"> </span><span class="n">information_schema</span><span class="p">.</span><span class="n">tables</span>
+<span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">TABLE_TYPE</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">'BASE TABLE'</span>
+<span class="w">   </span><span class="k">AND</span><span class="w"> </span><span class="n">DATA_FREE</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">frag_ratio</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+
+<span class="c1">-- 必要なテーブルを最適化し、エンジンをリフレッシュする</span>
+<span class="n">OPTIMIZE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="o">&lt;</span><span class="err">テーブル</span><span class="o">&gt;</span><span class="p">;</span>
+<span class="n">FLUSH</span><span class="w"> </span><span class="n">TABLES</span><span class="p">;</span>
+
+<span class="c1">-- テーブルのインデックスを確認する</span>
+<span class="k">SHOW</span><span class="w"> </span><span class="k">INDEX</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="o">&lt;</span><span class="err">テーブル</span><span class="o">&gt;</span><span class="p">;</span>
+</code></pre></div>
+<p>他の章との分担を、ない場所を探さずに済むようにまとめます。</p>
+<table>
+<thead>
+<tr>
+<th>テーマ</th>
+<th>章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>履歴データベース、保持期間、消去、自動パーティショニング</td>
+<td><a href="../6.5-base-de-datos-de-historico/">6.5（履歴データベース）</a></td>
+</tr>
+<tr>
+<td>データベースのバックアップ、復元、再構築</td>
+<td><a href="../6.8-backup-y-restore/">6.8（バックアップと復元）</a></td>
+</tr>
+<tr>
+<td>高可用性、バイナリレプリケーションとその<code>my.cnf</code></td>
+<td><a href="../6.9-alta-disponibilidad-ha/">6.9（高可用性（HA））</a></td>
+</tr>
+<tr>
+<td>Webコンソールのオプション一覧</td>
+<td><a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/">9.2（コンソールの全設定リファレンス）</a></td>
+</tr>
+<tr>
+<td>サーバー設定のリファレンス</td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/">9.3（サーバーの全設定リファレンス）</a></td>
+</tr>
+<tr>
+<td>一般的な診断とインシデント</td>
+<td><a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13（Pandoraでのトラブルシューティング）</a></td>
+</tr>
+<tr>
+<td>サイジングと容量評価のツール</td>
+<td><a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">9.14（ボリューム分析と大容量環境向けの設計）</a></td>
+</tr>
+<tr>
+<td>スキーマとテーブルリファレンス</td>
+<td><a href="../../parte-10/10.1-esquema-de-la-base-de-datos/">10.1（データベーススキーマ）</a>と<a href="../../parte-10/10.2-referencia-de-tablas/">10.2（テーブルリファレンス）</a></td>
+</tr>
+<tr>
+<td>サーバーとデータベースに関するよくある質問</td>
+<td><a href="../../parte-12/12.2-servidor-y-base-de-datos/">12.2（サーバーとデータベース）</a>と<a href="../../parte-12/12.8-entornos-grandes/">12.8（大規模環境）</a></td>
+</tr>
+</tbody>
+</table>
+<p>この章を要約する考えは、冒頭のものです。Pandora FMSはデータベースを自動では
+最適化しません。診断、消去と確認を行うメンテナンス、そしてデータベースを
+健全に保つためのドキュメントを与えてくれます。残りは管理者の仕事です。
+触る前に測定し、各パラメータの役割を理解し、存在しないボタンを当てにせず、
+テーブルが最適化には大きすぎて再構築が必要になる時機を知ることです。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  ページトップへ戻る
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u30b3\u30d4\u30fc\u3057\u307e\u3057\u305f", "clipboard.copy": "\u30af\u30ea\u30c3\u30d7\u30dc\u30fc\u30c9\u3078\u30b3\u30d4\u30fc", "search.result.more.one": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3082\u30461\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.more.other": "\u3053\u306e\u30da\u30fc\u30b8\u5185\u306b\u3042\u3068#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.none": "\u4f55\u3082\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f", "search.result.one": "1\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.other": "#\u4ef6\u898b\u3064\u304b\u308a\u307e\u3057\u305f", "search.result.placeholder": "\u691c\u7d22\u30ad\u30fc\u30ef\u30fc\u30c9\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044", "search.result.term.missing": "\u691c\u7d22\u306b\u542b\u307e\u308c\u306a\u3044", "select.version": "\u30d0\u30fc\u30b8\u30e7\u30f3\u5207\u308a\u66ff\u3048"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>

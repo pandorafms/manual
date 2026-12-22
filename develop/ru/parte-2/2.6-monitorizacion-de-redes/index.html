@@ -1,0 +1,8494 @@
+<!DOCTYPE html><html lang="ru" class="no-js"><head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Документация продукта Pandora FMS">
+      
+      
+      
+        <link rel="canonical" href="https://pandorafms.com/docs/manual/develop/ru/parte-2/2.6-monitorizacion-de-redes/">
+      
+      
+        <link rel="prev" href="../2.5-tareas-de-consola/">
+      
+      
+        <link rel="next" href="../2.7-monitorizacion-de-traps-snmp/">
+      
+      
+        
+          <link rel="alternate" href="../../../parte-2/2.6-monitorizacion-de-redes/" hreflang="es">
+        
+          <link rel="alternate" href="../../../en/parte-2/2.6-monitorizacion-de-redes/" hreflang="en">
+        
+          <link rel="alternate" href="../../../fr/parte-2/2.6-monitorizacion-de-redes/" hreflang="fr">
+        
+          <link rel="alternate" href="./" hreflang="ru">
+        
+          <link rel="alternate" href="../../../ja/parte-2/2.6-monitorizacion-de-redes/" hreflang="ja">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>6. Мониторинг сети - Pandora FMS — Документация продукта</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  
+  <script>
+  (function () {
+    // Material loads the index with XMLHttpRequest, not fetch, so the request
+    // is rewritten at open() time.
+    var shared = "search/search_index.json";
+    var lang = document.documentElement.lang || "es";
+    var scoped = "search/search_index." + lang + ".json";
+    var open = XMLHttpRequest.prototype.open;
+    XMLHttpRequest.prototype.open = function (method, url) {
+      if (url && String(url).indexOf(shared) !== -1) {
+        var args = Array.prototype.slice.call(arguments);
+        args[1] = String(url).replace(shared, scoped);
+        return open.apply(this, args);
+      }
+      return open.apply(this, arguments);
+    };
+  })();
+  </script>
+
+  <link href="../../../assets/stylesheets/glightbox.min.css" rel="stylesheet"><script src="../../../assets/javascripts/glightbox.min.js"></script><style id="glightbox-style">
+            html.glightbox-open { overflow: initial; height: 100%; }
+            .gslide-title { margin-top: 0px; user-select: text; }
+            .gslide-desc { color: #666; user-select: text; }
+            .gslide-image img { background: white; }
+            .gscrollbar-fixer { padding-right: 15px; }
+            .gdesc-inner { font-size: 0.75rem; }
+            body[data-md-color-scheme="slate"] .gdesc-inner { background: var(--md-default-bg-color); }
+            body[data-md-color-scheme="slate"] .gslide-title { color: var(--md-default-fg-color); }
+            body[data-md-color-scheme="slate"] .gslide-desc { color: var(--md-default-fg-color); }
+        </style></head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#мониторинг-сети" class="md-skip">
+          Перейти к содержанию
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+        <aside class="md-banner">
+          <div class="md-banner__inner md-grid md-typeset">
+            
+            
+  
+    
+      <strong>В разработке.</strong> Эта документация всё ещё пишется:
+      содержание может быть неполным или меняться без предупреждения.
+    
+  
+
+          </div>
+          
+        </aside>
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden="">
+        
+          <aside class="md-banner md-banner--warning">
+            <div class="md-banner__inner md-grid md-typeset">
+              
+  
+    Вы просматриваете версию, которая не является текущей (версия старше
+    последней опубликованной).
+    <a href="../../../..">
+      <strong>Перейти к последней опубликованной версии.</strong>
+    </a>
+  
+
+            </div>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+          </aside>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Верхний колонтитул">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-header__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Pandora FMS — Документация продукта
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              6. Мониторинг сети
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        
+<form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на тёмную тему" type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Переключить на тёмную тему" for="__palette_1" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+    
+    
+    
+    
+      
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo" aria-label="Переключить на светлую тему" type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Переключить на светлую тему" for="__palette_0" hidden="">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Выберите язык">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"></path></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../parte-2/2.6-monitorizacion-de-redes/" hreflang="es" class="md-select__link">
+              Español
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../en/parte-2/2.6-monitorizacion-de-redes/" hreflang="en" class="md-select__link">
+              English
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../fr/parte-2/2.6-monitorizacion-de-redes/" hreflang="fr" class="md-select__link">
+              Français
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="ru" class="md-select__link">
+              Русский
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="../../../ja/parte-2/2.6-monitorizacion-de-redes/" hreflang="ja" class="md-select__link">
+              日本語
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Поиск" placeholder="Поиск" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Поиск">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Очистить" aria-label="Очистить" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Инициализация поиска
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Навигация" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="Pandora FMS — Документация продукта" class="md-nav__button md-logo" aria-label="Pandora FMS — Документация продукта" data-md-component="logo">
+      
+  <img src="../../../assets/images/logo.svg" alt="logo">
+
+    </a>
+    Pandora FMS — Документация продукта
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix="">
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Главная
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2">
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 01. Быстрый старт
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 01. Быстрый старт
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.1-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.2-introduccion-y-arquitectura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Введение и архитектура
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.3-versiones-y-estabilidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Политика версий и поддержки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.4-actualizaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обновления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-1/1.5-licenciamiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Лицензирование
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked="">
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 02. Мониторинг с Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.1-monitorizacion-con-endpoints/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Мониторинг с помощью EndPoints
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.2-gestor-de-credenciales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Менеджер учётных данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.3-monitorizacion-y-descubrimiento-automatico-con-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматический мониторинг и обнаружение с помощью Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.4-descubrimiento-de-redes-con-host-y-dispositivos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Обнаружение сети с помощью Host &amp; Devices
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.5-tareas-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Задачи консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг сети
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#удалённый-мониторинг-что-это-и-когда-его-использовать" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Удалённый мониторинг: что это и когда его использовать
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#первые-шаги-создание-сетевого-модуля" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Первые шаги: создание сетевого модуля
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Первые шаги: создание сетевого модуля">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#общие-расширенные-свойства" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Общие расширенные свойства
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#сетевые-компоненты-не-начинать-с-нуля" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сетевые компоненты: не начинать с нуля
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#макросы-в-полях-модуля" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Макросы в полях модуля
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#доступность-и-задержка-по-icmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Доступность и задержка по ICMP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сервисы-по-tcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сервисы по TCP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#мониторинг-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мониторинг SNMP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Мониторинг SNMP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#snmp-за-пять-минут" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMP за пять минут
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#мастер-интерфейсов-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мастер интерфейсов SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#мастер-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мастер SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#браузер-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Браузер SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#модули-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Модули SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#менеджер-mib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Менеджер MIB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#snmp-со-стороны-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMP со стороны EndPoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#windows-без-агента-wmi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows без агента: WMI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#удалённые-команды-ssh-и-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Удалённые команды: SSH и Windows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Удалённые команды: SSH и Windows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#требования-брандмауэра-windows-для-мониторинга-без-агента" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Требования брандмауэра Windows для мониторинга без агента
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#удалённые-плагины-сервера" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Удалённые плагины сервера
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Удалённые плагины сервера">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#макросы-плагинов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Макросы плагинов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#заводские-плагины" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Заводские плагины
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#мониторинг-маршрутов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мониторинг маршрутов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#запуск-мастеров-и-проверок-с-удалённого-сервера-exec-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Запуск мастеров и проверок с удалённого сервера (Exec Server)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#справочник-типов-модулей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Справочник типов модулей
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#производительность-настройка-и-диагностика" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Производительность, настройка и диагностика
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.7-monitorizacion-de-traps-snmp/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг SNMP-ловушек
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.8-monitorizacion-de-trafico-con-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Мониторинг трафика NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.9-colecciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Коллекции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.10-politicas-de-monitorizacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Политики мониторинга
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.11-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.12-monitorizacion-de-aplicaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мониторинг приложений
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.13-monitorizacion-de-contenedores-y-orquestadores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Мониторинг контейнеров и оркестраторов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.14-monitorizacion-de-experiencia-de-usuario-ux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Мониторинг пользовательского опыта (UX)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.15-monitorizacion-entornos-cloud/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Мониторинг облачных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.16-monitorizacion-entornos-virtualizados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    16. Мониторинг виртуализированных сред
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.17-monitorizacion-iot/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    17. Мониторинг IoT
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.18-monitorizacion-de-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    18. Мониторинг API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.19-recoleccion-y-monitorizacion-de-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    19. Сбор и мониторинг логов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.20-configuracion-comun-de-los-modulos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    20. Общая конфигурация модулей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.21-configuracion-comun-de-los-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    21. Общая конфигурация агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../2.22-monitorizacion-web/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    22. Веб-мониторинг
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4">
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 03. Учёт ИТ-активов и автоматизация IT
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.1-inventario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Инвентаризация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.2-control-remoto-con-rc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Удалённое управление с помощью RC
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.3-distribucion-automatica-de-software/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматическое распространение программного обеспечения
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.4-ejecucion-remota-de-scripts-y-comandos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Удалённое выполнение скриптов и команд
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.5-parcheado-de-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Патчинг систем
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.6-gestion-de-configuracion-de-equipos-de-red-ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Управление конфигурацией сетевых устройств (NCM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.7-gestion-de-ip-ipam/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Управление IP-адресами (IPAM)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.8-paradas-planificadas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Плановые простои
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-3/3.9-integracion-de-activos-con-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Интеграция активов с ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5">
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 04. Управление пользователями и правами
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 04. Управление пользователями и правами
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.1-grupos-perfiles-y-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Группы, пользователи, профили и теги
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Внешняя аутентификация и централизованный доступ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Расширенная безопасность и видимость (advanced ACL)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Рекомендации по именованию и тегированию
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6">
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 05. Как извлечь пользу из мониторинга
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.1-dashboards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Дашборды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2">
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Отчёты
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    2. Отчёты
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2-informes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.1. Обзор отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.1-informes-dinamicos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.2. Динамические отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.2-informes-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.3. Устаревшие отчёты
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.2.3-tipos-de-item-heredados/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2.4. Типы элементов устаревших отчётов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.3-monitorizacion-de-negocio-y-servicios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Мониторинг бизнеса и сервисов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.4-consola-de-eventos-centralizada/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Централизованная консоль событий
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.5-alertas-y-notificaciones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Оповещения и уведомления
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.6-consolas-visuales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Визуальные консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.7-mapas-topologicos-de-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Топологические карты сети
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.8-gestion-de-incidencias-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Управление инцидентами / ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.9-analisis-predictivo-y-capacity-planning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Предиктивный анализ и планирование ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.11-mapas-gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Карты GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-5/5.12-aplicacion-movil/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Мобильное приложение
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7">
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 06. Масштабируемость и сложные среды
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.1-arquitecturas-distribuidas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Распределённые архитектуры
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.2-servidores-satelite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Спутниковые серверы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.3-command-center/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Command Center
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.4-distribucion-e-instalacion-automatica-de-agentes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Автоматическое распространение и установка агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.5-base-de-datos-de-historico/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. База исторических данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.6-mecanismos-de-autoprovision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Механизмы самостоятельного развёртывания
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.7-optimizacion-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Оптимизация базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.8-backup-y-restore/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Резервное копирование и восстановление
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-6/6.9-alta-disponibilidad-ha/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Высокая доступность (HA)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8">
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 07. Безопасность и мониторинг
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.1-arquitectura-de-seguridad-de-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Архитектура безопасности Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.2-siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.3-soar/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. SOAR
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.4-analisis-de-vulnerabilidades/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Анализ уязвимостей
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.5-hardening/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Hardening
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.6-fim/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. FIM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.7-monitorizacion-de-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Мониторинг безопасности
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.8-auditoria-interna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Внутренний аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Динамические интеграции IoC (MISP) и создание собственных правил
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.10-compliance-nis2-iso-27001-y-ens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Соответствие требованиям: NIS2, ISO 27001 и ENS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-7/7.11-configuracion-segura/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Безопасная конфигурация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9">
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 08. Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 08. Pandora AI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.1-introduccion-e-instalacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Введение и установка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.2-uso-del-chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Использование чата
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.3-automatizacion-de-tareas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Автоматизация задач
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.4-seguridad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Безопасность
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-8/8.5-auditoria/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Аудит
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10">
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 09. Другие расширенные возможности Pandora FMS
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.1-referencia-completa-de-configuracion-del-endpoint/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Полный справочник по конфигурации EndPoint
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Полный справочник по конфигурации консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Полный справочник по конфигурации сервера
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.4-referencia-completa-de-tentacle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Полный справочник по Tentacle (сервер и клиент)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.5-cifrado-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Шифрование базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.6-monitorizacion-de-clusters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Мониторинг кластеров
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.7-creacion-de-plugins-de-discovery/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Создание плагинов Discovery
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.8-creacion-de-plugins-locales/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Создание локальных плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.9-creacion-de-plugins-remotos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Создание удалённых плагинов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.10-creacion-de-extensiones-de-consola/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Создание расширений консоли
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.11-referencia-completa-del-cli-de-administracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Полный справочник по CLI администрирования (pandora_manage)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. Расширенное автоматическое обнаружение: IPMI и собственные задачи разведки
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.13-troubleshooting-con-pandora/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. Диагностика проблем с Pandora
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    14. Анализ объёмов и проектирование систем высокой ёмкости
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_15">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    15. Справочник команд CLI администрирования
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_10_15" id="__nav_10_15_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_15">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    15. Справочник команд CLI администрирования
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/gis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GIS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetFlow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/visual-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vulnerabilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11">
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 10. База данных
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 10. База данных
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.1-esquema-de-la-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Схема базы данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-10/10.2-referencia-de-tablas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Справочник таблиц
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12">
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 11. Технические приложения
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 11. Технические приложения
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a1-actualizacion-de-versiones-de-php/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Обновление версий PHP
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a2-glosario-de-terminos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Глоссарий терминов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Совместимость и миграция на новую архитектуру серверов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Расширение мастеров SNMP и WMI собственными компонентами
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a5-configuracion-de-fprobe-para-netflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Настройка fprobe для Netflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a6-actualizacion-de-la-lts-777-a-la-800/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Обновление с LTS 777 до 800
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a7-guia-de-la-documentacion-para-agentes-de-ia/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Руководство по документации для ИИ-агентов
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Кластер OpenSearch: безопасность, балансировка нагрузки с HAProxy и миграция данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../anexos/a11-formato-xml-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. Формат XML-файлов данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_13">
+        
+          
+          <label class="md-nav__link" for="__nav_13" id="__nav_13_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_13">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 12. Часто задаваемые вопросы (FAQ)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.1-que-es-este-faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Что это за FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.2-servidor-y-base-de-datos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Сервер и база данных
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.3-agentes-y-sistemas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Агенты и системы
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.4-consola-web-y-licencias/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Веб-консоль и лицензии
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.5-modulos-y-red/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. Модули и сеть
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.6-alertas-y-eventos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Оповещения и события
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.7-informes-logs-y-correo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    7. Отчёты, логи и почта
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.8-entornos-grandes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    8. Большие среды
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.9-automatizacion-y-plugins/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    9. Автоматизация и плагины
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-12/12.10-operaciones-masivas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. Массовые операции
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14">
+        
+          
+          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Часть 13. API v2
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Часть 13. API v2
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.1-primeros-pasos-y-autenticacion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Первые шаги и аутентификация
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.2-convenciones-de-la-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Соглашения API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.3-ejemplos-de-uso/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Примеры использования
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_4">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.4-referencia-de-endpoints/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. Справочник эндпоинтов
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_4" id="__nav_14_4_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    4. Справочник эндпоинтов
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ai-and-itsm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI and ITSM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/alerts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/bulk-operations-and-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bulk operations and data
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/dashboards-and-notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dashboards and notifications
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/policies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.4-referencia-de-endpoints/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.5-cli-de-la-api-v2-pandora-cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. CLI API v2 (pandora-cli)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14_6">
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    6. Справочник команд CLI
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_14_6" id="__nav_14_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_14_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_14_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    6. Справочник команд CLI
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix="">
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/agents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agents and modules
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ai/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pandora AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/alerts-and-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Alerts and events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/inventory-and-groups/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inventory and groups
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ITSM and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/ncm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network Configuration Manager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/notifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Notifications and e-mail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/policies-and-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Policies and collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/reports-and-consoles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports and visual consoles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/rmm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RMM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/services-and-downtimes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Services and scheduled downtimes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/siem/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SIEM
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/system/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers and system
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parte-13/13.6-referencia-de-comandos-del-cli/users-and-access/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Users and access
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+      
+        <li class="md-nav__item">
+  <a href="#удалённый-мониторинг-что-это-и-когда-его-использовать" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Удалённый мониторинг: что это и когда его использовать
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#первые-шаги-создание-сетевого-модуля" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Первые шаги: создание сетевого модуля
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Первые шаги: создание сетевого модуля">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#общие-расширенные-свойства" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Общие расширенные свойства
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#сетевые-компоненты-не-начинать-с-нуля" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сетевые компоненты: не начинать с нуля
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#макросы-в-полях-модуля" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Макросы в полях модуля
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#доступность-и-задержка-по-icmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Доступность и задержка по ICMP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#сервисы-по-tcp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Сервисы по TCP
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#мониторинг-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мониторинг SNMP
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Мониторинг SNMP">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#snmp-за-пять-минут" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMP за пять минут
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#мастер-интерфейсов-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мастер интерфейсов SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#мастер-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мастер SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#браузер-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Браузер SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#модули-snmp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Модули SNMP
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#менеджер-mib" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Менеджер MIB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#snmp-со-стороны-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SNMP со стороны EndPoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#windows-без-агента-wmi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows без агента: WMI
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#удалённые-команды-ssh-и-windows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Удалённые команды: SSH и Windows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Удалённые команды: SSH и Windows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#требования-брандмауэра-windows-для-мониторинга-без-агента" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Требования брандмауэра Windows для мониторинга без агента
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#удалённые-плагины-сервера" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Удалённые плагины сервера
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Удалённые плагины сервера">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#макросы-плагинов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Макросы плагинов
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#заводские-плагины" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Заводские плагины
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#мониторинг-маршрутов" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Мониторинг маршрутов
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#запуск-мастеров-и-проверок-с-удалённого-сервера-exec-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Запуск мастеров и проверок с удалённого сервера (Exec Server)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#справочник-типов-модулей" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Справочник типов модулей
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#производительность-настройка-и-диагностика" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Производительность, настройка и диагностика
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="мониторинг-сети">Мониторинг сети<a class="headerlink" href="#мониторинг-сети" title="Permanent link">¶</a></h1>
+<p>Удалённый мониторинг — это вторая половина ремесла: всё то, о чём
+<a href="../2.1-monitorizacion-con-endpoints/">EndPoint</a> рассказать не может, потому что
+оно не живёт внутри машины, а проверяется снаружи — маршрутизатор, коммутатор,
+принтер, ИБП, — или то, что стоит проверять снаружи, даже если у устройства есть
+собственный агент, как реальная доступность сервиса со стороны сети. В этой
+главе рассматриваются ICMP, TCP, SNMP, WMI, удалённые команды и использование
+удалённых плагинов сервера: всё то, что делает сервер Pandora FMS по другую
+сторону сети, ничего не устанавливая на целевой машине. Уведомления, которые
+устройства отправляют сами, — ловушки SNMP — имеют собственную главу:
+<a href="../2.7-monitorizacion-de-traps-snmp/">Мониторинг SNMP-ловушек</a>.</p>
+<h2 id="удалённый-мониторинг-что-это-и-когда-его-использовать">Удалённый мониторинг: что это и когда его использовать<a class="headerlink" href="#удалённый-мониторинг-что-это-и-когда-его-использовать" title="Permanent link">¶</a></h2>
+<p>Проверка устройства снаружи не требует его трогать: достаточно, чтобы оно
+отвечало на сетевой запрос — ping, TCP-соединение, запрос SNMP или WMI, команду
+по SSH — и чтобы какой-нибудь сервер Pandora FMS имел сетевую видимость до него.
+Это единственный возможный путь для устройства, которое не допускает
+собственное программное обеспечение (маршрутизатор, коммутатор, принтер, ИБП),
+и разумная альтернатива для сервера, который его допускает, когда интересно то,
+что видит сеть, а не то, что видит сама операционная система.</p>
+<p>Чтобы иметь агента, EndPoint не нужен. Логического агента можно завести прямо из
+веб-консоли, без файла конфигурации за ним, и навесить на него сетевые модули:
+именно это делает, например,
+<a href="../2.4-descubrimiento-de-redes-con-host-y-dispositivos/">Discovery</a>, когда
+сканирует сеть. Если у модуля поле целевого адреса оставлено пустым, используется
+IP-адрес самого агента; так агент без EndPoint может нести все свои модули, не
+повторяя IP в каждом из них.</p>
+<table>
+<thead>
+<tr>
+<th>Проверка</th>
+<th>Сервер, который её выполняет</th>
+<th>Токен, который её включает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICMP (доступность и задержка)</td>
+<td>Высокопроизводительный сетевой сервер, пакетами через <code>fping</code></td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#2-активация-серверов-и-число-потоков"><code>networkhpserver</code></a></td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>Высокопроизводительный сетевой сервер, пакетами через <code>pandorafsnmp</code> (v1, v2c и v3)</td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#2-активация-серверов-и-число-потоков"><code>networkhpserver</code></a></td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>Сетевой сервер</td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#2-активация-серверов-и-число-потоков"><code>networkserver</code></a></td>
+</tr>
+<tr>
+<td>Удалённые команды</td>
+<td>Сетевой сервер</td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#2-активация-серверов-и-число-потоков"><code>networkserver</code></a></td>
+</tr>
+<tr>
+<td>WMI</td>
+<td>Сетевой сервер, с клиентом <code>pandorawmic</code></td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#2-активация-серверов-и-число-потоков"><code>networkserver</code></a></td>
+</tr>
+<tr>
+<td>Удалённые плагины</td>
+<td>Сервер Heavy</td>
+<td><a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#2-активация-серверов-и-число-потоков"><code>heavyserver</code></a></td>
+</tr>
+</tbody>
+</table>
+<p>Все три активированы с завода и сами распределяют работу: при работающем
+высокопроизводительном сетевом сервере сетевой сервер оставляет ICMP и SNMP ему
+и берёт на себя остальное. Если высокопроизводительный отключён, сетевой сервер
+снова занимается ICMP (системным <code>ping</code>) и SNMP (<code>snmpget</code>, запрос за запросом).
+Подробности этого распределения — в <a href="#производительность-настройка-и-диагностика">Производительности, настройке и
+диагностике</a>.</p>
+<p>Когда сеть, которую нужно проверить, не видна ни с одного центрального сервера —
+филиал без прямого маршрута, изолированная сеть, — <a href="../../parte-6/6.2-servidores-satelite/">спутниковый
+сервер</a> делает точно ту же работу изнутри
+этой сети и доставляет данные так, как если бы он был ещё одним сервером.</p>
+<div class="admonition example">
+<p class="admonition-title">Маршрутизатор без EndPoint</p>
+<p>Заводится агент «router-core» с адресом <code>192.168.10.1</code>, ничего на нём не
+устанавливая. С этого момента к нему добавляются сетевые модули — ICMP,
+чтобы знать, отвечает ли он, SNMP, чтобы читать его интерфейсы, — точно так
+же, как к любому другому агенту.</p>
+</div>
+<h2 id="первые-шаги-создание-сетевого-модуля">Первые шаги: создание сетевого модуля<a class="headerlink" href="#первые-шаги-создание-сетевого-модуля" title="Permanent link">¶</a></h2>
+<p>Сетевой модуль создаётся из карточки агента, на вкладке <strong>Модули</strong> (Modules),
+кнопкой <strong>Создать</strong> (Create) → <strong>Создать сетевой модуль</strong> (Create network
+module). Форма сначала спрашивает тип:</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-tipos-de-modulo.png" data-desc-position="bottom"><img alt="Диалог создания модуля со списком типов: Endpoint, ICMP, TCP, SNMP, WMI, удалённое выполнение и Web" class="captura" src="../../../assets/img/parte-02/redes-tipos-de-modulo.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-formulario-icmp.png" data-desc-position="bottom"><img alt="Форма модуля ICMP с селектором сетевых компонентов, порогами и целевым IP" class="captura" src="../../../assets/img/parte-02/redes-formulario-icmp.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>Семейство</th>
+<th>Для чего служит</th>
+<th>Раздел</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICMP</td>
+<td>Доступность и сетевая задержка</td>
+<td><a href="#доступность-и-задержка-по-icmp">Доступность и задержка по ICMP</a></td>
+</tr>
+<tr>
+<td>TCP</td>
+<td>Порты и сетевые сервисы</td>
+<td><a href="#сервисы-по-tcp">Сервисы по TCP</a></td>
+</tr>
+<tr>
+<td>SNMP</td>
+<td>Устройства с SNMP-агентом (маршрутизаторы, коммутаторы, ИБП…)</td>
+<td><a href="#мониторинг-snmp">Мониторинг SNMP</a></td>
+</tr>
+<tr>
+<td>Удалённая команда</td>
+<td>Команды по SSH или через удалённый Windows</td>
+<td><a href="#удалённые-команды-ssh-и-windows">Удалённые команды: SSH и Windows</a></td>
+</tr>
+<tr>
+<td>WMI</td>
+<td>Windows-машины без EndPoint</td>
+<td><a href="#windows-без-агента-wmi">Windows без агента: WMI</a></td>
+</tr>
+<tr>
+<td>Плагин</td>
+<td>Проверки, упакованные в скрипт</td>
+<td><a href="#удалённые-плагины-сервера">Удалённые плагины сервера</a></td>
+</tr>
+</tbody>
+</table>
+<p>Полная таблица внутренних типов, с тем, что возвращает каждый из них и как
+трактуется его состояние, находится в <a href="#справочник-типов-модулей">Справочнике типов
+модулей</a>; каждый раздел этой главы ссылается на свою
+строку.</p>
+<p>Все сетевые модули делят следующие поля со своими значениями по умолчанию:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение по умолчанию</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Целевой IP (Target IP)</td>
+<td>пусто (<code>auto</code>)</td>
+<td>Если оставить пустым, используется IP агента. Допускает макросы <code>_agentname_</code> и <code>_agentalias_</code>, когда имя или псевдоним агента разрешаются в корректный IP.</td>
+</tr>
+<tr>
+<td>Порт</td>
+<td>пусто (161 в SNMP, 22 в удалённых командах по SSH)</td>
+<td>Порт назначения, когда проверке он нужен.</td>
+</tr>
+<tr>
+<td>Периодичность</td>
+<td>300 s</td>
+<td>Как часто повторяется проверка.</td>
+</tr>
+<tr>
+<td>Порог предупреждения (мин./макс.)</td>
+<td>0 / 0</td>
+<td>Диапазон, который переводит модуль в состояние предупреждения.</td>
+</tr>
+<tr>
+<td>Критический порог (мин./макс.)</td>
+<td>0 / 0</td>
+<td>Диапазон, который переводит модуль в критическое состояние.</td>
+</tr>
+<tr>
+<td>Время ожидания</td>
+<td>0 (используется серверное)</td>
+<td>Максимальное время до признания проверки неудачной.</td>
+</tr>
+<tr>
+<td>Попытки</td>
+<td>0</td>
+<td>Дополнительные попытки, прежде чем отбросить данные.</td>
+</tr>
+<tr>
+<td>Порог FF (flapping)</td>
+<td>0 (отключён)</td>
+<td>Число подряд идущих смен состояния, которое нужно увидеть, прежде чем принять их за настоящие; см. пример ниже.</td>
+</tr>
+<tr>
+<td>Инструкции для неизвестного состояния</td>
+<td>пусто</td>
+<td>Текст, который видит оператор, когда модуль попадает в неизвестное состояние.</td>
+</tr>
+<tr>
+<td>Минимум / максимум</td>
+<td>0 / 0</td>
+<td>Любые данные вне этого диапазона отбрасываются как недействительные.</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">Ping и задержка до маршрутизатора, с порогами</p>
+<p>На агенте «router-core» (<code>192.168.10.1</code>) — два сетевых модуля:</p>
+<ul>
+<li><strong>Доступен</strong> (<code>remote_icmp_proc</code>): без всякой настройки, кроме целевого
+  IP, уже годится, чтобы знать, отвечает ли маршрутизатор.</li>
+<li><strong>Задержка</strong> (<code>remote_icmp</code>): та же цель, с предупреждением начиная с
+  <code>100</code> ms и критическим состоянием начиная с <code>300</code> ms.</li>
+</ul>
+<p>Как только сетевой сервер выполняет модуль, состояние агента переходит с
+«Нет данных» на нормальное и в его представлении появляется первое
+значение; это и есть признак того, что модуль настроен правильно.</p>
+</div>
+<h3 id="общие-расширенные-свойства">Общие расширенные свойства<a class="headerlink" href="#общие-расширенные-свойства" title="Permanent link">¶</a></h3>
+<p>Эти вкладки редактора появляются у всех сетевых модулей, независимо от типа.
+Полная форма, с порогами, неизвестным состоянием, интервалами и данными,
+описана в <a href="../2.20-configuracion-comun-de-los-modulos/">2.20, Общая конфигурация модулей</a>:</p>
+<ul>
+<li><strong>Пользовательский ID</strong> (Custom ID, вкладка <em>Категоризация</em>): свободный
+  идентификатор для связи модуля с внешней системой, например с CMDB.</li>
+<li><strong>Постобработка</strong> (Post process, вкладка <em>Данные</em>): умножает полученные
+  данные на указанный коэффициент перед сохранением. Служит, например, чтобы
+  перевести байты в биты: модуль, который читает байты в секунду с
+  постобработкой <code>8</code>, сохраняет данные уже в битах в секунду.</li>
+<li><strong>Экспорт</strong> (Export target, вкладка <em>Данные</em>): отправляет данные ещё и на
+  сервер экспорта.</li>
+<li><strong>Категория</strong> (Category, вкладка <em>Категоризация</em>): группировка, которую
+  использует Command Center.</li>
+<li><strong>Cron</strong> (вкладка <em>Интервалы</em>): если включить <strong>Cron из</strong> (Cron from), модуль
+  перестаёт выполняться по интервалу и выполняется только тогда, когда текущие
+  дата и время совпадают с настроенным выражением.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">Выполнять модуль только ночью</p>
+<p>Модуль с <strong>Cron из</strong>, настроенным на <code>0 2 * * *</code>, выполняется один раз в
+сутки, в два часа ночи, вместо каждых 300 секунд.</p>
+</div>
+<p><strong>Порог FF</strong> (от <em>flapping</em>, «мигание») не даёт оповещению сработать из-за
+единичной смены состояния: он требует увидеть одно и то же число подряд идущих
+смен состояния, прежде чем признать их настоящими.</p>
+<div class="admonition example">
+<p class="admonition-title">Не дать ложному скачку из-за flapping сработать</p>
+<p>Нестабильный канал WAN несколько раз за пару минут переходит из нормального
+состояния в критическое и обратно. С порогом FF <code>3</code> модуль не меняет
+состояние — и не запускает оповещения, — пока не увидит три подряд идущих
+показания одного знака; мигание перестаёт создавать шум.</p>
+</div>
+<h3 id="сетевые-компоненты-не-начинать-с-нуля">Сетевые компоненты: не начинать с нуля<a class="headerlink" href="#сетевые-компоненты-не-начинать-с-нуля" title="Permanent link">¶</a></h3>
+<p><strong>Сетевой компонент</strong> — это заранее изготовленный модуль: та же конфигурация
+сетевого модуля, сохранённая как шаблон, чтобы не заполнять её каждый раз. В
+редакторе нового модуля поле <strong>Использование сетевого компонента</strong> (Using
+network component) позволяет выбрать один из них вместо того, чтобы заполнять
+форму вручную; ручной вариант (<code>--Ручная настройка--</code>) остаётся доступен, чтобы
+не использовать никакой.</p>
+<p>Установка приносит компоненты, сгруппированные по производителю и технологии:
+MIB Cisco, системы UNIX, Microsoft Windows, WMI, базы данных, — и так с
+остальными группами, включёнными с завода.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-componente-de-red.png" data-desc-position="bottom"><img alt="Форма модуля ICMP, заполненная сетевым компонентом Host Alive из группы Network Management" class="captura" src="../../../assets/img/parte-02/redes-componente-de-red.png"></a></p>
+<div class="admonition example">
+<p class="admonition-title">Применить Host Alive и Host Latency из компонентов</p>
+<p>При создании нового модуля выбор компонента <strong>Host Alive</strong> (группа
+<em>Network Management</em>) заводит тот же булев модуль ICMP, который был бы
+настроен вручную; <strong>Host Latency</strong> из той же группы делает то же самое с
+задержкой. Это самый быстрый способ оставить агент без EndPoint с
+минимальным покрытием. Более того, в самой форме высокого уровня агента
+есть флажок, отмеченный по умолчанию, который создаёт эти два модуля (Host
+Alive и Host Latency) автоматически, как только агент заведён, не заходя в
+редактор модулей.</p>
+</div>
+<p><strong>Создать свой компонент.</strong> Компоненты управляются в разделе <strong>Управление →
+Настройки → Шаблоны → Удалённые компоненты</strong> («Удалённое управление
+компонентами»). Список показывает имя, сервер, который его выполняет, тип
+модуля, описание и группу каждого компонента, и его можно фильтровать по группе
+и по тексту.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-componentes-remotos.png" data-desc-position="bottom"><img alt="Список управления удалёнными компонентами с именем, сервером, типом, описанием и группой каждого компонента" class="captura" src="../../../assets/img/parte-02/redes-componentes-remotos.png"></a></p>
+<p>Есть два пути получить собственный: <strong>скопировать</strong> существующий и адаптировать
+его, что обычно быстрее всего, потому что он уже настроен, или выбрать тип
+модуля в селекторе в нижней части списка и нажать <strong>Создать</strong>. Для компонентов
+OID есть третий: кнопка «Создать сетевые компоненты» в подробностях OID в
+<a href="#браузер-snmp">браузере SNMP</a>.</p>
+<p>Форма — это форма сетевого модуля: имя, тип, пороги и вкладки информации, данных,
+категоризации и макросов, — плюс поле <strong>Группа</strong>, которое решает, в какой ветви
+селектора «Использование сетевого компонента» появится компонент. Целевого IP у
+неё нет: он задаётся в каждом агенте при применении компонента.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-componente-remoto-formulario.png" data-desc-position="bottom"><img alt="Форма создания удалённого компонента типа ICMP с полем Группа и вкладками Basic, Information, Thresholds, Data, Categorization и Macros" class="captura" src="../../../assets/img/parte-02/redes-componente-remoto-formulario.png"></a></p>
+<p>Заводские компоненты, помеченные как внутренние, например <strong>Host Alive</strong> и <strong>Host
+Latency</strong>, нельзя ни редактировать, ни удалять; их можно только копировать. После
+создания компонент можно применить к любому агенту, включить в <a href="../2.10-politicas-de-monitorizacion/">политику
+мониторинга</a> или позволить
+<a href="../2.4-descubrimiento-de-redes-con-host-y-dispositivos/">Discovery</a> применить его
+массово во время сканирования.</p>
+<h3 id="макросы-в-полях-модуля">Макросы в полях модуля<a class="headerlink" href="#макросы-в-полях-модуля" title="Permanent link">¶</a></h3>
+<p>Некоторые поля удалённых модулей допускают макросы, которые сервер подставляет
+данными агента при каждом выполнении модуля. Так не приходится вписывать одни и
+те же данные вручную в каждого агента, и именно это позволяет сетевому компоненту
+или модулю политики работать одинаково для агентов с разными данными. Типичный
+случай — сообщество SNMP: если у каждого устройства своё, оно хранится в
+пользовательском поле агента, а модуль использует макрос вместо сообщества.</p>
+<p>Поля, которые допускают макросы, — следующие:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Модули</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Целевой IP</td>
+<td>ICMP, TCP и SNMP</td>
+</tr>
+<tr>
+<td>Сообщество SNMP</td>
+<td>SNMP v1 и v2c</td>
+</tr>
+<tr>
+<td>Пользователь, пароль аутентификации и пароль конфиденциальности</td>
+<td>SNMP v3</td>
+</tr>
+<tr>
+<td>Пользователь и пароль</td>
+<td>WMI и удалённая инвентаризация по WMI</td>
+</tr>
+</tbody>
+</table>
+<p>В этих полях можно использовать следующие макросы:</p>
+<table>
+<thead>
+<tr>
+<th>Макрос</th>
+<th>Заменяется на</th>
+<th>Где</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_agentcustomfield_N_</code></td>
+<td>Значение пользовательского поля агента, идентификатор которого равен N</td>
+<td>Все поля предыдущей таблицы</td>
+</tr>
+<tr>
+<td><code>_addressn_N_</code></td>
+<td>IP-адрес агента с номером N, с упорядоченными адресами</td>
+<td>Все поля предыдущей таблицы</td>
+</tr>
+<tr>
+<td><code>_agent_</code>, <code>_agentalias_</code></td>
+<td>Псевдоним агента</td>
+<td>Целевой IP</td>
+</tr>
+<tr>
+<td><code>_agentname_</code></td>
+<td>Имя агента</td>
+<td>Целевой IP</td>
+</tr>
+</tbody>
+</table>
+<p>Макрос подставляется только в том случае, если значение поля <strong>начинается с
+него</strong>: значение вроде <code>_agentcustomfield_3_</code> работает;
+<code>comunidad_agentcustomfield_3_</code> отправляется как есть. Пользовательские поля
+создаются в разделе <strong>Управление → Ресурсы → Пользовательские поля</strong>.
+Идентификатор, который появляется в этом списке, и есть N макроса. Значение
+заполняется в каждом агенте. Типы полей, то, как их объявляет EndPoint, и
+предосторожности с паролями описаны в <a href="../2.21-configuracion-comun-de-los-agentes/#пользовательские-поля-агента">2.21, Пользовательские поля
+агента</a>.</p>
+<div class="admonition example">
+<p class="admonition-title">Своё сообщество SNMP у каждого устройства</p>
+<p>Создаётся пользовательское поле «Сообщество SNMP», которое получает
+идентификатор <code>4</code>, и заполняется в каждом агенте его сообществом
+(<code>sw-core-ro</code>, <code>sw-planta2-ro</code>…). Сетевой компонент SNMP с <strong>Сообществом
+SNMP</strong> <code>_agentcustomfield_4_</code> применяется затем ко всем коммутаторам, прямо
+или через политику: каждый модуль опрашивает с сообществом собственного
+агента.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Следить за вторым IP устройства</p>
+<p>На сервере с двумя интерфейсами, заведёнными в агенте, модуль ICMP с
+<strong>целевым IP</strong> <code>_addressn_2_</code> проверяет второй адрес. Порядок — это порядок
+упорядоченных адресов, а не порядок, в котором их добавляли.</p>
+</div>
+<p>У удалённых плагинов свой, более широкий набор макросов; они описаны в
+<a href="#макросы-плагинов">Макросах плагинов</a>.</p>
+<h2 id="доступность-и-задержка-по-icmp">Доступность и задержка по ICMP<a class="headerlink" href="#доступность-и-задержка-по-icmp" title="Permanent link">¶</a></h2>
+<p>ICMP — самая базовая проверка, и типов у неё два: <strong>Доступен</strong>
+(<code>remote_icmp_proc</code>), который возвращает, отвечает ли IP или нет, и <strong>Задержка</strong>
+(<code>remote_icmp</code>), который возвращает время отклика в миллисекундах (см.
+<a href="#справочник-типов-модулей">Справочник типов модулей</a>). Высокопроизводительный
+сетевой сервер измеряет через <code>fping</code>, объединяя в один вызов все ожидающие
+цели (если он отключён, это делает сетевой сервер системным <code>ping</code>): он
+отправляет столько пакетов на попытку и делает столько повторов, сколько
+указывают токены
+<a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#3-сеть-snmp-и-wmi"><code>icmp_packets</code></a>
+и
+<a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#3-сеть-snmp-и-wmi"><code>icmp_checks</code></a>,
+со временем ожидания
+<a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#3-сеть-snmp-и-wmi"><code>network_timeout</code></a>.
+Если ответа в этих пределах нет, модуль доступности ставит критическое
+состояние, а модуль задержки остаётся без данных.</p>
+<div class="admonition example">
+<p class="admonition-title">Доступность принтера</p>
+<p>Модуль <strong>Доступен</strong> на <code>192.168.10.50</code>: без всякой настройки, кроме целевого
+IP, он предупреждает, как только принтер перестаёт отвечать на ping, без
+необходимости что-либо на него устанавливать.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Задержка канала WAN</p>
+<p>Модуль <strong>Задержка</strong> на IP удалённого маршрутизатора, с предупреждением на
+<code>100</code> ms и критическим состоянием на <code>300</code> ms: канал, который начинает
+деградировать, видно заранее, до того как он упадёт полностью.</p>
+</div>
+<p>Для чего-то более тонкого, чем задержка, — например, процент потерянных
+пакетов вместо только времени туда и обратно — есть плагин потери пакетов,
+который идёт в установке (см. <a href="#удалённые-плагины-сервера">Удалённые плагины
+сервера</a>).</p>
+<h2 id="сервисы-по-tcp">Сервисы по TCP<a class="headerlink" href="#сервисы-по-tcp" title="Permanent link">¶</a></h2>
+<p>TCP проверяет сервис по его порту, с четырьмя типами: <strong>открытый порт</strong>
+(<code>remote_tcp_proc</code>, булев), <strong>числовой</strong> (<code>remote_tcp</code>), <strong>текст</strong>
+(<code>remote_tcp_string</code>) и <strong>инкрементальный</strong> (<code>remote_tcp_inc</code>); что возвращает
+каждый из них, — в <a href="#справочник-типов-модулей">Справочнике типов модулей</a>.
+Работу делают два поля:</p>
+<ul>
+<li><strong>Отправка TCP</strong> (TCP Send): то, что отправляется на порт. Несколько шагов
+  одного диалога разделяются <code>|</code>; последовательность <code>^M</code> заменяется настоящим
+  возвратом каретки.</li>
+<li><strong>Приём TCP</strong> (TCP Receive): то, что ожидается в ответ, сравнивается
+  <strong>без учёта регистра</strong>. Обязательно для типов текст и инкрементальный; для
+  типа открытый порт — только если заполнено.</li>
+</ul>
+<div class="admonition example">
+<p class="admonition-title">Открытый порт</p>
+<p>Модуль типа <strong>открытый порт</strong> на порте <code>443</code>, без <strong>отправки TCP</strong> и без
+<strong>приёма TCP</strong>: достаточно, чтобы порт принял соединение, и модуль отмечает
+нормальное состояние.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Заголовок веб-сервера</p>
+<p><strong>Отправка TCP</strong>: <code>GET / HTTP/1.0^M^M</code>. <strong>Приём TCP</strong>: <code>200 OK</code>. Модуль
+переходит в нормальное состояние, как только ответ содержит эту строку, вне
+зависимости от того, возвращает ли сервер её в верхнем или нижнем регистре.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Трёхшаговый диалог SMTP</p>
+<p><strong>Отправка TCP</strong>: <code>HELO midominio.com^M|MAIL FROM: &lt;a@midominio.com&gt;^M|RCPT TO: &lt;b@destino.com&gt;^M</code>.
+<strong>Приём TCP</strong>: <code>250|250|250</code>. Каждый шаг отправляется и проверяется, прежде
+чем перейти к следующему.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Баннер SSH</p>
+<p>Порт <code>22</code>, без <strong>отправки TCP</strong>, и <strong>приём TCP</strong> с текстом <code>SSH-2.0</code>, чтобы
+подтвердить версию протокола, которую сервер объявляет при подключении.</p>
+</div>
+<p>Повторы и время ожидания настраиваются, как в любом сетевом модуле, со
+значениями сервера по умолчанию в <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#3-сеть-snmp-и-wmi"><code>tcp_checks</code> и
+<code>tcp_timeout</code></a>.</p>
+<h2 id="мониторинг-snmp">Мониторинг SNMP<a class="headerlink" href="#мониторинг-snmp" title="Permanent link">¶</a></h2>
+<h3 id="snmp-за-пять-минут">SNMP за пять минут<a class="headerlink" href="#snmp-за-пять-минут" title="Permanent link">¶</a></h3>
+<p>Чтобы мониторить устройство по SNMP, нужно, чтобы у него был включён
+SNMP-агент и чтобы Pandora FMS знала, как с ним говорить: какая версия
+протокола (v1, v2c с сообществом на чтение; v3 с пользователем, аутентификацией
+и конфиденциальностью) и какой OID читать. <strong>OID</strong> (<em>Object IDentifier</em>) — это
+адрес конкретного данного внутри устройства — температура, CPU, состояние
+интерфейса; его можно записать в числовой форме (<code>.1.3.6.1.2.1.1.5.0</code>) или, если
+на сервере загружена <strong>MIB</strong>, которая его описывает, в текстовой форме
+(<code>sysName.0</code>). Каждый мониторящийся OID — это отдельный сетевой модуль.</p>
+<table>
+<thead>
+<tr>
+<th>OID</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.1.3.6.1.2.1.1.3.0</code> (<code>sysUpTime</code>)</td>
+<td>Время, которое устройство уже включено</td>
+</tr>
+<tr>
+<td><code>.1.3.6.1.2.1.1.5.0</code> (<code>sysName</code>)</td>
+<td>Настроенное имя устройства</td>
+</tr>
+<tr>
+<td><code>.1.3.6.1.2.1.2.2.1.8</code> (<code>ifOperStatus</code>)</td>
+<td>Операционное состояние интерфейса</td>
+</tr>
+<tr>
+<td><code>.1.3.6.1.2.1.2.2.1.10</code> (<code>ifInOctets</code>)</td>
+<td>Входящие байты по интерфейсу (32-битный счётчик)</td>
+</tr>
+<tr>
+<td><code>.1.3.6.1.2.1.31.1.1.1.6</code> (<code>ifHCInOctets</code>)</td>
+<td>То же в 64-битной версии для быстрых каналов</td>
+</tr>
+</tbody>
+</table>
+<p>Когда OID задан текстом, сервер переводит его в числовой с теми MIB, которые у
+него загружены (см. <a href="#менеджер-mib">Менеджер MIB</a>); без подходящей MIB браузер и
+модули могут работать только с числом.</p>
+<p>Рекомендуемый способ завести модули SNMP — один из двух мастеров в карточке
+агента: они сами исследуют устройство по SNMP и предлагают уже настроенные
+модули, без ручного поиска ни одного OID. Создавать модули SNMP по одному,
+ниже в этом разделе, остаётся для случаев, которые мастер не покрывает: OID,
+которого нет ни в одном шаблоне, собственная MIB производителя или тонкая
+настройка уже созданного модуля.</p>
+<h3 id="мастер-интерфейсов-snmp">Мастер интерфейсов SNMP<a class="headerlink" href="#мастер-интерфейсов-snmp" title="Permanent link">¶</a></h3>
+<p>В карточке агента, вкладка <strong>Мастер интерфейсов SNMP</strong>. Это кратчайший путь для
+коммутаторов и маршрутизаторов: вместо того чтобы создавать модуль на каждый
+интерфейс и каждую величину вручную, он обходит ветвь <code>IF-MIB::interfaces</code>
+устройства и предлагает все модули разом.</p>
+<p>Первый шаг запрашивает соединение SNMP — ту же форму, которую использует мастер
+SNMP из следующего раздела:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение по умолчанию</th>
+<th>Что делает</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Целевой IP</td>
+<td>пусто</td>
+<td>Адрес устройства, которое нужно исследовать. Это свободное текстовое поле: <strong>не допускает макросы агента</strong> <code>_agentname_</code> и <code>_agentalias_</code>, нужно вписать настоящий IP, даже если у агента уже есть связанный.</td>
+</tr>
+<tr>
+<td>Порт</td>
+<td><code>161</code></td>
+<td>Порт SNMP устройства.</td>
+</tr>
+<tr>
+<td>Сервер для выполнения команды</td>
+<td>Локальная консоль</td>
+<td>Какой сервер Pandora FMS делает настоящий запрос SNMP. Менять его нужно только тогда, когда у консоли нет прямого маршрута до устройства: см. <a href="#запуск-мастеров-и-проверок-с-удалённого-сервера-exec-server">Запуск мастеров и проверок с удалённого сервера (Exec Server)</a>.</td>
+</tr>
+<tr>
+<td>Импортировать из хранилища учётных данных</td>
+<td>—</td>
+<td>Если есть какой-либо набор SNMP, сохранённый в <a href="../2.2-gestor-de-credenciales/">менеджере учётных данных</a>, видимом пользователю, он появляется здесь; при его выборе остальные поля заполняются сами.</td>
+</tr>
+<tr>
+<td>Версия SNMP</td>
+<td><code>2c</code></td>
+<td><code>1</code>, <code>2c</code> или <code>3</code>. При выборе <code>3</code> появляется форма аутентификации ниже.</td>
+</tr>
+<tr>
+<td>Сообщество SNMP</td>
+<td><code>public</code></td>
+<td>Сообщество на чтение, для v1 и v2c.</td>
+</tr>
+</tbody>
+</table>
+<p>С версией <code>3</code> форма добавляет обычные поля SNMPv3: уровень безопасности (без
+аутентификации и конфиденциальности, с аутентификацией без конфиденциальности
+или с обеими), пользователь, метод и пароль аутентификации (MD5, SHA, SHA256
+или SHA512) и метод и пароль конфиденциальности (DES, AES, AES192 или AES256) —
+те же, что в <a href="#модули-snmp">Модулях SNMP</a>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-snmp-interfaces-conexion.png" data-desc-position="bottom"><img alt="Первый шаг мастера интерфейсов SNMP: целевой IP, порт, сервер, версия и сообщество" class="captura" src="../../../assets/img/parte-02/redes-snmp-interfaces-conexion.png"></a></p>
+<p>Закончив запрос, мастер один раз решает, для всего устройства, работает он со
+счётчиками трафика в 32 или в 64 бита: если устройство отвечает на ветвь
+высокопроизводительных счётчиков (рассчитанную на быстрые каналы), используется
+она для всех его интерфейсов; если нет, остаются классические 32-битные
+счётчики. Результат показывается как сворачиваемый блок на интерфейс, с
+переключателем, который включает или исключает его целиком; включёнными сразу
+приходят только интерфейсы, которые активны операционно и административно,
+чтобы не наполнять агент мёртвыми модулями по портам без ничего
+подключённого. Над блоками есть строка фильтра со свободным поиском по имени или
+описанию интерфейса, два переключателя, чтобы оставить только активные
+операционно или административно, и переключатель, чтобы выбрать сразу все
+интерфейсы, проходящие фильтр. Внутри каждого блока ещё один переключатель
+отмечает или снимает все его модули разом, а каждый модуль можно включить или
+отключить по отдельности и получить уже отредактированные пороги предупреждения
+и критического состояния, прежде чем что-либо создавать. Особый блок в начале
+списка применяет один и тот же набор модулей ко всем выбранным интерфейсам
+сразу, не повторяя выбор интерфейс за интерфейсом.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-snmp-interfaces-modulos.png" data-desc-position="bottom"><img alt="Таблица модулей, которые мастер интерфейсов SNMP предлагает для всех выбранных интерфейсов" class="captura" src="../../../assets/img/parte-02/redes-snmp-interfaces-modulos.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-snmp-interfaces-seleccion.png" data-desc-position="bottom"><img alt="Фильтры и блоки по интерфейсам мастера: три активных интерфейса отмечены и один упавший без отметки" class="captura" src="../../../assets/img/parte-02/redes-snmp-interfaces-seleccion.png"></a></p>
+<p>Для каждого интерфейса, который остаётся отмеченным, мастер предлагает:</p>
+<table>
+<thead>
+<tr>
+<th>Модуль</th>
+<th>Что измеряет</th>
+<th>Порог</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Операционное состояние</td>
+<td>Активен интерфейс, упал, в тестировании…</td>
+<td>Зависит от <strong>административного состояния</strong> интерфейса: если он административно активен, критический порог ждёт, что активен и операционно (предупреждает или падает, если нет); если административно выключен, порог инвертируется, чтобы не предупреждать об ожидаемом; если в тестировании, используется третий набор диапазонов.</td>
+</tr>
+<tr>
+<td>Входящие / исходящие байты</td>
+<td>Трафик в байтах в секунду</td>
+<td>Инкрементальный, без порога по умолчанию</td>
+</tr>
+<tr>
+<td>Входящие / исходящие пакеты unicast</td>
+<td>Пакеты в секунду</td>
+<td>Инкрементальный, без порога по умолчанию</td>
+</tr>
+<tr>
+<td>Входящие / исходящие пакеты multicast и broadcast (только с 64-битными счётчиками)</td>
+<td>Пакеты в секунду</td>
+<td>Инкрементальный, без порога по умолчанию</td>
+</tr>
+<tr>
+<td>Ошибки CRC</td>
+<td>Кадры, отброшенные из-за ошибки кадра</td>
+<td>Инкрементальный, без порога по умолчанию</td>
+</tr>
+<tr>
+<td>Пропускная способность, использование на входе, использование на выходе</td>
+<td>Процент используемой ёмкости канала, рассчитанный по трафику и скорости интерфейса</td>
+<td>Агрегированный модуль пропускной способности идёт с <code>85</code> % критическим порогом по умолчанию; модули использования на входе и на выходе по отдельности — без порога</td>
+</tr>
+</tbody>
+</table>
+<p>Три модуля процента использования не читают OID напрямую: их вычисляет
+внутренний плагин по трафику и номинальной скорости интерфейса, поэтому в
+агенте они считаются модулями типа плагин, хотя мастер показывает их наравне с
+остальными. На устройствах Cisco, распознанных по их PEN, мастер добавляет
+кроме того модуль несоответствия дуплекса на интерфейс, когда устройство
+отдаёт это данное.</p>
+<p>Какие модули из этой таблицы приходят уже отмеченными по умолчанию, если ничего
+не трогать, решается в <strong>Настройки → Настройки системы → Производительность</strong>,
+вкладка <strong>Мастер интерфейсов</strong> (см. <a href="../../parte-9/9.2-referencia-completa-de-configuracion-de-la-consola/#3-производительность">9.2 · Полная справка по конфигурации
+консоли</a>):
+это переключатель на модуль, действительный для всех агентов.</p>
+<p>Перед созданием мастер просматривает список и отмечает серым, с
+предупреждением, модули, которые уже есть в агенте (или в политике, если
+редактируется она) с тем же именем; это не мешает продолжить, но
+предупреждает, чтобы не дублировать неосознанно. Созданные модули потом ведут
+себя как любой модуль SNMP: их редактируют, меняют им порог или добавляют
+оповещение точно так же, как сделанному вручную.</p>
+<p><strong>Где их видно потом.</strong> В представлении агента появляется вкладка <strong>Интерфейсы
+(SNMP)</strong>, со строкой на интерфейс: его состояние, доступ к его графику, IP, MAC
+и последний контакт. Консоль не опрашивает устройство заново, чтобы её
+построить: она выводит интерфейсы из <strong>имени</strong> модулей (<code>&lt;интерфейс&gt;_if…</code> или
+<code>if…_&lt;интерфейс&gt;</code>, как их создаёт этот мастер) и берёт IP и MAC из их описания;
+отсюда <code>--</code> в столбце IP, когда в описании его нет. Модуль SNMP, сделанный
+вручную с тем же шаблоном имени, входит в список так же.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-agente-interfaces.png" data-desc-position="bottom"><img alt="Вкладка «Интерфейсы (SNMP)» представления агента со строкой на интерфейс: состояние, график, IP, MAC и последний контакт" class="captura" src="../../../assets/img/parte-02/redes-agente-interfaces.png"></a></p>
+<div class="admonition example">
+<p class="admonition-title">Коммутатор на 24 порта: только активные интерфейсы и их трафик</p>
+<p>Целевой IP <code>192.168.10.2</code>, версия <code>2c</code>, сообщество <code>public</code>. После обхода
+SNMP оставляются отмеченными только интерфейсы с активным операционным
+состоянием (фильтр <strong>OperStatus UP</strong> помогает проверить это одним взглядом)
+и из предложенных для каждого модулей — только <strong>Операционное состояние</strong> и
+входящие и исходящие байты: доступность и трафик каждого используемого
+порта, без ошибок и пакетов, за которыми на коммутаторе доступа следить
+почти никогда не нужно.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Маршрутизатор с SNMPv3 из хранилища учётных данных</p>
+<p>В качестве целевого IP — IP маршрутизатора, версия <code>3</code>. Вместо того чтобы
+вписывать пользователя и пароли вручную, выбирается набор, уже сохранённый
+в менеджере учётных данных, с уровнем безопасности <code>authPriv</code>,
+аутентификацией <code>SHA</code> и конфиденциальностью <code>AES</code>: мастер сам заполняет
+остальную часть формы и делает исследование с этими учётными данными.</p>
+</div>
+<h3 id="мастер-snmp">Мастер SNMP<a class="headerlink" href="#мастер-snmp" title="Permanent link">¶</a></h3>
+<p>В карточке агента, вкладка <strong>Мастер SNMP</strong>. В отличие от предыдущего, этот
+мастер мониторит устройство в целом, а не только его интерфейсы, и делит ту же
+форму соединения из предыдущего раздела (целевой IP без макросов агента, порт,
+сервер для выполнения команды, импорт из хранилища учётных данных, версия и
+сообщество или учётные данные v3).</p>
+<p>С установленным соединением мастер определяет производителя устройства по его
+<strong>PEN</strong> (<em>Private Enterprise Number</em>, идентификатор, который каждый
+производитель регистрирует в IANA внутри ветви идентификации устройства). Если
+PEN не зарегистрирован в Pandora FMS, мастер это сообщает и ничего не
+предлагает: нужно <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/#регистрация-производителя-pen">его завести</a>
+или, если это не интересно, создать модули вручную из раздела <a href="#модули-snmp">Модули
+SNMP</a>. Если он его распознаёт, предлагает библиотеку уже
+подготовленных модулей для этого производителя — плюс те, что годятся для
+любого устройства, — сгруппированные в блоки по тому, что они измеряют: CPU,
+память, диски, хранилище, — и так с остальными. Каждый блок включается или
+отключается разом своим переключателем, а каждый модуль внутри блока можно
+отметить или снять отдельно, с его порогами предупреждения и критического
+состояния, уже редактируемыми, прежде чем что-либо создавать; индикатор рядом с
+каждым блоком сообщает, сколько из его модулей выбрано.</p>
+<p>Этот мастер создаёт два класса модулей:</p>
+<ul>
+<li><strong>С фиксированным OID</strong>: читают напрямую OID из MIB производителя — CPU,
+  память, датчики… — так же, как модуль SNMP, созданный вручную.</li>
+<li><strong>Вычисляемые плагином</strong>: для данных, которые не выходят из одного OID —
+  процент занятого диска, свободная память в процентах… — мастер опирается на
+  удалённый плагин с именем <code>snmp_remote.pl</code>. Если этот плагин не
+  зарегистрирован в установке (см. <a href="#удалённые-плагины-сервера">Удалённые плагины
+  сервера</a>), эти модули остаются отключёнными в
+  мастере, хотя производитель распознан.</li>
+</ul>
+<p>Как и в мастере интерфейсов, перед созданием серым отмечаются модули, которые
+уже есть в агенте или повторяются с тем же именем внутри самого выбора, без
+того чтобы это мешало продолжить.</p>
+<p>Каталог производителей и компонентов, который использует этот мастер, не
+закрыт: его можно расширить новыми производителями и собственными
+компонентами, с фиксированным или динамическим OID, читаемыми напрямую или
+вычисляемыми плагином, — см. <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/">Расширение мастеров SNMP и WMI собственными
+компонентами</a>.</p>
+<div class="admonition example">
+<p class="admonition-title">Сервер Linux с net-snmp</p>
+<p>На сервере с установленным агентом <code>net-snmp</code> мастер распознаёт PEN
+Net-SNMP/UCD и предлагает модули CPU, памяти и места на диске, готовые к
+тому, чтобы их отметить и создать, без ручного поиска ни одного OID.</p>
+</div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-snmp-asistente-bloques.png" data-desc-position="bottom"><img alt="Мастер SNMP, группирующий обнаруженные модули в блоки: CPU, память, диски, хранилище, температура и процессы" class="captura" src="../../../assets/img/parte-02/redes-snmp-asistente-bloques.png"></a></p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-snmp-asistente-cpu.png" data-desc-position="bottom"><img alt="Развёрнутый блок CPU мастера SNMP с текущим значением каждого модуля и его порогами" class="captura" src="../../../assets/img/parte-02/redes-snmp-asistente-cpu.png"></a></p>
+<div class="admonition example">
+<p class="admonition-title">Сервер Windows со службой SNMP</p>
+<p>На сервере Windows с включённой службой SNMP и настроенным сообществом на
+чтение повторяется то же соединение (версия <code>2c</code>, сообщество устройства):
+если мастер распознаёт PEN, который объявляет служба, он предлагает так же,
+как в Linux, блоки уже подготовленных модулей; если не распознаёт,
+предупреждает, что PEN не зарегистрирован, и тогда устройство
+документируется через <a href="#модули-snmp">Модули SNMP</a> или заводится вручную.</p>
+</div>
+<h3 id="браузер-snmp">Браузер SNMP<a class="headerlink" href="#браузер-snmp" title="Permanent link">¶</a></h3>
+<p>Для случая, когда неизвестно, какой OID нужен: <strong>Браузер SNMP</strong> (SNMP Browser)
+обходит всё дерево устройства или только конкретную ветвь, если хочется
+сократить исследование, и позволяет искать текстовую строку с подсветкой
+совпадений. Над любым найденным OID есть прямые действия: создать сетевой
+компонент, модуль агента или модуль политики, не выходя из браузера.</p>
+<div class="admonition example">
+<p class="admonition-title">Поиск температуры коммутатора</p>
+<p>В уже исследованном дереве коммутатора ищется «temperature», находится OID,
+соответствующий датчику, и модуль агента создаётся прямо из результата,
+кнопкой <strong>Создать модуль агента</strong>.</p>
+</div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-snmp-navegador-detalle.png" data-desc-position="bottom"><img alt="Браузер SNMP с подробностями OID: значение, тип, описание и действия по созданию сетевого компонента или модуля агента" class="captura" src="../../../assets/img/parte-02/redes-snmp-navegador-detalle.png"></a></p>
+<h3 id="модули-snmp">Модули SNMP<a class="headerlink" href="#модули-snmp" title="Permanent link">¶</a></h3>
+<p>Для того, что не покрывает ни один мастер: единичный OID без шаблона,
+собственная MIB производителя или тонкая настройка уже созданного модуля.
+Четыре типа: <strong>числовой</strong> (<code>remote_snmp</code>), <strong>состояние</strong> (<code>remote_snmp_proc</code>),
+<strong>текст</strong> (<code>remote_snmp_string</code>) и <strong>инкрементальный</strong> (<code>remote_snmp_inc</code>, для
+счётчиков: см. <a href="#справочник-типов-модулей">Справочник типов
+модулей</a>). Собственные поля, со значениями по
+умолчанию:</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-formulario-snmp.png" data-desc-position="bottom"><img alt="Форма модуля SNMP с целевым IP, портом, OID, версией и сообществом" class="captura" src="../../../assets/img/parte-02/redes-formulario-snmp.png"></a></p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Значение по умолчанию</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Порт</td>
+<td><code>161</code></td>
+</tr>
+<tr>
+<td>OID</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Версия</td>
+<td><code>2c</code></td>
+</tr>
+<tr>
+<td>Сообщество (v1/v2c)</td>
+<td>пусто; <code>public</code> в мастерах</td>
+</tr>
+<tr>
+<td>Уровень безопасности (v3)</td>
+<td><code>noAuthNoPriv</code></td>
+</tr>
+<tr>
+<td>Пользователь (v3)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Метод аутентификации (v3)</td>
+<td>MD5, SHA, SHA256 или SHA512; <code>MD5</code> по умолчанию (консоль требует минимум 8 символов в пароле)</td>
+</tr>
+<tr>
+<td>Метод конфиденциальности (v3)</td>
+<td>DES, AES, AES192 или AES256; <code>DES</code> по умолчанию</td>
+</tr>
+</tbody>
+</table>
+<p>Поле <strong>Учётные данные</strong> позволяет выбрать набор, сохранённый в <a href="../2.2-gestor-de-credenciales/">менеджере
+учётных данных</a>, вместо того чтобы вписывать
+сообщество или пользователя вручную. Рядом с полем OID кнопка <strong>Обзор SNMP</strong>
+(SNMP browse) открывает тот же браузер из предыдущего раздела, не выходя из
+редактора модуля.</p>
+<div class="admonition example">
+<p class="admonition-title">Uptime по v2c</p>
+<p>OID <code>.1.3.6.1.2.1.1.3.0</code>, версия <code>2c</code>, сообщество <code>public</code>: числовой модуль
+со временем работы устройства, в сотых секунды.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">CPU устройства с OID производителя</p>
+<p>Коммутатор отдаёт свою нагрузку CPU в собственном OID, вне MIB-II
+(например, <code>.1.3.6.1.4.1.9.9.109.1.1.1.1.7.1</code> на устройствах Cisco).
+Числовой модуль с этим OID, версия <code>2c</code> и сообщество устройства.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Модуль v3 authPriv с SHA и AES</p>
+<p>Версия <code>3</code>, уровень безопасности <code>authPriv</code>, пользователь <code>pandora_ro</code>,
+аутентификация <code>SHA</code> со своим паролем, конфиденциальность <code>AES</code> со своим:
+самый высокий уровень безопасности SNMP, который предлагает форма.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Трафик интерфейса как инкрементальный</p>
+<p>OID <code>.1.3.6.1.2.1.31.1.1.1.6.1</code> (<code>ifHCInOctets</code> интерфейса 1), тип
+<strong>инкрементальный</strong>. Счётчик SNMP растёт без остановки, пока устройство
+включено; Pandora FMS сохраняет разницу между двумя показаниями, делённую
+на прошедшее время, то есть <strong>скорость</strong> (байты в секунду), а не «сырое»
+значение счётчика.</p>
+</div>
+<h3 id="менеджер-mib">Менеджер MIB<a class="headerlink" href="#менеджер-mib" title="Permanent link">¶</a></h3>
+<p>MIB описывают, что означает каждый OID производителя; без соответствующей MIB
+загруженным OID виден только в числовой форме. <strong>Менеджер MIB</strong> (MIB uploader)
+позволяет загрузить MIB производителя в формате <code>.mib</code> или <code>.zip</code> и оставляет их
+доступными для перевода OID в браузере, в модулях и в ловушках.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-gestor-de-mib.png" data-desc-position="bottom"><img alt="Менеджер MIB со списком файлов MIB, установленных в системе" class="captura" src="../../../assets/img/parte-02/redes-gestor-de-mib.png"></a></p>
+<div class="admonition example">
+<p class="admonition-title">Загрузить MIB ИБП</p>
+<p>Загружается файл <code>.mib</code>, который передаёт производитель ИБП; с этого
+момента его OID появляются переведёнными в браузере, и можно использовать
+ловушки того же производителя, уже опознанные по имени.</p>
+</div>
+<h3 id="snmp-со-стороны-endpoint">SNMP со стороны EndPoint<a class="headerlink" href="#snmp-со-стороны-endpoint" title="Permanent link">¶</a></h3>
+<p>Имеет смысл, когда устройство SNMP достижимо только изнутри сети, до которой
+дотягивается лишь EndPoint, а не центральный сервер. У Windows-EndPoint есть для
+этого собственная директива:</p>
+<div class="highlight"><pre><span></span><code>module_snmpget
+module_snmp_version 2c
+module_snmp_community public
+module_snmp_agent 192.168.10.1
+module_snmp_oid .1.3.6.1.2.1.1.3.0
+</code></pre></div>
+<p>(учётные данные SNMPv3 указываются внутри дополнительных опций самого модуля,
+без отдельного подтокена на поле).</p>
+<p>У EndPoint Go и Perl нет собственной директивы SNMP: они опираются на
+<code>module_exec</code>, чтобы вызвать системный <code>snmpget</code>, как и для любой другой внешней
+команды.</p>
+<div class="admonition example">
+<p class="admonition-title">Один и тот же OID, с каждого EndPoint</p>
+<p>Windows:
+</p><div class="highlight"><pre><span></span><code>module_snmpget
+module_snmp_version 2c
+module_snmp_community public
+module_snmp_agent 192.168.10.1
+module_snmp_oid .1.3.6.1.2.1.1.3.0
+</code></pre></div>
+Go или Perl:
+<div class="highlight"><pre><span></span><code>module_exec snmpget -v 2c -c public 192.168.10.1 .1.3.6.1.2.1.1.3.0
+</code></pre></div><p></p>
+</div>
+<p>См. <a href="../2.1-monitorizacion-con-endpoints/">2.1 · Мониторинг с помощью EndPoints</a>,
+чтобы узнать остальные директивы локального файла конфигурации.</p>
+<p>Всё вышеизложенное — это опрос: Pandora FMS спрашивает, а устройство отвечает.
+Для обратного — устройство уведомляет в тот момент, когда что-то происходит, —
+существуют ловушки, которые принимаются, фильтруются, переводятся и
+превращаются в оповещения так, как описано в <a href="../2.7-monitorizacion-de-traps-snmp/">Мониторинге SNMP-ловушек</a>.</p>
+<h2 id="windows-без-агента-wmi">Windows без агента: WMI<a class="headerlink" href="#windows-без-агента-wmi" title="Permanent link">¶</a></h2>
+<p>WMI позволяет читать информацию с машины Windows, не устанавливая на неё
+EndPoint, при условии, что удалённый доступ к WMI включён на цели. Модуль WMI
+опирается на клиент <code>pandorawmic</code>, который сетевой сервер запускает с указанными
+учётными данными — сохранёнными в <a href="../2.2-gestor-de-credenciales/">менеджере учётных
+данных</a> или вписанными вручную — против целевой
+машины. Его пять типов (числовой, состояние, текст и инкрементальные) описаны в
+<a href="#справочник-типов-модулей">Справочнике типов модулей</a>.</p>
+<p>Собственные поля модуля:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Что это</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IP</td>
+<td>Целевая машина Windows</td>
+</tr>
+<tr>
+<td>Учётные данные WMI</td>
+<td>Из менеджера учётных данных или отдельные пользователь и пароль</td>
+</tr>
+<tr>
+<td>Пространство имён (Namespace)</td>
+<td>Пространство WMI, в котором живёт опрашиваемый класс; по умолчанию пусто</td>
+</tr>
+<tr>
+<td>Запрос WMI (WMI Query)</td>
+<td>Запрос на <strong>WQL</strong>, диалекте WMI, похожем на SQL</td>
+</tr>
+<tr>
+<td>Номер поля (Field number)</td>
+<td>Какой столбец ответа использовать, если запрос возвращает несколько</td>
+</tr>
+<tr>
+<td>Ключевая строка (Key string)</td>
+<td>Необязательно: если заполнено, модуль возвращает <code>1</code> или <code>0</code> в зависимости от того, содержит ли ответ эту строку, вместо самой строки</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">Свободное место на C:</p>
+<p>Пространство имён <code>root\cimv2</code>, запрос
+<code>SELECT FreeSpace FROM Win32_LogicalDisk WHERE DeviceID='C:'</code>, номер поля
+<code>0</code>: возвращает свободное место на диске в байтах.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Служба Spooler работает</p>
+<p>Запрос <code>SELECT State FROM Win32_Service WHERE Name='Spooler'</code>, ключевая
+строка <code>Running</code>: модуль возвращает <code>1</code>, пока служба активна, и <code>0</code>, как
+только она остановится.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Собственный запрос WQL</p>
+<p>Любой класс WMI машины можно опросить так же, подгоняя номер поля под
+нужный столбец ответа — например,
+<code>SELECT Name, Status FROM Win32_PnPEntity</code> с номером поля <code>1</code>, чтобы
+оставить только состояние.</p>
+</div>
+<p><strong>Мастер WMI</strong>, в карточке агента, собирает самые обычные запросы в готовые
+шаблоны для отметки: службы (булев, активна или остановлена), процессы, место на
+диске и зарегистрированные компоненты WMI — тот же механизм компонентов, что в
+SNMP, но для WMI, — не написав ни одного запроса WQL вручную. Этот каталог
+компонентов WMI тоже можно расширить собственными запросами, как и каталог
+мастера SNMP: см. <a href="../../anexos/a4-ampliar-los-asistentes-snmp-y-wmi-con-componentes-propios/#компоненты-wmi">Расширение мастеров SNMP и WMI собственными
+компонентами</a>.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-wmi-asistente-bloques.png" data-desc-position="bottom"><img alt="Блоки шаблонов мастера WMI: память, процессы, питание, CPU, службы и диски" src="../../../assets/img/parte-02/redes-wmi-asistente-bloques.png"></a></p>
+<p>Чтобы целевая машина Windows отвечала на WMI, нужно, чтобы её брандмауэр
+пропускал соответствующие входящие соединения (см. <a href="#требования-брандмауэра-windows-для-мониторинга-без-агента">требования брандмауэра в
+Windows</a>).</p>
+<h2 id="удалённые-команды-ssh-и-windows">Удалённые команды: SSH и Windows<a class="headerlink" href="#удалённые-команды-ssh-и-windows" title="Permanent link">¶</a></h2>
+<p>Модуль удалённой команды выполняет команду на целевой машине и собирает её
+вывод (типы числовой, состояние, текст и инкрементальный: см. <a href="#справочник-типов-модулей">Справочник типов
+модулей</a>), с тремя методами соединения:
+<strong>Унаследованный</strong> (использует операционную систему, настроенную в самом
+агенте), <strong>SSH</strong> для Linux и <strong>Удалённый рабочий стол Windows</strong> (WinRM) для
+Windows. Во всех трёх случаях команда подключается с учётными данными из
+<a href="../2.2-gestor-de-credenciales/">менеджера учётных данных</a> — типа «общие учётные
+данные», — а поле <strong>Команда</strong> заключается в одинарные кавычки, когда это нужно
+(двойные кавычки экранируются через <code>\"</code>).</p>
+<p>Мастер в карточке агента приносит три готовых шаблона: использование диска,
+состояние процесса и состояние службы.</p>
+<div class="admonition example">
+<p class="admonition-title">Использование диска по SSH</p>
+<p>Метод SSH, учётные данные машины Linux, команда:
+</p><div class="highlight"><pre><span></span><code>df -h / | tail -1 | awk '{print $5}' | tr -d '%'
+</code></pre></div>
+возвращает процент использования корневого диска как числовое значение.<p></p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Процесс nginx работает</p>
+<p>Метод SSH, команда:
+</p><div class="highlight"><pre><span></span><code>pgrep -c nginx
+</code></pre></div>
+Булев модуль, который возвращает <code>0</code>, если ни одного процесса <code>nginx</code> не
+работает, и число больше нуля, если он есть.<p></p>
+</div>
+<p><strong>Удалённый рабочий стол Windows</strong> (WinRM) требует, как и WMI, чтобы брандмауэр
+целевой машины пропускал соответствующие входящие соединения (см. <a href="#требования-брандмауэра-windows-для-мониторинга-без-агента">требования
+брандмауэра в
+Windows</a> ниже).</p>
+<h3 id="требования-брандмауэра-windows-для-мониторинга-без-агента">Требования брандмауэра Windows для мониторинга без агента<a class="headerlink" href="#требования-брандмауэра-windows-для-мониторинга-без-агента" title="Permanent link">¶</a></h3>
+<p>И WMI, и удалённому рабочему столу Windows нужно, чтобы в брандмауэре целевой
+машины были включены эти правила для входящих подключений:</p>
+<table>
+<thead>
+<tr>
+<th>Требование</th>
+<th>Детали</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Общий доступ к файлам и принтерам (SMB)</td>
+<td>Правило <strong>File and Printer Sharing (SMB-In)</strong></td>
+</tr>
+<tr>
+<td>RPC (распределитель конечных точек)</td>
+<td>Правило <strong>File and Printer Sharing (Spooler Service - RPC-EPMAP)</strong></td>
+</tr>
+<tr>
+<td>WMI</td>
+<td>Правило <strong>Windows Management Instrumentation (WMI-In)</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Без этих трёх активных правил машина отклоняет соединение, даже если учётные
+данные и запрос или команда корректны.</p>
+<h2 id="удалённые-плагины-сервера">Удалённые плагины сервера<a class="headerlink" href="#удалённые-плагины-сервера" title="Permanent link">¶</a></h2>
+<p><strong>Удалённый плагин</strong> — это скрипт или исполняемый файл, который сервер Heavy
+запускает с параметрами и от которого получает единственное значение —
+числовое, булево или текстовое; тип данных определяет модуль (см. <a href="#справочник-типов-модулей">Справочник
+типов модулей</a>). Существует два класса: <strong>стандартный</strong>,
+который возвращает только значение, и <strong>Nagios</strong>, который, помимо кода ошибки,
+может вернуть описательную строку. В установке несколько плагинов уже
+зарегистрировано с завода, а администратор может зарегистрировать те, что ему
+нужны, в разделе <strong>Управление → Серверы → Плагины</strong>.</p>
+<p>При регистрации плагина указываются его тип, <strong>максимальное время</strong> выполнения —
+15 s по умолчанию — и макросы полей (<code>_field1_</code>, <code>_field2_</code>…), которые будет
+использовать тот, кто применит его к модулю, каждый со своим описанием, текстом
+подсказки, значением по умолчанию и признаком того, нужно ли скрывать его в
+форме (для паролей и чувствительных данных). Действительное время ожидания
+конкретного плагина — <strong>наименьшее</strong> из настроенного на сервере и собственного у
+плагина; если ни одно из двух не действительно, используется 15 s как последний
+вариант.</p>
+<p>Как только плагин использует какой-либо модуль или компонент, редактор
+блокирует его <strong>Параметры плагина</strong> и его макросы полей: их уже нельзя ни
+добавлять, ни удалять, ни редактировать, чтобы не сломать модули, которые от них
+уже зависят. Чтобы изменить параметры, нужно сначала перестать использовать
+плагин во всех его модулях и компонентах.</p>
+<h3 id="макросы-плагинов">Макросы плагинов<a class="headerlink" href="#макросы-плагинов" title="Permanent link">¶</a></h3>
+<p>Макросы — это то, что делает плагин повторно используемым: команда
+регистрируется один раз с пропусками, а каждый модуль, который её использует,
+заполняет эти пропуски своими значениями. Семейств три: макросы полей, которые
+определяет тот, кто регистрирует плагин; макросы агента и модуля, которые
+предоставляет сервер; и те, что остаются доступными для оповещений модуля.</p>
+<p><strong>Макросы полей.</strong> В <strong>Параметрах плагина</strong> пишется строка параметров в том
+виде, в каком её ожидает скрипт, с <code>_field1_</code>, <code>_field2_</code>… на месте каждого
+значения. В <strong>Макросах параметров</strong> описывается каждый из них:</p>
+<table>
+<thead>
+<tr>
+<th>Поле</th>
+<th>Для чего служит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Описание</td>
+<td>Метка поля в форме модуля</td>
+</tr>
+<tr>
+<td>Значение по умолчанию</td>
+<td>Значение, с которым поле приходит заполненным при создании модуля</td>
+</tr>
+<tr>
+<td>Подсказка</td>
+<td>Текст подсказки, который показывается рядом с полем</td>
+</tr>
+<tr>
+<td>Скрыть значение</td>
+<td>Поле показывается как пароль (точками), а значение сохраняется зашифрованным</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Предпросмотр команды</strong> показывает полную строку с подставленными значениями
+по умолчанию, что полезно, чтобы проверить регистрацию перед сохранением. При
+создании модуля типа плагин и выборе этого плагина форма показывает по одному
+полю на макрос, с его описанием, подсказкой и значением по умолчанию. Скрытые
+значения расшифровываются только в момент запуска плагина.</p>
+<div class="admonition example">
+<p class="admonition-title">Собственный плагин с пользователем и паролем</p>
+<p>Скрипт, который опрашивает состояние приложения, регистрируется с такими
+<strong>параметрами плагина</strong>:
+</p><div class="highlight"><pre><span></span><code>-H _field1_ -u _field2_ -p _field3_
+</code></pre></div>
+и тремя макросами: <code>_field1_</code> с описанием «Сервер», <code>_field2_</code> с описанием
+«Пользователь» и значением по умолчанию <code>monitor</code> и <code>_field3_</code> с описанием
+«Пароль» и отмеченным <strong>скрытием значения</strong>. В модуле заполняются
+<code>192.168.10.20</code>, <code>monitor</code> и пароль, который показывается точками; сервер
+выполняет скрипт с <code>-H 192.168.10.20 -u monitor -p &lt;пароль&gt;</code>.<p></p>
+</div>
+<p><strong>Макросы агента и модуля.</strong> Помимо макросов полей, строка параметров допускает
+следующие макросы (больше, чем поля остальных удалённых модулей, см. <a href="#макросы-в-полях-модуля">Макросы в
+полях модуля</a>), которые сервер подставляет при каждом
+запуске плагина:</p>
+<table>
+<thead>
+<tr>
+<th>Макрос</th>
+<th>Заменяется на</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>_agent_</code>, <code>_agentalias_</code></td>
+<td>Псевдоним агента</td>
+</tr>
+<tr>
+<td><code>_agentname_</code></td>
+<td>Имя агента</td>
+</tr>
+<tr>
+<td><code>_agentdescription_</code></td>
+<td>Описание агента</td>
+</tr>
+<tr>
+<td><code>_agentgroup_</code></td>
+<td>Имя группы агента</td>
+</tr>
+<tr>
+<td><code>_agentstatus_</code></td>
+<td>Состояние агента</td>
+</tr>
+<tr>
+<td><code>_address_</code></td>
+<td>Основной IP-адрес агента</td>
+</tr>
+<tr>
+<td><code>_addressn_N_</code></td>
+<td>IP-адрес агента с номером N, с упорядоченными адресами (<code>_addressn_2_</code> — второй)</td>
+</tr>
+<tr>
+<td><code>_agentcustomfield_N_</code></td>
+<td>Значение пользовательского поля агента, идентификатор которого равен N</td>
+</tr>
+<tr>
+<td><code>_module_</code></td>
+<td>Имя модуля</td>
+</tr>
+<tr>
+<td><code>_moduledescription_</code></td>
+<td>Описание модуля</td>
+</tr>
+<tr>
+<td><code>_modulegroup_</code></td>
+<td>Группа модуля</td>
+</tr>
+<tr>
+<td><code>_modulestatus_</code></td>
+<td>Состояние модуля</td>
+</tr>
+<tr>
+<td><code>_moduletags_</code>, <code>_name_tag_</code></td>
+<td>Теги модуля</td>
+</tr>
+<tr>
+<td><code>_email_tag_</code>, <code>_phone_tag_</code></td>
+<td>Адреса почты и телефоны, связанные с тегами модуля</td>
+</tr>
+<tr>
+<td><code>_interval_</code></td>
+<td>Интервал модуля или агента, если у модуля своего нет</td>
+</tr>
+<tr>
+<td><code>_target_ip_</code>, <code>_target_port_</code></td>
+<td>IP и порт назначения, настроенные в модуле</td>
+</tr>
+<tr>
+<td><code>_policy_</code></td>
+<td>Имя политики, из которой происходит модуль, если он из политики</td>
+</tr>
+<tr>
+<td><code>_id_agent_</code>, <code>_id_module_</code>, <code>_id_group_</code></td>
+<td>Числовые идентификаторы агента, модуля и группы</td>
+</tr>
+</tbody>
+</table>
+<p>Сервер сначала подставляет макросы полей, а потом эти, так что значение макроса
+поля может быть, в свою очередь, одним из них. Это способ сделать так, чтобы
+один и тот же модуль служил многим агентам: со значением <code>_address_</code> каждый
+агент проверяет собственный IP.</p>
+<div class="admonition example">
+<p class="admonition-title">Модуль плагина для всех агентов политики</p>
+<p>В плагине <strong>DNS Plugin</strong> поле <strong>DNS Server to check</strong> заполняется <code>_address_</code>
+вместо фиксированного IP. Применённый через <a href="../2.10-politicas-de-monitorizacion/">политику
+мониторинга</a> к агентам всех DNS-серверов
+компании, каждый модуль спрашивает IP собственного агента, не трогая ни
+одного модуля вручную.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Пользовательское поле как параметр</p>
+<p>Если у агентов есть пользовательское поле с портом администрирования каждой
+машины (идентификатор <code>3</code>), параметр <code>-p _agentcustomfield_3_</code> передаёт
+плагину порт каждого агента.</p>
+</div>
+<p><strong>Макросы для оповещений.</strong> В оповещениях модуля-плагина остаются доступными
+<code>_plugin_param1_</code>, <code>_plugin_param2_</code>… со значением каждого макроса поля, и
+<code>_plugin_param1_desc_</code>, <code>_plugin_param2_desc_</code>… с его описанием. Они служат для
+того, чтобы уведомление говорило, против чего выполнялась проверка, не повторяя
+данные в тексте оповещения. Макрос со <strong>скрытием значения</strong> здесь тоже
+подставляется, и в открытом виде: не стоит использовать в тексте оповещения
+макрос пароля.</p>
+<div class="admonition example">
+<p class="admonition-title">Оповещение, которое говорит, какой сервер отказал</p>
+<p>С плагином из первого примера текст оповещения
+<code>Сбой в _plugin_param1_desc_ _plugin_param1_ (_module_)</code> приходит как
+«Сбой в Сервер 192.168.10.20 (Состояние приложения)».</p>
+</div>
+<h3 id="заводские-плагины">Заводские плагины<a class="headerlink" href="#заводские-плагины" title="Permanent link">¶</a></h3>
+<table>
+<thead>
+<tr>
+<th>Заводской плагин</th>
+<th>Для чего служит</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DNS Plugin</td>
+<td>Разрешает доменное имя на указанном DNS-сервере</td>
+</tr>
+<tr>
+<td>UDP port check</td>
+<td>Проверяет, отвечает ли UDP-порт</td>
+</tr>
+<tr>
+<td>SMTP Check</td>
+<td>Проверяет сервер исходящей почты</td>
+</tr>
+<tr>
+<td>MySQL Plugin</td>
+<td>Выполняет запрос к серверу MySQL</td>
+</tr>
+<tr>
+<td>Packet Loss</td>
+<td>Процент потерянных пакетов до назначения</td>
+</tr>
+<tr>
+<td>Check certificate validity</td>
+<td>Действительность и срок годности сертификата</td>
+</tr>
+<tr>
+<td>SSL Verification</td>
+<td>Проверка SSL/TLS-соединения</td>
+</tr>
+<tr>
+<td>IPMI Plugin</td>
+<td>Чтение датчиков IPMI (см. <a href="../../parte-9/9.12-descubrimiento-automatico-avanzado-ipmi-y-reconocimiento/">9.12 · Расширенное автоматическое обнаружение: IPMI и пользовательские задачи распознавания</a>)</td>
+</tr>
+<tr>
+<td>SNMP remoto</td>
+<td>Используется внутренне <a href="#мастер-snmp">мастером SNMP</a> для вычисляемых модулей</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition example">
+<p class="admonition-title">Разрешение DNS через 8.8.8.8</p>
+<p>Плагин <strong>DNS Plugin</strong> с такими заполненными полями: <strong>Target IP</strong>
+<code>192.168.10.30</code> (IP, которую должно вернуть доменное имя), <strong>Domain to
+check</strong> <code>midominio.com</code> и <strong>DNS Server to check</strong> <code>8.8.8.8</code>. Модуль
+проверяет, что <code>midominio.com</code> разрешается в этот IP, когда запрос идёт к
+этому DNS-серверу.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Проверить SMTP-сервер</p>
+<p>Плагин <strong>SMTP Check</strong>, нацеленный на порт 25 почтового сервера: булев
+модуль, который падает, если сервер перестаёт принимать SMTP-соединения.</p>
+</div>
+<div class="admonition example">
+<p class="admonition-title">Открытый UDP-порт</p>
+<p>Плагин <strong>UDP port check</strong> с IP и UDP-портом проверяемого сервиса (например,
+сервер NTP на <code>123/udp</code>).</p>
+</div>
+<p>Создание собственного плагина вместо использования заводских описано в
+<a href="../../parte-9/9.9-creacion-de-plugins-remotos/">9.9 · Создание удалённых
+плагинов</a>.</p>
+<h2 id="мониторинг-маршрутов">Мониторинг маршрутов<a class="headerlink" href="#мониторинг-маршрутов" title="Permanent link">¶</a></h2>
+<p>Анализатор маршрутов прокладывает сетевой путь до назначения и предупреждает,
+если он меняется, — то, чего ни ICMP, ни TCP сами по себе не делают: недостаточно
+знать, что назначение отвечает, нужно знать, где проходит трафик, чтобы до него
+дойти. Он опирается на плагин <code>route_parser</code> исходного EndPoint, который
+объединяет ping и traceroute:</p>
+<div class="highlight"><pre><span></span><code>route_parser -t &lt;адрес_назначения&gt;
+</code></pre></div>
+<p>Требует EndPoint в точке начала маршрута и достижимости по ICMP до назначения.
+Заводится на вкладке плагинов карточки агента, как любой другой локальный
+плагин, и после активации создаёт визуализацию с каждым шагом маршрута и
+временем до него.</p>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-rutas-plugin.png" data-desc-position="bottom"><img alt="Заведение плагина route_parser на вкладке плагинов агента" src="../../../assets/img/parte-02/redes-rutas-plugin.png"></a></p>
+<div class="admonition example">
+<p class="admonition-title">Маршрут до удалённого филиала</p>
+<p>На EndPoint центрального офиса <code>route_parser -t 172.16.0.2</code> (IP машины в
+удалённом филиале) позволяет увидеть, шаг за шагом, через какие
+маршрутизаторы проходит трафик между двумя офисами, и предупреждает, если
+этот маршрут меняется.</p>
+</div>
+<p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="../../../assets/img/parte-02/redes-rutas-visualizacion.png" data-desc-position="bottom"><img alt="Визуализация маршрута со временем до каждого шага" src="../../../assets/img/parte-02/redes-rutas-visualizacion.png"></a></p>
+<h2 id="запуск-мастеров-и-проверок-с-удалённого-сервера-exec-server">Запуск мастеров и проверок с удалённого сервера (Exec Server)<a class="headerlink" href="#запуск-мастеров-и-проверок-с-удалённого-сервера-exec-server" title="Permanent link">¶</a></h2>
+<p>Когда у консоли нет прямого маршрута до сети, потому что она за брандмауэром или
+в другом сегменте, мастера SNMP и браузер SNMP можно выполнить с другого
+сервера, который до неё дотягивается, например с <a href="../../parte-6/6.2-servidores-satelite/">спутникового
+сервера</a> удалённого филиала. Он
+выбирается в поле <strong>Сервер для выполнения команды</strong> мастера. Как подготовить
+этот сервер и какие у него требования, описано в <a href="../../parte-6/6.2-servidores-satelite/">Спутниковых
+серверах</a>.</p>
+<h2 id="справочник-типов-модулей">Справочник типов модулей<a class="headerlink" href="#справочник-типов-модулей" title="Permanent link">¶</a></h2>
+<table>
+<thead>
+<tr>
+<th>Внутренний тип</th>
+<th>Семейство</th>
+<th>Возвращает</th>
+<th>Для чего используется</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>remote_icmp_proc</code></td>
+<td>ICMP</td>
+<td>Булево</td>
+<td>Доступность по ping</td>
+</tr>
+<tr>
+<td><code>remote_icmp</code></td>
+<td>ICMP</td>
+<td>Числовое</td>
+<td>Задержка в миллисекундах</td>
+</tr>
+<tr>
+<td><code>remote_tcp</code></td>
+<td>TCP</td>
+<td>Числовое</td>
+<td>Время соединения с портом</td>
+</tr>
+<tr>
+<td><code>remote_tcp_proc</code></td>
+<td>TCP</td>
+<td>Булево</td>
+<td>Порт открыт или закрыт</td>
+</tr>
+<tr>
+<td><code>remote_tcp_string</code></td>
+<td>TCP</td>
+<td>Текст</td>
+<td>Текстовый ответ сервиса</td>
+</tr>
+<tr>
+<td><code>remote_tcp_inc</code></td>
+<td>TCP</td>
+<td>Инкрементальный</td>
+<td>Счётчик, считанный по TCP</td>
+</tr>
+<tr>
+<td><code>remote_snmp</code></td>
+<td>SNMP</td>
+<td>Числовое</td>
+<td>Значение OID</td>
+</tr>
+<tr>
+<td><code>remote_snmp_inc</code></td>
+<td>SNMP</td>
+<td>Инкрементальный</td>
+<td>Счётчик SNMP (трафик, пакеты…)</td>
+</tr>
+<tr>
+<td><code>remote_snmp_string</code></td>
+<td>SNMP</td>
+<td>Текст</td>
+<td>OID строкового типа</td>
+</tr>
+<tr>
+<td><code>remote_snmp_proc</code></td>
+<td>SNMP</td>
+<td>Булево</td>
+<td>Состояние, выведенное из OID</td>
+</tr>
+<tr>
+<td><code>remote_cmd</code></td>
+<td>Удалённая команда</td>
+<td>Числовое</td>
+<td>Числовой вывод команды</td>
+</tr>
+<tr>
+<td><code>remote_cmd_proc</code></td>
+<td>Удалённая команда</td>
+<td>Булево</td>
+<td>Успех или неудача команды</td>
+</tr>
+<tr>
+<td><code>remote_cmd_string</code></td>
+<td>Удалённая команда</td>
+<td>Текст</td>
+<td>Текстовый вывод команды</td>
+</tr>
+<tr>
+<td><code>remote_cmd_inc</code></td>
+<td>Удалённая команда</td>
+<td>Инкрементальный</td>
+<td>Счётчик, считанный командой</td>
+</tr>
+<tr>
+<td><code>wmi_generic_data</code></td>
+<td>WMI</td>
+<td>Числовое</td>
+<td>Числовое значение запроса WQL</td>
+</tr>
+<tr>
+<td><code>wmi_generic_proc</code></td>
+<td>WMI</td>
+<td>Булево</td>
+<td>Булев результат запроса WQL</td>
+</tr>
+<tr>
+<td><code>wmi_generic_data_string</code></td>
+<td>WMI</td>
+<td>Текст</td>
+<td>Строка, возвращённая запросом WQL</td>
+</tr>
+<tr>
+<td><code>wmi_generic_data_inc</code></td>
+<td>WMI</td>
+<td>Инкрементальный</td>
+<td>Счётчик, считанный по WMI</td>
+</tr>
+<tr>
+<td><code>wmi_generic_data_inc_abs</code></td>
+<td>WMI</td>
+<td>Абсолютный инкрементальный</td>
+<td>Разница между двумя показаниями счётчика WMI</td>
+</tr>
+<tr>
+<td><code>generic_data</code></td>
+<td>Плагин</td>
+<td>Числовое</td>
+<td>Числовое значение, возвращённое плагином</td>
+</tr>
+<tr>
+<td><code>generic_proc</code></td>
+<td>Плагин</td>
+<td>Булево</td>
+<td>Успешный или неуспешный результат плагина</td>
+</tr>
+<tr>
+<td><code>generic_data_string</code></td>
+<td>Плагин</td>
+<td>Текст</td>
+<td>Строка, возвращённая плагином</td>
+</tr>
+<tr>
+<td><code>generic_data_inc</code></td>
+<td>Плагин</td>
+<td>Инкрементальный</td>
+<td>Счётчик, возвращённый плагином, как скорость</td>
+</tr>
+<tr>
+<td><code>generic_data_inc_abs</code></td>
+<td>Плагин</td>
+<td>Абсолютный инкрементальный</td>
+<td>Счётчик, возвращённый плагином, как разница</td>
+</tr>
+</tbody>
+</table>
+<p>У модуля-<strong>плагина</strong> нет собственного семейства типов: он использует общие типы
+из таблицы, и тот, кто создаёт модуль, выбирает подходящий к тому, что
+возвращает плагин.</p>
+<p><strong>Булевы</strong> типы (с суффиксом <code>_proc</code>) трактуются по одному и тому же правилу во
+всех случаях: <code>1</code> — корректное (нормальное) состояние, <code>0</code> — критическое
+состояние. <strong>Инкрементальные</strong> сохраняют <strong>скорость в секунду</strong>: разницу между
+двумя показаниями, делённую на время между ними, а не «сырое» значение счётчика.
+<strong>Абсолютные инкрементальные</strong> (суффикс <code>_inc_abs</code>) сохраняют разницу между двумя
+показаниями, не деля её на время. В обоих случаях первое показание служит только
+ориентиром: сервер его отбрасывает, и модуль не показывает данных до второго.</p>
+<p>Проверки веб-страниц имеют собственные типы модулей и описаны в <a href="../2.22-monitorizacion-web/">2.22, Веб-мониторинг</a>.</p>
+<h2 id="производительность-настройка-и-диагностика">Производительность, настройка и диагностика<a class="headerlink" href="#производительность-настройка-и-диагностика" title="Permanent link">¶</a></h2>
+<p>Удалённый мониторинг распределяют три сервера, активированные с завода:
+<strong>высокопроизводительный сетевой сервер</strong> (ICMP и SNMP пакетами), <strong>сетевой
+сервер</strong> (TCP, удалённые команды и WMI, а также модули SNMP, которые снова и
+снова падают) и <strong>сервер Heavy</strong> (удалённые плагины). Что делает каждый и как
+они распределяют работу, описано в <a href="../../anexos/a3-compatibilidad-y-migracion-a-la-nueva-arquitectura-de-servidores/">Совместимости и миграции на новую
+архитектуру
+серверов</a>.
+У каждого своё число потоков, и это первое, что стоит увеличить, когда
+какой-либо тип проверки начинает приходить с опозданием. Потоки, повторы, время
+ожидания и пути к бинарникам есть в <a href="../../parte-9/9.3-referencia-completa-de-configuracion-del-servidor/#3-сеть-snmp-и-wmi">9.3 · Полная справка по конфигурации
+сервера</a>.</p>
+<p>Порты, которые нужно держать открытыми от сервера Pandora FMS до мониторящихся
+машин:</p>
+<table>
+<thead>
+<tr>
+<th>Проверка</th>
+<th>Порт / протокол</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICMP</td>
+<td>Протокол ICMP (без порта)</td>
+</tr>
+<tr>
+<td>SNMP get</td>
+<td><code>161/udp</code></td>
+</tr>
+<tr>
+<td>WMI</td>
+<td>Те, что использует сам удалённый WMI на целевой машине Windows</td>
+</tr>
+<tr>
+<td>SSH (удалённые команды)</td>
+<td><code>22/tcp</code>, если не настроен другой</td>
+</tr>
+</tbody>
+</table>
+<p>Ловушки SNMP идут в обратную сторону, от машины к серверу, по <code>162/udp</code> (см.
+<a href="../2.7-monitorizacion-de-traps-snmp/">Мониторинг SNMP-ловушек</a>).</p>
+<p>Когда удалённый модуль остаётся в неизвестном состоянии, первое, что нужно
+сделать, — повторить ту же проверку вручную с сервера Pandora FMS, а не с
+рабочего места администратора, с теми же учётными данными:</p>
+<div class="highlight"><pre><span></span><code>snmpget -v 2c -c public 192.168.10.1 .1.3.6.1.2.1.1.3.0
+</code></pre></div>
+<p>Полная диагностика (журналы, проверки по типу модуля и обычные причины) есть в
+<a href="../../parte-9/9.13-troubleshooting-con-pandora/">9.13 · Поиск и устранение неисправностей с
+Pandora</a>. Расчёт потоков и
+серверов для больших объёмов — в <a href="../../parte-9/9.14-analisis-de-volumetria-y-disenos-para-alta-capacidad/">9.14 · Анализ объёмов и проектирование для
+высокой
+производительности</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  К началу
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.indexes", "navigation.top", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u043d\u043e \u0432 \u0431\u0443\u0444\u0435\u0440", "clipboard.copy": "\u041a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c \u0432 \u0431\u0443\u0444\u0435\u0440", "search.result.more.one": "\u0415\u0449\u0451 1 \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.more.other": "\u0415\u0449\u0451 # \u043d\u0430 \u044d\u0442\u043e\u0439 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0435", "search.result.none": "\u0421\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d\u043e", "search.result.one": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e 1 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435", "search.result.other": "\u041d\u0430\u0439\u0434\u0435\u043d\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0439: #", "search.result.placeholder": "\u041d\u0430\u0447\u043d\u0438\u0442\u0435 \u043f\u0435\u0447\u0430\u0442\u0430\u0442\u044c \u0434\u043b\u044f \u043f\u043e\u0438\u0441\u043a\u0430", "search.result.term.missing": "\u041e\u0442\u0441\u0443\u0442\u0441\u0442\u0432\u0443\u0435\u0442", "select.version": "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0432\u0435\u0440\u0441\u0438\u044e"}, "version": {"alias": true, "default": "develop", "provider": "mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  
+<script id="init-glightbox">const lightbox = GLightbox({"touchNavigation": true, "loop": false, "zoomable": true, "draggable": true, "openEffect": "zoom", "closeEffect": "zoom", "slideEffect": "slide"});
+document$.subscribe(()=>{ lightbox.reload(); });
+</script></body></html>
