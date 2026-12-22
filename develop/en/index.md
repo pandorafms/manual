@@ -19,63 +19,114 @@ sections appear as "Pending draft" in both languages.
 
 ## Where to start
 
-If you are installing Pandora FMS for the first time, start with
-[Part 01 — Installation](parte-1/1.1-instalacion.md): it covers the server,
-the console, the EndPoint and the satellite server, with their prerequisites.
-If you already run an environment and you are after a specific token or an
-option's exact detail,
-[Part 09](parte-9/9.1-referencia-completa-de-configuracion-del-endpoint.md) is
-the full technical reference. The appendices (Part 11) cover one-off
-procedures and the glossary of terms.
+Nobody reads documentation like this from cover to cover (and rightly so). Find what you want to do and start there.
+
+<div class="grid cards" markdown>
+
+-   :material-download:{ .lg .middle } __Install and maintain__
+
+    ---
+
+    From nothing to running, and staying that way.
+
+    - [Installation](parte-1/1.1-instalacion.md)
+    - [Upgrades](parte-1/1.4-actualizaciones.md)
+    - [Licensing](parte-1/1.5-licenciamiento.md)
+
+-   :material-monitor-dashboard:{ .lg .middle } __Monitor__
+
+    ---
+
+    From inside the machine or over the network.
+
+    - [EndPoints](parte-2/2.1-monitorizacion-con-endpoints.md)
+    - [Discovery](parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery.md)
+    - [Network monitoring](parte-2/2.6-monitorizacion-de-redes.md)
+
+-   :material-bell-ring:{ .lg .middle } __Find out and report__
+
+    ---
+
+    Data on its own warns nobody.
+
+    - [Events](parte-5/5.4-consola-de-eventos-centralizada.md)
+    - [Alerts and notifications](parte-5/5.5-alertas-y-notificaciones.md)
+    - [Reports](parte-5/5.2-informes.md)
+
+-   :material-arrow-expand-all:{ .lg .middle } __Grow__
+
+    ---
+
+    When a single server is not enough.
+
+    - [Distributed architectures](parte-6/6.1-arquitecturas-distribuidas.md)
+    - [Satellite servers](parte-6/6.2-servidores-satelite.md)
+    - [Command Center](parte-6/6.3-command-center.md)
+
+-   :material-shield-lock:{ .lg .middle } __Secure__
+
+    ---
+
+    What you watch, and the platform itself.
+
+    - [SIEM](parte-7/7.2-siem.md)
+    - [Vulnerability analysis](parte-7/7.4-analisis-de-vulnerabilidades.md)
+    - [Hardening](parte-7/7.5-hardening.md)
+    - [Secure configuration](parte-7/7.11-configuracion-segura.md)
+
+-   :material-api:{ .lg .middle } __Automate and integrate__
+
+    ---
+
+    Let the machine do it, not you.
+
+    - [Remote script execution](parte-3/3.4-ejecucion-remota-de-scripts-y-comandos.md)
+    - [Discovery plugins](parte-9/9.7-creacion-de-plugins-de-discovery.md)
+    - [API v2](parte-13/13.1-primeros-pasos-y-autenticacion.md)
+    - [API CLI](parte-13/13.5-cli-de-la-api-v2-pandora-cli.md)
+
+-   :material-lifebuoy:{ .lg .middle } __Solve a problem__
+
+    ---
+
+    Someone has already fought with it.
+
+    - [FAQ](parte-12/12.1-que-es-este-faq.md)
+    - [Server and database](parte-12/12.2-servidor-y-base-de-datos.md)
+    - [Agents that do not show up](parte-12/12.3-agentes-y-sistemas.md)
+    - [Alerts that do not fire](parte-12/12.6-alertas-y-eventos.md)
+
+-   :material-book-open-variant:{ .lg .middle } __Look up the reference__
+
+    ---
+
+    For when you need the exact detail.
+
+    - [Configuration reference](parte-9/9.1-referencia-completa-de-configuracion-del-endpoint.md)
+    - [API reference](parte-13/13.4-referencia-de-endpoints/index.md)
+    - [Database tables](parte-10/10.2-referencia-de-tablas.md)
+    - [Glossary](anexos/a2-glosario-de-terminos.md)
+
+</div>
 
 ## Documentation map
 
 | Part | Content |
 |---|---|
 | [01. Quick start](parte-1/1.1-instalacion.md) | Installation, architecture, version and support policy, upgrades and licensing |
-| [02. Monitoring with Pandora FMS](parte-2/2.1-monitorizacion-con-endpoints.md) | EndPoints, credentials, Discovery, Host and devices, console tasks, networks, NetFlow, policies and monitoring by domain (applications, containers, UX, Cloud, IoT, APIs, logs) |
-| [03. IT asset management and automation](parte-3/3.1-inventario.md) | Inventory, remote control, software distribution, patch management, NCM, IPAM, ITSM |
-| [04. User and permission management](parte-4/4.1-grupos-perfiles-y-tags.md) | Groups, profiles, tags, external authentication, Enterprise ACL |
-| [05. Getting value from monitoring](parte-5/5.1-dashboards.md) | Dashboards, reports, events, alerts, maps, capacity planning |
-| [06. Scalability and complex environments](parte-6/6.1-arquitecturas-distribuidas.md) | Distributed architectures, satellites, Command Center, historical database, high availability |
-| [07. Security and monitoring](parte-7/7.1-arquitectura-de-seguridad-de-pandora.md) | SIEM, SOAR, vulnerabilities, hardening, FIM, compliance |
+| [02. Monitoring with Pandora FMS](parte-2/2.1-monitorizacion-con-endpoints.md) | EndPoints, credentials, Discovery, networks, SNMP traps, NetFlow, collections, policies, bulk operations and monitoring by domain (applications, containers, UX, web, Cloud, virtualisation, IoT, APIs, logs) |
+| [03. IT asset management and automation](parte-3/3.1-inventario.md) | Inventory, remote control, software distribution, script execution, patch management, NCM, IPAM, scheduled downtimes, ITSM |
+| [04. User and permission management](parte-4/4.1-grupos-perfiles-y-tags.md) | Groups, profiles, tags, external authentication, ACL |
+| [05. Getting value from monitoring](parte-5/5.2-informes.md) | Dashboards, reports, services, events, alerts, visual consoles, network and GIS maps, ITSM, capacity planning, mobile app |
+| [06. Scalability and complex environments](parte-6/6.1-arquitecturas-distribuidas.md) | Distributed architectures, satellites, Command Center, historical database, backup, high availability |
+| [07. Security and monitoring](parte-7/7.2-siem.md) | SIEM, SOAR, vulnerabilities, hardening, FIM, audit, compliance, secure configuration |
 | [08. Pandora AI](parte-8/8.1-introduccion-e-instalacion.md) | Introduction, installation, chat usage, scheduled tasks, security and audit |
-| [09. Other advanced aspects of Pandora FMS](parte-9/9.1-referencia-completa-de-configuracion-del-endpoint.md) | Full configuration reference, plugins, REST API, troubleshooting |
-| [10. Database](parte-10/10.1-esquema-de-la-base-de-datos.md) | Database schema: map by areas, main tables, codes, history and full table reference |
+| [09. Other advanced aspects](parte-9/9.1-referencia-completa-de-configuracion-del-endpoint.md) | Configuration references (EndPoint, console, server, Tentacle), encryption, clusters, plugins, console extensions, administration CLI, troubleshooting, high capacity |
+| [10. Database](parte-10/10.1-esquema-de-la-base-de-datos.md) | Database schema and full table reference |
 | [11. Technical appendices](anexos/a1-actualizacion-de-versiones-de-php.md) | One-off procedures and glossary of terms |
-| [12. Frequently asked questions (FAQ)](parte-12/12.1-que-es-este-faq.md) | Recurring questions from the community and support, reviewed and brought up to date, ordered by topic |
-
-### Frequently asked questions (FAQ)
-
-Part 12 collects the most frequent questions, already checked against the code
-and updated. Nine sections by topic, plus the landing page:
-
-- [12.1 What is this FAQ](parte-12/12.1-que-es-este-faq.md) — what you will
-  find here and the section index.
-- [12.2 Server and database](parte-12/12.2-servidor-y-base-de-datos.md) — the
-  server that does not start or falls over, and a slow or damaged database.
-- [12.3 Agents and systems](parte-12/12.3-agentes-y-sistemas.md) — the agent
-  that does not show up, Tentacle, the XML queues and what is specific to
-  Windows and Linux.
-- [12.4 Web console and licences](parte-12/12.4-consola-web-y-licencias.md) —
-  access, security settings and the licence (renewing it).
-- [12.5 Modules and network](parte-12/12.5-modulos-y-red.md) — ICMP, WMI, web
-  checks, MIBs, traps and port 162.
-- [12.6 Alerts and events](parte-12/12.6-alertas-y-eventos.md) — alerts that
-  do not fire, alerts that fire too often and the notification email.
-- [12.7 Reports, logs and email](parte-12/12.7-informes-logs-y-correo.md) —
-  PDFs that do not come out, collections, the log viewer and email that does
-  not arrive.
-- [12.8 Large environments](parte-12/12.8-entornos-grandes.md) — Command
-  Center, several nodes, event replication and high availability.
-- [12.9 Automation and plugins](parte-12/12.9-automatizacion-y-plugins.md) —
-  CLI, API, macros and plugins.
-- [12.10 Bulk operations](parte-12/12.10-operaciones-masivas.md) — deploying
-  agents, bulk configurations and clean-ups.
+| [12. Frequently asked questions (FAQ)](parte-12/12.1-que-es-este-faq.md) | The most recurring questions, checked and ordered by topic |
+| [13. API v2](parte-13/13.1-primeros-pasos-y-autenticacion.md) | Authentication, conventions, examples, endpoint reference and CLI (pandora-cli) |
 
 !!! note "Documentation in progress"
     Not all chapters are written yet. The missing ones will be completed over
     time; if you reach one without content, come back later.
-
-> This documentation covers only the **product**. The monitoring book is now
-> managed in a separate repository.
