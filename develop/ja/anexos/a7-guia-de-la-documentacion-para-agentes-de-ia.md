@@ -5,13 +5,13 @@
 | 手順 | 操作 | 場所 |
 | --- | --- | --- |
 | 1 | `latest` を解決する：`versions.json` を読み、`aliases` リストに `latest` を含む `version` を取る | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
-| 2 | ユーザーの言語の版のインデックスを読む | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/llms.txt` |
-| 3 | 選んだ章を開く（インデックスの `.md` パス） | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<パス>.md` |
+| 2 | ユーザーの言語の版のインデックスを読む | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
+| 3 | 選んだ章を開く（インデックスの `.md` パス） | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<パス>.md` |
 | 4 | 章と節をそのタイトルで引用する | — |
 
 | 言語 | インデックス | 版のルート |
 | --- | --- | --- |
-| es | `<version>/llms.txt` | `<version>/` |
+| es | `<version>/es/llms.txt` | `<version>/es/` |
 | en | `<version>/en/llms.txt` | `<version>/en/` |
 | fr | `<version>/fr/llms.txt` | `<version>/fr/` |
 | ru | `<version>/ru/llms.txt` | `<version>/ru/` |
@@ -21,10 +21,10 @@
 
 | 項目 | 詳細 |
 | --- | --- |
-| 言語 | es（版のルート）、en（`en/`）、fr（`fr/`）、ru（`ru/`）、ja（`ja/`） |
+| 言語 | es（`es/`）、en（`en/`）、fr（`fr/`）、ru（`ru/`）、ja（`ja/`） |
 | バージョン | `develop`（日次）、`N`（確定済み・不変）、エイリアス `latest` と `lts` |
 | 生の Markdown | 各ページの隣に `<パス>.md` が `<パス>/index.html` と並んでいます |
-| 別言語の同じ章 | `en/`、`fr/`、`ru/`、`ja/` の下の同じ相対パス |
+| 別言語の同じ章 | `es/`、`en/`、`fr/`、`ru/`、`ja/` の下の同じ相対パス |
 | 現在の公開場所 | `https://raw.githubusercontent.com/pandorafms/manual/main/`（GitHub）、サーバーが許可すれば `https://pandorafms.com/docs/manual/latest/` |
 
 | パート | パス |

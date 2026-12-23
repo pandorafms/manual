@@ -5,13 +5,13 @@
 | Step | Action | Where |
 | --- | --- | --- |
 | 1 | Resolve `latest`: read `versions.json` and take the `version` whose `aliases` list contains `latest` | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
-| 2 | Read the index of the edition in the user's language | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/llms.txt` |
-| 3 | Open the chosen chapter (`.md` path from the index) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<path>.md` |
+| 2 | Read the index of the edition in the user's language | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
+| 3 | Open the chosen chapter (`.md` path from the index) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<path>.md` |
 | 4 | Cite chapter and section by title | — |
 
 | Language | Index | Edition root |
 | --- | --- | --- |
-| es | `<version>/llms.txt` | `<version>/` |
+| es | `<version>/es/llms.txt` | `<version>/es/` |
 | en | `<version>/en/llms.txt` | `<version>/en/` |
 | fr | `<version>/fr/llms.txt` | `<version>/fr/` |
 | ru | `<version>/ru/llms.txt` | `<version>/ru/` |
@@ -21,10 +21,10 @@
 
 | Item | Detail |
 | --- | --- |
-| Languages | es (version root), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
+| Languages | es (`es/`), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
 | Versions | `develop` (daily), `N` (closed, immutable), aliases `latest` and `lts` |
 | Raw Markdown | Next to each page: `<path>.md` besides `<path>/index.html` |
-| Same chapter in another language | Same relative path under `en/`, `fr/`, `ru/` or `ja/` |
+| Same chapter in another language | Same relative path under `es/`, `en/`, `fr/`, `ru/` or `ja/` |
 | Where it is served today | `https://raw.githubusercontent.com/pandorafms/manual/main/` (GitHub); `https://pandorafms.com/docs/manual/latest/` when the server allows it |
 
 | Part | Path |

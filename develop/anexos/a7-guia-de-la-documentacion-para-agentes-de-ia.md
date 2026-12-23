@@ -5,13 +5,13 @@
 | Paso | Acción | Dónde |
 | --- | --- | --- |
 | 1 | Resolver `latest`: leer `versions.json` y tomar la `version` cuya lista `aliases` contiene `latest` | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
-| 2 | Leer el índice de la edición en el idioma del usuario | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/llms.txt` |
-| 3 | Abrir el capítulo elegido (ruta `.md` del índice) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<ruta>.md` |
+| 2 | Leer el índice de la edición en el idioma del usuario | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
+| 3 | Abrir el capítulo elegido (ruta `.md` del índice) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<ruta>.md` |
 | 4 | Citar capítulo y apartado por su título | — |
 
 | Idioma | Índice | Raíz de la edición |
 | --- | --- | --- |
-| es | `<version>/llms.txt` | `<version>/` |
+| es | `<version>/es/llms.txt` | `<version>/es/` |
 | en | `<version>/en/llms.txt` | `<version>/en/` |
 | fr | `<version>/fr/llms.txt` | `<version>/fr/` |
 | ru | `<version>/ru/llms.txt` | `<version>/ru/` |
@@ -21,10 +21,10 @@
 
 | Elemento | Detalle |
 | --- | --- |
-| Idiomas | es (raíz de la versión), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
+| Idiomas | es (`es/`), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
 | Versiones | `develop` (diaria), `N` (cerrada, inmutable), alias `latest` y `lts` |
 | Markdown crudo | Junto a cada página: `<ruta>.md` además de `<ruta>/index.html` |
-| Mismo capítulo en otro idioma | Misma ruta relativa bajo `en/`, `fr/`, `ru/` o `ja/` |
+| Mismo capítulo en otro idioma | Misma ruta relativa bajo `es/`, `en/`, `fr/`, `ru/` o `ja/` |
 | Dónde se sirve hoy | `https://raw.githubusercontent.com/pandorafms/manual/main/` (GitHub); `https://pandorafms.com/docs/manual/latest/` cuando el servidor lo permita |
 
 | Parte | Ruta |

@@ -5,13 +5,13 @@
 | Étape | Action | Où |
 | --- | --- | --- |
 | 1 | Résoudre `latest` : lire `versions.json` et prendre la `version` dont la liste `aliases` contient `latest` | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
-| 2 | Lire l'index de l'édition dans la langue de l'utilisateur | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/llms.txt` |
-| 3 | Ouvrir le chapitre choisi (chemin `.md` de l'index) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<chemin>.md` |
+| 2 | Lire l'index de l'édition dans la langue de l'utilisateur | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
+| 3 | Ouvrir le chapitre choisi (chemin `.md` de l'index) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<chemin>.md` |
 | 4 | Citer le chapitre et la section par leur titre | — |
 
 | Langue | Index | Racine de l'édition |
 | --- | --- | --- |
-| es | `<version>/llms.txt` | `<version>/` |
+| es | `<version>/es/llms.txt` | `<version>/es/` |
 | en | `<version>/en/llms.txt` | `<version>/en/` |
 | fr | `<version>/fr/llms.txt` | `<version>/fr/` |
 | ru | `<version>/ru/llms.txt` | `<version>/ru/` |
@@ -21,10 +21,10 @@
 
 | Élément | Détail |
 | --- | --- |
-| Langues | es (racine de la version), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
+| Langues | es (`es/`), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
 | Versions | `develop` (quotidienne), `N` (figée, immuable), alias `latest` et `lts` |
 | Markdown brut | À côté de chaque page : `<chemin>.md` en plus de `<chemin>/index.html` |
-| Même chapitre dans une autre langue | Même chemin relatif sous `en/`, `fr/`, `ru/` ou `ja/` |
+| Même chapitre dans une autre langue | Même chemin relatif sous `es/`, `en/`, `fr/`, `ru/` ou `ja/` |
 | Où il est servi aujourd'hui | `https://raw.githubusercontent.com/pandorafms/manual/main/` (GitHub) ; `https://pandorafms.com/docs/manual/latest/` quand le serveur le permettra |
 
 | Partie | Chemin |

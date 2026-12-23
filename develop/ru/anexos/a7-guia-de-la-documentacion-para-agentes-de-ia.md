@@ -5,13 +5,13 @@
 | Шаг | Действие | Где |
 | --- | --- | --- |
 | 1 | Определить `latest`: прочитать `versions.json` и взять `version`, в списке `aliases` которой есть `latest` | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
-| 2 | Прочитать индекс издания на языке пользователя | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/llms.txt` |
-| 3 | Открыть выбранную главу (путь `.md` из индекса) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<путь>.md` |
+| 2 | Прочитать индекс издания на языке пользователя | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
+| 3 | Открыть выбранную главу (путь `.md` из индекса) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<путь>.md` |
 | 4 | Цитировать главу и раздел по их заголовку | — |
 
 | Язык | Индекс | Корень издания |
 | --- | --- | --- |
-| es | `<version>/llms.txt` | `<version>/` |
+| es | `<version>/es/llms.txt` | `<version>/es/` |
 | en | `<version>/en/llms.txt` | `<version>/en/` |
 | fr | `<version>/fr/llms.txt` | `<version>/fr/` |
 | ru | `<version>/ru/llms.txt` | `<version>/ru/` |
@@ -21,10 +21,10 @@
 
 | Элемент | Подробности |
 | --- | --- |
-| Языки | es (корень версии), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
+| Языки | es (`es/`), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
 | Версии | `develop` (ежедневно), `N` (закрытая, неизменяемая), псевдонимы `latest` и `lts` |
 | Необработанный Markdown | Рядом с каждой страницей: `<путь>.md` помимо `<путь>/index.html` |
-| Та же глава на другом языке | Тот же относительный путь под `en/`, `fr/`, `ru/` или `ja/` |
+| Та же глава на другом языке | Тот же относительный путь под `es/`, `en/`, `fr/`, `ru/` или `ja/` |
 | Где это сейчас доступно | `https://raw.githubusercontent.com/pandorafms/manual/main/` (GitHub); `https://pandorafms.com/docs/manual/latest/` когда сервер это позволит |
 
 | Часть | Путь |
