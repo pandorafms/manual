@@ -4,7 +4,7 @@ Console users with their profile assignments and two-factor settings, ACL profil
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -21,7 +21,7 @@ Console users and their profile assignments
 
 Aliases: `users`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ ACL profiles
 
 Aliases: `profiles`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ API tokens
 
 Aliases: `tokens`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Console audit log
 
 Aliases: `audit`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

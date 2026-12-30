@@ -236,6 +236,8 @@ WMI ウィザードも同じコンポーネントの仕組みを使いますが�
 
 ## マクロのリファレンス
 
+<div class="table-fit" markdown>
+
 | マクロ | 置き換えられるもの | 有効な場所 |
 |---|---|---|
 | `_nameOID_` | `OID 名` から得た名前 | モジュール名、SNMP コンポーネント |
@@ -249,6 +251,8 @@ WMI ウィザードも同じコンポーネントの仕組みを使いますが�
 | `_version_`、`_community_` | SNMP のバージョンとコミュニティ（v1/v2c） | `サーバプラグイン` と `サテライト実行` のフィールド（SNMP） |
 | `_sec_level_`、`_auth_user_`、`_auth_method_`、`_auth_pass_`、`_priv_method_`、`_priv_pass_` | ウィザードの起動に使った SNMPv3 の認証情報 | `サーバプラグイン` と `サテライト実行` のフィールド（SNMP） |
 | `_namespace_wmi_`、`_user_wmi_`、`_pass_wmi_` | ウィザードの起動に使った WMI の名前空間と認証情報 | `サーバプラグイン` と `サテライト実行` のフィールド（WMI） |
+
+</div>
 
 両方のウィザードは、特定のエージェントではなく
 [監視ポリシー](../parte-2/2.10-politicas-de-monitorizacion.md) に対して実行する

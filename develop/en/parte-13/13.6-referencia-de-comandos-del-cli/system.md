@@ -4,7 +4,7 @@ Pandora FMS servers and their status, system values and counters, bulk operation
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -24,7 +24,7 @@ Pandora FMS servers and their status
 
 Aliases: `servers`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ Console system information
 
 Every command is a grouped extra command. Read-only values the console exposes about itself.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Data translation definitions
 
 Aliases: `data-translations`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Bulk operation drafts
 
 Aliases: `bulk-drafts`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ Partial CRUD; queue entries are created by the console, not the API.
 
 Aliases: `bulk-queues`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ Security vulnerabilities reported by agents
 
 Aliases: `security-vulnerabilities`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ Windows patches reported by agents
 
 Aliases: `windows-patches`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

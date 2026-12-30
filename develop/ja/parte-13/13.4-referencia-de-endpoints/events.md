@@ -2,9 +2,11 @@
 
 Events, comments, filters, tags and lifetime, and event alerts with their rules and actions.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
+
+<div class="table-fit" markdown>
 
 | Method | Endpoint | Summary |
 |---|---|---|
@@ -60,6 +62,8 @@ Events, comments, filters, tags and lifetime, and event alerts with their rules 
 | <span class="api-method api-delete">DELETE</span> | [`/alert/event/{idEventAlert}/action/{idEventAlertAction}`](#delete-alert-event-ideventalert-action-ideventalertaction) | Delete an event alert action |
 | <span class="api-method api-get">GET</span> | [`/alert/event/{idEventAlert}/action/list`](#get-alert-event-ideventalert-action-list) | List actions associated with an event alert |
 | <span class="api-method api-post">POST</span> | [`/alert/event/{idEventAlert}/action/list`](#post-alert-event-ideventalert-action-list) | List actions associated with an event alert |
+
+</div>
 
 ## Events
 
@@ -262,6 +266,8 @@ Uses the event-specific filter contract. fieldConditions, requestedFields, and m
 
 ??? note "Response fields (35 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -299,6 +305,8 @@ Uses the event-specific filter contract. fieldConditions, requestedFields, and m
     | `data.[].data` | string, nullable |  | Data |
     | `data.[].moduleStatus` | integer, nullable |  | Module status |
     | `data.[].eventCustomId` | string, nullable |  | Events Custom Id |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -324,6 +332,8 @@ Uses the event-specific filter contract. fieldConditions, requestedFields, and m
 
 ??? note "Response fields (35 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -361,6 +371,8 @@ Uses the event-specific filter contract. fieldConditions, requestedFields, and m
     | `data.[].data` | string, nullable |  | Data |
     | `data.[].moduleStatus` | integer, nullable |  | Module status |
     | `data.[].eventCustomId` | string, nullable |  | Events Custom Id |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -696,6 +708,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (41 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -740,6 +754,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].privateFilterUser` | string, nullable |  | Search private filter user |
     | `data.[].regex` | string, nullable |  | Search regex |
 
+    </div>
+
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
 
@@ -757,6 +773,8 @@ List event filter
 | `sortDirection` | query | enum: `ASC`, `DESC` |  | sort direction |
 
 **Request body** (`application/json`)
+
+<div class="table-fit" markdown>
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -815,6 +833,8 @@ List event filter
 | `multipleSearchString.field` | string, nullable |  | Field to search of query |
 | `multipleSearchString.data` | array, nullable |  | Values to search of query IN() |
 | `multipleSearchString.field` | enum: `idEventFilter`, `idGroupFilter`, `name`, `idGroup`, `search`, `isNotSearch`, `textAgent`, `idAgent`, `idAgentModule`, `pagination`, `idUserAck`, `searchSecondaryGroups`, `searchRecursiveGroups`, `source`, `idExtra`, `userComment`, `idSourceEvent`, `customData`, `ownerUser`, `privateFilterUser` |  |  |
+
+</div>
 
 ??? example "Example generated from the schema (placeholder values)"
 
@@ -892,6 +912,8 @@ List event filter
 
 ??? note "Response fields (41 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -935,6 +957,8 @@ List event filter
     | `data.[].ownerUser` | string, nullable |  | Search owner user |
     | `data.[].privateFilterUser` | string, nullable |  | Search private filter user |
     | `data.[].regex` | string, nullable |  | Search regex |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -1249,6 +1273,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (14 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1265,6 +1291,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].idEventTagRelation` | integer |  | Id EventTagRelation |
     | `data.[].idEvent` | integer, nullable |  | Id of the Event |
     | `data.[].idEventTag` | integer, nullable |  | Id of the EventTag |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.
@@ -1355,6 +1383,8 @@ List event tag relations of an event
 
 ??? note "Response fields (14 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1371,6 +1401,8 @@ List event tag relations of an event
     | `data.[].idEventTagRelation` | integer |  | Id EventTagRelation |
     | `data.[].idEvent` | integer, nullable |  | Id of the Event |
     | `data.[].idEventTag` | integer, nullable |  | Id of the EventTag |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.
@@ -1428,6 +1460,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (16 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1446,6 +1480,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].utimestamp` | integer, nullable |  | Timestamp of the status change |
     | `data.[].status` | integer |  | Event status at this point in time (0=new, 1=validated, 2=in process, 3=not validated) |
     | `data.[].idUser` | string, nullable |  | User who triggered the status change |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.
@@ -1536,6 +1572,8 @@ List the lifecycle status history of an event
 
 ??? note "Response fields (16 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1554,6 +1592,8 @@ List the lifecycle status history of an event
     | `data.[].utimestamp` | integer, nullable |  | Timestamp of the status change |
     | `data.[].status` | integer |  | Event status at this point in time (0=new, 1=validated, 2=in process, 3=not validated) |
     | `data.[].idUser` | string, nullable |  | User who triggered the status change |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.
@@ -2077,6 +2117,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (43 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -2122,6 +2164,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].operatorLogContent` | enum: `>`, `<`, `>=`, `<=`, `==`, `!=`, `REGEX`, `NOT REGEX` |  |  |
     | `data.[].operatorLogSource` | enum: `>`, `<`, `>=`, `<=`, `==`, `!=`, `REGEX`, `NOT REGEX` |  |  |
     | `data.[].operatorLogAgent` | enum: `>`, `<`, `>=`, `<=`, `==`, `!=`, `REGEX`, `NOT REGEX` |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.
@@ -2269,6 +2313,8 @@ List actions associated with an event alert
 
 ??? note "Response fields (43 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -2314,6 +2360,8 @@ List actions associated with an event alert
     | `data.[].operatorLogContent` | enum: `>`, `<`, `>=`, `<=`, `==`, `!=`, `REGEX`, `NOT REGEX` |  |  |
     | `data.[].operatorLogSource` | enum: `>`, `<`, `>=`, `<=`, `==`, `!=`, `REGEX`, `NOT REGEX` |  |  |
     | `data.[].operatorLogAgent` | enum: `>`, `<`, `>=`, `<=`, `==`, `!=`, `REGEX`, `NOT REGEX` |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.
@@ -2458,6 +2506,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (18 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -2478,6 +2528,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].firesMax` | integer |  |  |
     | `data.[].moduleActionThreshold` | integer |  |  |
     | `data.[].lastExecution` | integer |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.
@@ -2574,6 +2626,8 @@ List actions associated with an event alert
 
 ??? note "Response fields (18 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -2594,6 +2648,8 @@ List actions associated with an event alert
     | `data.[].firesMax` | integer |  |  |
     | `data.[].moduleActionThreshold` | integer |  |  |
     | `data.[].lastExecution` | integer |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`.

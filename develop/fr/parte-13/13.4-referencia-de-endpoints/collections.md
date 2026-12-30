@@ -2,7 +2,7 @@
 
 File collections and the agents they are assigned to.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
 

@@ -4,7 +4,7 @@ Network configuration management: the agents under management, their firmware, s
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -18,7 +18,7 @@ Network configuration management (NCM) agents, scripts, templates, firmware and 
 
 Every command is a grouped extra command: the entity has no id of its own. Groups are the API path segments in kebab-case. Lists are paginated and accept the filter body with --set or --from-file.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

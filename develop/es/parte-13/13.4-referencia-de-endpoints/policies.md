@@ -2,9 +2,11 @@
 
 Policies and everything they apply: agents, groups, modules, plugins, alerts, collections and the policy queue.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
+
+<div class="table-fit" markdown>
 
 | Method | Endpoint | Summary |
 |---|---|---|
@@ -102,6 +104,8 @@ Policies and everything they apply: agents, groups, modules, plugins, alerts, co
 | <span class="api-method api-get">GET</span> | [`/policy/{idPolicy}/queue/list`](#get-policy-idpolicy-queue-list) | List queue operations using query filters |
 | <span class="api-method api-post">POST</span> | [`/policy/{idPolicy}/queue/list`](#post-policy-idpolicy-queue-list) | List queue operations using advanced filters |
 | <span class="api-method api-get">GET</span> | [`/policy/{idPolicy}/queue/summary`](#get-policy-idpolicy-queue-summary) | Get pending policy changes and authorized agent/group counters |
+
+</div>
 
 ## Policies
 
@@ -1685,6 +1689,8 @@ Create a policy log module
 | `sourceType` | string |  |  |
 | `pattern` | string |  |  |
 | `excludePatterns` | array of string |  | File mode only; entries cannot contain commas or line breaks |
+| `logCharset` | string |  | File mode only. Charset of the log file: utf-8 (agent default), auto, or a single-byte code page |
+| `logCharsetFallback` | string |  | File mode only. Comma separated charsets auto mode tries; only valid with logCharset auto |
 | `eventType` | enum: `any`, `informational`, `warning`, `error`, `critical` |  |  |
 | `eventCode` | string |  | Windows mode only |
 | `enabled` | boolean |  |  |
@@ -1702,6 +1708,8 @@ Create a policy log module
       "excludePatterns": [
         "string"
       ],
+      "logCharset": "string",
+      "logCharsetFallback": "string",
       "eventType": "any",
       "eventCode": "string",
       "enabled": true
@@ -1752,6 +1760,8 @@ Partially update a policy log module
 | `sourceType` | string |  |  |
 | `pattern` | string |  |  |
 | `excludePatterns` | array of string |  | File mode only; entries cannot contain commas or line breaks |
+| `logCharset` | string |  | File mode only. Charset of the log file: utf-8 (agent default), auto, or a single-byte code page |
+| `logCharsetFallback` | string |  | File mode only. Comma separated charsets auto mode tries; only valid with logCharset auto |
 | `eventType` | enum: `any`, `informational`, `warning`, `error`, `critical` |  |  |
 | `eventCode` | string |  | Windows mode only |
 | `enabled` | boolean |  |  |
@@ -1768,6 +1778,8 @@ Partially update a policy log module
       "excludePatterns": [
         "string"
       ],
+      "logCharset": "string",
+      "logCharsetFallback": "string",
       "eventType": "any",
       "eventCode": "string",
       "enabled": false
@@ -4562,7 +4574,7 @@ Schemas used by more than one operation on this page. Those you send are open an
 
 ### Model: PolicyLogModule { #model-policylogmodule }
 
-??? note "Fields (13 fields)"
+??? note "Fields (15 fields)"
 
     | Field | Type | Required | Description |
     |---|---|---|---|
@@ -4576,6 +4588,8 @@ Schemas used by more than one operation on this page. Those you send are open an
     | `sourceType` | string |  |  |
     | `pattern` | string |  |  |
     | `excludePatterns` | array of string |  |  |
+    | `logCharset` | string, nullable |  |  |
+    | `logCharsetFallback` | string, nullable |  |  |
     | `eventType` | enum: `any`, `informational`, `warning`, `error`, `critical` |  |  |
     | `eventCode` | string |  |  |
     | `enabled` | boolean |  |  |
@@ -4583,7 +4597,7 @@ Schemas used by more than one operation on this page. Those you send are open an
 
 ### Model: PolicyLogModuleList { #model-policylogmodulelist }
 
-??? note "Fields (29 fields)"
+??? note "Fields (31 fields)"
 
     | Field | Type | Required | Description |
     |---|---|---|---|
@@ -4613,6 +4627,8 @@ Schemas used by more than one operation on this page. Those you send are open an
     | `data.[].sourceType` | string |  |  |
     | `data.[].pattern` | string |  |  |
     | `data.[].excludePatterns` | array of string |  |  |
+    | `data.[].logCharset` | string, nullable |  |  |
+    | `data.[].logCharsetFallback` | string, nullable |  |  |
     | `data.[].eventType` | enum: `any`, `informational`, `warning`, `error`, `critical` |  |  |
     | `data.[].eventCode` | string |  |  |
     | `data.[].enabled` | boolean |  |  |

@@ -742,6 +742,8 @@ afficher les journaux.
 
 ## Problèmes courants
 
+<div class="table-fit" markdown>
+
 | Symptôme | Cause habituelle | Que regarder |
 |---|---|---|
 | Le cluster ne se forme pas | Le `9300` ne passe pas, `cluster.name` différent, nom de nœud répété ou `initial_cluster_manager_nodes` mal écrit | La connectivité entre nœuds, les trois valeurs dans chaque `opensearch.yml` et `/var/log/opensearch/<CLUSTER_NAME>.log` |
@@ -752,3 +754,5 @@ afficher les journaux.
 | OpenSearch meurt sans rien dire | Heap non fixé dans un conteneur, ou au-delà de la moitié de la RAM | `-Xms` et `-Xmx` dans `jvm.options` |
 | Le service tourne mais la console n'affiche aucun journal | Un des deux **Update** a été manqué, ou le collecteur a été activé par jetons | Refaites **Log Collector** et **SIEM**, et vérifiez le modèle `pandorafms` |
 | HAProxy continue d'envoyer vers un nœud arrêté | Il manque `check` sur la ligne du `server` | Le bloc `backend` et la page de statistiques |
+
+</div>

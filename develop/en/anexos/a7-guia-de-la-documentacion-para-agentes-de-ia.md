@@ -2,12 +2,16 @@
 
 ## How to use this guide
 
+<div class="table-fit" markdown>
+
 | Step | Action | Where |
 | --- | --- | --- |
 | 1 | Resolve `latest`: read `versions.json` and take the `version` whose `aliases` list contains `latest` | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
 | 2 | Read the index of the edition in the user's language | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
 | 3 | Open the chosen chapter (`.md` path from the index) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<path>.md` |
 | 4 | Cite chapter and section by title | — |
+
+</div>
 
 | Language | Index | Edition root |
 | --- | --- | --- |
@@ -19,6 +23,8 @@
 
 ## Site layout
 
+<div class="table-fit" markdown>
+
 | Item | Detail |
 | --- | --- |
 | Languages | es (`es/`), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
@@ -26,6 +32,8 @@
 | Raw Markdown | Next to each page: `<path>.md` besides `<path>/index.html` |
 | Same chapter in another language | Same relative path under `es/`, `en/`, `fr/`, `ru/` or `ja/` |
 | Where it is served today | `https://raw.githubusercontent.com/pandorafms/manual/main/` (GitHub); `https://pandorafms.com/docs/manual/latest/` when the server allows it |
+
+</div>
 
 | Part | Path |
 | --- | --- |
@@ -57,6 +65,8 @@
 
 ### Part 02. Monitoring with Pandora FMS
 
+<div class="table-fit" markdown>
+
 | No. | Chapter | Path |
 | --- | --- | --- |
 | 2.1 | Monitoring with EndPoints | `parte-2/2.1-monitorizacion-con-endpoints.md` |
@@ -82,6 +92,8 @@
 | 2.21 | Common agent configuration | `parte-2/2.21-configuracion-comun-de-los-agentes.md` |
 | 2.22 | Web monitoring | `parte-2/2.22-monitorizacion-web.md` |
 
+</div>
+
 ### Part 03. IT asset management and automation
 
 | No. | Chapter | Path |
@@ -95,12 +107,16 @@
 
 ### Part 04. User and permission management
 
+<div class="table-fit" markdown>
+
 | No. | Chapter | Path |
 | --- | --- | --- |
 | 4.1 | Groups, users, profiles and tags | `parte-4/4.1-grupos-perfiles-y-tags.md` |
 | 4.2 | External authentication and centralized access | `parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos.md` |
 | 4.3 | Advanced security and visibility (advanced ACL) | `parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl.md` |
 | 4.4 | Naming and tagging best practices | `parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags.md` |
+
+</div>
 
 ### Part 05. Getting value from monitoring
 
@@ -133,6 +149,8 @@
 
 ### Part 07. Security and monitoring
 
+<div class="table-fit" markdown>
+
 | No. | Chapter | Path |
 | --- | --- | --- |
 | 7.2 | SIEM | `parte-7/7.2-siem.md` |
@@ -141,9 +159,12 @@
 | 7.5 | Hardening | `parte-7/7.5-hardening.md` |
 | 7.6 | FIM | `parte-7/7.6-fim.md` |
 | 7.7 | Security monitoring | `parte-7/7.7-monitorizacion-de-seguridad.md` |
+| 7.8 | Internal audit | `parte-7/7.8-auditoria-interna.md` |
 | 7.9 | Dynamic IoC integrations (MISP) and custom rule creation | `parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias.md` |
 | 7.10 | Compliance: NIS2, ISO 27001 and ENS | `parte-7/7.10-compliance-nis2-iso-27001-y-ens.md` |
 | 7.11 | Secure configuration | `parte-7/7.11-configuracion-segura.md` |
+
+</div>
 
 ### Part 08. Pandora AI
 
@@ -156,6 +177,8 @@
 | 8.5 | Audit | `parte-8/8.5-auditoria.md` |
 
 ### Part 09. Other advanced aspects of Pandora FMS
+
+<div class="table-fit" markdown>
 
 | No. | Chapter | Path |
 | --- | --- | --- |
@@ -187,6 +210,8 @@
 | 9.15.14 | pandora_manage commands: SIEM | `parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem.md` |
 | 9.15.15 | pandora_manage commands: Vulnerabilities | `parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities.md` |
 
+</div>
+
 ### Part 10. Database
 
 | No. | Chapter | Path |
@@ -195,6 +220,8 @@
 | 10.2 | Table reference | `parte-10/10.2-referencia-de-tablas.md` |
 
 ### Part 11. Technical appendices
+
+<div class="table-fit" markdown>
 
 | No. | Chapter | Path |
 | --- | --- | --- |
@@ -208,6 +235,8 @@
 | A9 | Enabling SELinux on a Pandora FMS installation on EL10 | `anexos/a9-selinux-en-rocky-linux-10.md` |
 | A10 | OpenSearch cluster: security, HAProxy load balancing and data migration | `anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion.md` |
 | A11 | XML data file format | `anexos/a11-formato-xml-de-datos.md` |
+
+</div>
 
 ### Part 12. Frequently asked questions (FAQ)
 
@@ -225,6 +254,8 @@
 | 12.10 | Bulk operations | `parte-12/12.10-operaciones-masivas.md` |
 
 ### Part 13. API v2
+
+<div class="table-fit" markdown>
 
 | No. | Chapter | Path |
 | --- | --- | --- |
@@ -263,6 +294,8 @@
 | 13.6.12 | pandora-cli commands: Network Configuration Manager | `parte-13/13.6-referencia-de-comandos-del-cli/ncm.md` |
 | 13.6.13 | pandora-cli commands: RMM | `parte-13/13.6-referencia-de-comandos-del-cli/rmm.md` |
 | 13.6.14 | pandora-cli commands: ITSM and logs | `parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs.md` |
+
+</div>
 
 ## If you look for X, go to Y
 
@@ -358,7 +391,6 @@
 | 6.6 | Self-provisioning mechanisms |
 | 6.9 | High availability (HA) |
 | 7.1 | Pandora security architecture |
-| 7.8 | Internal audit |
 | 9.8 | Creating local plugins |
 | 9.13 | Troubleshooting with Pandora |
 | 9.14 | Volume analysis and high-capacity design |

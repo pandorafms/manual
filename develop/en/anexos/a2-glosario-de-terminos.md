@@ -302,6 +302,13 @@ them later with WUX.
 A program or a set of programs packaged in a format ready to be installed on a
 given operating system and version.
 
+### .disco package
+
+An installable package of a Discovery wizard (applications, clouds or other
+sources). It is installed from the Marketplace or by uploading the `.disco`
+file, and each task created with it carries out the monitoring it declares. See
+[Extending Discovery](../parte-2/2.3-monitorizacion-y-descubrimiento-automatico-con-discovery.md#extending-discovery-disco-packages-and-marketplace).
+
 ### Patch
 
 A fix on an already published version. A patch brings security and critical

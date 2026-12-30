@@ -257,6 +257,8 @@ En exécution de plugin, ces deux filtres sont remplacés par :
 
 ## Référence des macros
 
+<div class="table-fit" markdown>
+
 | Macro | Remplacée par | Où elle s'applique |
 |---|---|---|
 | `_nameOID_` | Nom obtenu depuis `Nom de l'OID` | Nom du module, composants SNMP |
@@ -270,6 +272,8 @@ En exécution de plugin, ces deux filtres sont remplacés par :
 | `_version_`, `_community_` | Version SNMP et communauté (v1/v2c) | Champs du `Plugin de serveur` et `Exécution satellite` (SNMP) |
 | `_sec_level_`, `_auth_user_`, `_auth_method_`, `_auth_pass_`, `_priv_method_`, `_priv_pass_` | Identifiants SNMPv3 avec lesquels l'assistant a été lancé | Champs du `Plugin de serveur` et `Exécution satellite` (SNMP) |
 | `_namespace_wmi_`, `_user_wmi_`, `_pass_wmi_` | Espace de noms et identifiants WMI avec lesquels l'assistant a été lancé | Champs du `Plugin de serveur` et `Exécution satellite` (WMI) |
+
+</div>
 
 Les deux assistants peuvent aussi être lancés sur une [politique de
 supervision](../parte-2/2.10-politicas-de-monitorizacion.md) au lieu d'un agent

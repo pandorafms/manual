@@ -2,9 +2,11 @@
 
 Services with their elements, and scheduled downtimes for agents and modules.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
+
+<div class="table-fit" markdown>
 
 | Method | Endpoint | Summary |
 |---|---|---|
@@ -37,6 +39,8 @@ Services with their elements, and scheduled downtimes for agents and modules.
 | <span class="api-method api-delete">DELETE</span> | [`/scheduledDowntime/{idScheduledDowntime}/module/{idScheduledDowntimeModule}`](#delete-scheduleddowntime-idscheduleddowntime-module-idscheduleddowntimemodule) | Remove a module from a scheduled downtime |
 | <span class="api-method api-get">GET</span> | [`/scheduledDowntime/{idScheduledDowntime}/module/list`](#get-scheduleddowntime-idscheduleddowntime-module-list) | List modules assigned to a scheduled downtime |
 | <span class="api-method api-post">POST</span> | [`/scheduledDowntime/{idScheduledDowntime}/module/list`](#post-scheduleddowntime-idscheduleddowntime-module-list) | List modules assigned to a scheduled downtime |
+
+</div>
 
 ## Services
 
@@ -830,6 +834,8 @@ On a metaconsole, serverId is required and selects one enabled node.
 
 ??? note "Response fields (38 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -870,6 +876,8 @@ On a metaconsole, serverId is required and selects one enabled node.
     | `data.[].cronIntervalTo` | string, nullable |  |  |
     | `data.[].creationDate` | integer |  |  |
     | `data.[].expirationDate` | integer |  | Zero means never expires |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`, `502`, `503`, `504`.
@@ -1015,6 +1023,8 @@ List scheduled downtimes with advanced filters
 
 ??? note "Response fields (38 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1055,6 +1065,8 @@ List scheduled downtimes with advanced filters
     | `data.[].cronIntervalTo` | string, nullable |  |  |
     | `data.[].creationDate` | integer |  |  |
     | `data.[].expirationDate` | integer |  | Zero means never expires |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`, `502`, `503`, `504`.
@@ -1155,6 +1167,8 @@ List agents assigned to a scheduled downtime
 
 ??? note "Response fields (16 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1173,6 +1187,8 @@ List agents assigned to a scheduled downtime
     | `data.[].idAgent` | integer |  |  |
     | `data.[].allModules` | boolean |  |  |
     | `data.[].manuallyDisabled` | boolean |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -1264,6 +1280,8 @@ List agents assigned to a scheduled downtime
 
 ??? note "Response fields (16 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1282,6 +1300,8 @@ List agents assigned to a scheduled downtime
     | `data.[].idAgent` | integer |  |  |
     | `data.[].allModules` | boolean |  |  |
     | `data.[].manuallyDisabled` | boolean |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -1379,6 +1399,8 @@ List modules assigned to a scheduled downtime
 
 ??? note "Response fields (15 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1396,6 +1418,8 @@ List modules assigned to a scheduled downtime
     | `data.[].idScheduledDowntime` | integer |  |  |
     | `data.[].idAgent` | integer |  |  |
     | `data.[].idAgentModule` | integer |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -1486,6 +1510,8 @@ List modules assigned to a scheduled downtime
 
 ??? note "Response fields (15 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1503,6 +1529,8 @@ List modules assigned to a scheduled downtime
     | `data.[].idScheduledDowntime` | integer |  |  |
     | `data.[].idAgent` | integer |  |  |
     | `data.[].idAgentModule` | integer |  |  |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.

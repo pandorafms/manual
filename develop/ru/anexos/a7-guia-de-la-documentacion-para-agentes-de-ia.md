@@ -2,12 +2,16 @@
 
 ## Как пользоваться этим руководством
 
+<div class="table-fit" markdown>
+
 | Шаг | Действие | Где |
 | --- | --- | --- |
 | 1 | Определить `latest`: прочитать `versions.json` и взять `version`, в списке `aliases` которой есть `latest` | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
 | 2 | Прочитать индекс издания на языке пользователя | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
 | 3 | Открыть выбранную главу (путь `.md` из индекса) | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<путь>.md` |
 | 4 | Цитировать главу и раздел по их заголовку | — |
+
+</div>
 
 | Язык | Индекс | Корень издания |
 | --- | --- | --- |
@@ -19,6 +23,8 @@
 
 ## Структура сайта
 
+<div class="table-fit" markdown>
+
 | Элемент | Подробности |
 | --- | --- |
 | Языки | es (`es/`), en (`en/`), fr (`fr/`), ru (`ru/`), ja (`ja/`) |
@@ -26,6 +32,8 @@
 | Необработанный Markdown | Рядом с каждой страницей: `<путь>.md` помимо `<путь>/index.html` |
 | Та же глава на другом языке | Тот же относительный путь под `es/`, `en/`, `fr/`, `ru/` или `ja/` |
 | Где это сейчас доступно | `https://raw.githubusercontent.com/pandorafms/manual/main/` (GitHub); `https://pandorafms.com/docs/manual/latest/` когда сервер это позволит |
+
+</div>
 
 | Часть | Путь |
 | --- | --- |
@@ -57,6 +65,8 @@
 
 ### Часть 02. Мониторинг с Pandora FMS
 
+<div class="table-fit" markdown>
+
 | № | Глава | Путь |
 | --- | --- | --- |
 | 2.1 | Мониторинг с помощью EndPoints | `parte-2/2.1-monitorizacion-con-endpoints.md` |
@@ -82,6 +92,8 @@
 | 2.21 | Общая конфигурация агентов | `parte-2/2.21-configuracion-comun-de-los-agentes.md` |
 | 2.22 | Веб-мониторинг | `parte-2/2.22-monitorizacion-web.md` |
 
+</div>
+
 ### Часть 03. Учёт ИТ-активов и автоматизация IT
 
 | № | Глава | Путь |
@@ -95,12 +107,16 @@
 
 ### Часть 04. Управление пользователями и правами
 
+<div class="table-fit" markdown>
+
 | № | Глава | Путь |
 | --- | --- | --- |
 | 4.1 | Группы, пользователи, профили и теги | `parte-4/4.1-grupos-perfiles-y-tags.md` |
 | 4.2 | Внешняя аутентификация и централизованный доступ | `parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos.md` |
 | 4.3 | Расширенная безопасность и видимость (advanced ACL) | `parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl.md` |
 | 4.4 | Рекомендации по именованию и тегированию | `parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags.md` |
+
+</div>
 
 ### Часть 05. Как извлечь пользу из мониторинга
 
@@ -121,6 +137,8 @@
 
 ### Часть 06. Масштабируемость и сложные среды
 
+<div class="table-fit" markdown>
+
 | № | Глава | Путь |
 | --- | --- | --- |
 | 6.1 | Распределённые архитектуры | `parte-6/6.1-arquitecturas-distribuidas.md` |
@@ -131,7 +149,11 @@
 | 6.7 | Оптимизация базы данных | `parte-6/6.7-optimizacion-de-la-base-de-datos.md` |
 | 6.8 | Резервное копирование и восстановление | `parte-6/6.8-backup-y-restore.md` |
 
+</div>
+
 ### Часть 07. Безопасность и мониторинг
+
+<div class="table-fit" markdown>
 
 | № | Глава | Путь |
 | --- | --- | --- |
@@ -141,9 +163,12 @@
 | 7.5 | Hardening | `parte-7/7.5-hardening.md` |
 | 7.6 | FIM | `parte-7/7.6-fim.md` |
 | 7.7 | Мониторинг безопасности | `parte-7/7.7-monitorizacion-de-seguridad.md` |
+| 7.8 | Внутренний аудит | `parte-7/7.8-auditoria-interna.md` |
 | 7.9 | Динамические интеграции IoC (MISP) и создание собственных правил | `parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias.md` |
 | 7.10 | Соответствие требованиям: NIS2, ISO 27001 и ENS | `parte-7/7.10-compliance-nis2-iso-27001-y-ens.md` |
 | 7.11 | Безопасная конфигурация | `parte-7/7.11-configuracion-segura.md` |
+
+</div>
 
 ### Часть 08. Pandora AI
 
@@ -156,6 +181,8 @@
 | 8.5 | Аудит | `parte-8/8.5-auditoria.md` |
 
 ### Часть 09. Другие расширенные возможности Pandora FMS
+
+<div class="table-fit" markdown>
 
 | № | Глава | Путь |
 | --- | --- | --- |
@@ -187,6 +214,8 @@
 | 9.15.14 | pandora_manage commands: SIEM | `parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem.md` |
 | 9.15.15 | pandora_manage commands: Vulnerabilities | `parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities.md` |
 
+</div>
+
 ### Часть 10. База данных
 
 | № | Глава | Путь |
@@ -195,6 +224,8 @@
 | 10.2 | Справочник таблиц | `parte-10/10.2-referencia-de-tablas.md` |
 
 ### Часть 11. Технические приложения
+
+<div class="table-fit" markdown>
 
 | № | Глава | Путь |
 | --- | --- | --- |
@@ -208,6 +239,8 @@
 | A9 | Включение SELinux в установке Pandora FMS на EL10 | `anexos/a9-selinux-en-rocky-linux-10.md` |
 | A10 | Кластер OpenSearch: безопасность, балансировка нагрузки с HAProxy и миграция данных | `anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion.md` |
 | A11 | Формат XML-файлов данных | `anexos/a11-formato-xml-de-datos.md` |
+
+</div>
 
 ### Часть 12. Часто задаваемые вопросы (FAQ)
 
@@ -225,6 +258,8 @@
 | 12.10 | Массовые операции | `parte-12/12.10-operaciones-masivas.md` |
 
 ### Часть 13. API v2
+
+<div class="table-fit" markdown>
 
 | № | Глава | Путь |
 | --- | --- | --- |
@@ -263,6 +298,8 @@
 | 13.6.12 | pandora-cli commands: Network Configuration Manager | `parte-13/13.6-referencia-de-comandos-del-cli/ncm.md` |
 | 13.6.13 | pandora-cli commands: RMM | `parte-13/13.6-referencia-de-comandos-del-cli/rmm.md` |
 | 13.6.14 | pandora-cli commands: ITSM and logs | `parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs.md` |
+
+</div>
 
 ## Если вы ищете X, перейдите к Y
 
@@ -358,7 +395,6 @@
 | 6.6 | Механизмы самостоятельного развёртывания |
 | 6.9 | Высокая доступность (HA) |
 | 7.1 | Архитектура безопасности Pandora |
-| 7.8 | Внутренний аудит |
 | 9.8 | Создание локальных плагинов |
 | 9.13 | Диагностика проблем с Pandora |
 | 9.14 | Анализ объёмов и проектирование систем высокой ёмкости |

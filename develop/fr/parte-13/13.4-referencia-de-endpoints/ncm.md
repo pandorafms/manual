@@ -2,7 +2,7 @@
 
 Network configuration management (NCM).
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
 
@@ -28,6 +28,7 @@ Network configuration management (NCM).
 | <span class="api-method api-delete">DELETE</span> | [`/ncm/agent/{idAgent}`](#delete-ncm-agent-idagent) | Disables NCM management for an agent. |
 | <span class="api-method api-get">GET</span> | [`/ncm/agent/list`](#get-ncm-agent-list) | List NCM agents |
 | <span class="api-method api-post">POST</span> | [`/ncm/agent/list`](#post-ncm-agent-list) | List NCM agents |
+| <span class="api-method api-get">GET</span> | [`/ncm/agent/{idAgent}/debug/{scriptType}`](#get-ncm-agent-idagent-debug-scripttype) | Show the last NCM debug trace for an agent and script type |
 | <span class="api-method api-post">POST</span> | [`/ncm/agent/{idAgent}/queue`](#post-ncm-agent-idagent-queue) | Queues a task for an NCM agent |
 | <span class="api-method api-delete">DELETE</span> | [`/ncm/agent/{idAgent}/queue`](#delete-ncm-agent-idagent-queue) | Clears all queued tasks of an NCM agent |
 | <span class="api-method api-delete">DELETE</span> | [`/ncm/agent/{idAgent}/queue/{idQueue}`](#delete-ncm-agent-idagent-queue-idqueue) | Deletes a queued NCM agent task |
@@ -810,6 +811,37 @@ List NCM agents
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
 
+### <span class="api-method api-get">GET</span> `/ncm/agent/{idAgent}/debug/{scriptType}` { #get-ncm-agent-idagent-debug-scripttype }
+
+Show the last NCM debug trace for an agent and script type
+
+**Parameters**
+
+| Name | In | Type | Required | Description |
+|---|---|---|---|---|
+| `idAgent` | path | integer | yes | Agent id |
+| `scriptType` | path | integer | yes | NCM script type |
+
+**Response 200**: NCM agent debug trace
+
+??? note "Response fields (10 fields)"
+
+    | Field | Type | Required | Description |
+    |---|---|---|---|
+    | `idDebug` | integer |  | Id of the stored debug trace |
+    | `idAgent` | integer |  | Id of the NCM agent the trace belongs to |
+    | `idScript` | integer, nullable |  | Id of the script that produced the trace |
+    | `idQueue` | integer, nullable |  | Id of the queued debug task that produced the trace |
+    | `scriptType` | integer |  | NCM script type of the trace |
+    | `status` | integer, nullable |  | Status of the debug execution |
+    | `data` | string, nullable |  | Raw debug output |
+    | `error` | string, nullable |  | Error reported by the debug execution |
+    | `errorCode` | string, nullable |  | Stable error code for UI translation |
+    | `updatedAt` | integer, nullable |  | Trace timestamp |
+
+
+Error responses: `400`, `401`, `403`, `404`, `500`.
+
 ### <span class="api-method api-post">POST</span> `/ncm/agent/{idAgent}/queue` { #post-ncm-agent-idagent-queue }
 
 Queues a task for an NCM agent
@@ -887,7 +919,7 @@ List queued NCM agent tasks
 
 **Response 200**: List NCM agent queue object
 
-??? note "Response fields (18 fields)"
+??? note "Response fields (19 fields)"
 
     | Field | Type | Required | Description |
     |---|---|---|---|
@@ -909,6 +941,7 @@ List queued NCM agent tasks
     | `data.[].utimestamp` | integer, nullable |  | Queue timestamp |
     | `data.[].scheduled` | integer, nullable |  | Scheduled execution timestamp, null for immediate execution |
     | `data.[].snippet` | string, nullable |  | Optional snippet sent to the script |
+    | `data.[].debug` | boolean, nullable |  | Run the task as an on-demand NCM debug session |
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -939,6 +972,7 @@ List queued NCM agent tasks with a body filter
 | `utimestamp` | integer, nullable |  | Queue timestamp |
 | `scheduled` | integer, nullable |  | Scheduled execution timestamp, null for immediate execution |
 | `snippet` | string, nullable |  | Optional snippet sent to the script |
+| `debug` | boolean, nullable |  | Run the task as an on-demand NCM debug session |
 | `idQueue` |  |  |  |
 | `idAgent` | integer, nullable |  |  |
 | `idScript` | integer, nullable |  |  |
@@ -946,6 +980,7 @@ List queued NCM agent tasks with a body filter
 | `utimestamp` | integer, nullable |  |  |
 | `scheduled` | integer, nullable |  |  |
 | `snippet` | string, nullable |  |  |
+| `debug` | boolean, nullable |  |  |
 | `requestedFields` | array, nullable |  | Optional list of API field names to include in the SQL SELECT. Field names must be valid fields of the concrete filter schema. The legacy fields property is still accepted for backwards compatibility. |
 | `fieldConditions` | array, nullable |  | Advanced conditions joined with AND. Field names must be valid fields of the concrete filter schema. |
 | `page` | integer, nullable |  | Zero-based page index. 0 selects the first page; omission or null uses the first page. |
@@ -961,6 +996,7 @@ List queued NCM agent tasks with a body filter
       "idAgentData": 0,
       "idFirmware": 0,
       "snippet": "string",
+      "debug": false,
       "idQueue": null,
       "idAgent": 0,
       "utimestamp": 0,
@@ -984,7 +1020,7 @@ List queued NCM agent tasks with a body filter
 
 **Response 200**: List NCM agent queue object
 
-??? note "Response fields (18 fields)"
+??? note "Response fields (19 fields)"
 
     | Field | Type | Required | Description |
     |---|---|---|---|
@@ -1006,6 +1042,7 @@ List queued NCM agent tasks with a body filter
     | `data.[].utimestamp` | integer, nullable |  | Queue timestamp |
     | `data.[].scheduled` | integer, nullable |  | Scheduled execution timestamp, null for immediate execution |
     | `data.[].snippet` | string, nullable |  | Optional snippet sent to the script |
+    | `data.[].debug` | boolean, nullable |  | Run the task as an on-demand NCM debug session |
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -1109,7 +1146,7 @@ Supports pagination, sorting, and filters through query parameters.
     | `paginationData.offset` | integer |  | Present in limit/offset pagination. Actual zero-based number of rows skipped. |
     | `data` | array of object |  |  |
     | `data.[].idFirmware` | integer |  | Id Firmware |
-    | `data.[].name` | string |  | Name of the firmware |
+    | `data.[].name` | string |  | Name of the firmware. For vendors whose install command needs a version instead of a file name (for example Palo Alto PAN-OS), it must be the exact software version; it is passed to the scripts as _FIRMWARE_VERSION_ |
     | `data.[].shortname` | string, nullable |  | Short unique name of the firmware, derived from vendor and name when omitted |
     | `data.[].vendor` | integer, nullable |  | Id of the vendor the firmware belongs to |
     | `data.[].models` | array, nullable |  | Ids of the models the firmware applies to |
@@ -1137,7 +1174,7 @@ List NCM firmwares
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `idFirmware` | integer |  | Id Firmware |
-| `name` | string |  | Name of the firmware |
+| `name` | string |  | Name of the firmware. For vendors whose install command needs a version instead of a file name (for example Palo Alto PAN-OS), it must be the exact software version; it is passed to the scripts as _FIRMWARE_VERSION_ |
 | `shortname` | string, nullable |  | Short unique name of the firmware, derived from vendor and name when omitted |
 | `vendor` | integer, nullable |  | Id of the vendor the firmware belongs to |
 | `models` | array, nullable |  | Ids of the models the firmware applies to |
@@ -1201,7 +1238,7 @@ List NCM firmwares
     | `paginationData.offset` | integer |  | Present in limit/offset pagination. Actual zero-based number of rows skipped. |
     | `data` | array of object |  |  |
     | `data.[].idFirmware` | integer |  | Id Firmware |
-    | `data.[].name` | string |  | Name of the firmware |
+    | `data.[].name` | string |  | Name of the firmware. For vendors whose install command needs a version instead of a file name (for example Palo Alto PAN-OS), it must be the exact software version; it is passed to the scripts as _FIRMWARE_VERSION_ |
     | `data.[].shortname` | string, nullable |  | Short unique name of the firmware, derived from vendor and name when omitted |
     | `data.[].vendor` | integer, nullable |  | Id of the vendor the firmware belongs to |
     | `data.[].models` | array, nullable |  | Ids of the models the firmware applies to |
@@ -2308,6 +2345,7 @@ Schemas used by more than one operation on this page. Those you send are open an
 | `utimestamp` | integer, nullable |  | Queue timestamp |
 | `scheduled` | integer, nullable |  | Scheduled execution timestamp, null for immediate execution |
 | `snippet` | string, nullable |  | Optional snippet sent to the script |
+| `debug` | boolean, nullable |  | Run the task as an on-demand NCM debug session |
 
 ??? example "Example generated from the schema (placeholder values)"
 
@@ -2316,7 +2354,8 @@ Schemas used by more than one operation on this page. Those you send are open an
       "idScript": 0,
       "idAgentData": 0,
       "idFirmware": 0,
-      "snippet": "string"
+      "snippet": "string",
+      "debug": false
     }
     ```
 
@@ -2348,7 +2387,7 @@ Schemas used by more than one operation on this page. Those you send are open an
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `idFirmware` | integer |  | Id Firmware |
-| `name` | string |  | Name of the firmware |
+| `name` | string |  | Name of the firmware. For vendors whose install command needs a version instead of a file name (for example Palo Alto PAN-OS), it must be the exact software version; it is passed to the scripts as _FIRMWARE_VERSION_ |
 | `shortname` | string, nullable |  | Short unique name of the firmware, derived from vendor and name when omitted |
 | `vendor` | integer, nullable |  | Id of the vendor the firmware belongs to |
 | `models` | array, nullable |  | Ids of the models the firmware applies to |

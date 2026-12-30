@@ -2,7 +2,7 @@
 
 Remote monitoring and management (RMM).
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
 
@@ -3644,6 +3644,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (20 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -3666,6 +3668,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].pendingDelete` | boolean, nullable |  | Whether the routine schedule is pending to be deleted |
     | `data.[].script` | string, nullable |  | Name of the linked RMM script (trmm_scripts.name) |
     | `data.[].description` | string, nullable |  | Description of the linked RMM script (trmm_scripts.description) |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -3777,6 +3781,8 @@ List RMM routine schedules
 
 ??? note "Response fields (20 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -3799,6 +3805,8 @@ List RMM routine schedules
     | `data.[].pendingDelete` | boolean, nullable |  | Whether the routine schedule is pending to be deleted |
     | `data.[].script` | string, nullable |  | Name of the linked RMM script (trmm_scripts.name) |
     | `data.[].description` | string, nullable |  | Description of the linked RMM script (trmm_scripts.description) |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -3968,6 +3976,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (24 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -3994,6 +4004,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].agentName` | string, nullable |  | Agent name from trmm_agents.agent_name |
     | `data.[].agentAlias` | string, nullable |  | Agent alias from tagente.alias |
     | `data.[].agentRmmId` | integer, nullable |  | RMM agent id from trmm_agents (corrected alias of id_agent_emm) |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -4110,6 +4122,8 @@ List RMM schedules
 
 ??? note "Response fields (24 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -4136,6 +4150,8 @@ List RMM schedules
     | `data.[].agentName` | string, nullable |  | Agent name from trmm_agents.agent_name |
     | `data.[].agentAlias` | string, nullable |  | Agent alias from tagente.alias |
     | `data.[].agentRmmId` | integer, nullable |  | RMM agent id from trmm_agents (corrected alias of id_agent_emm) |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -4382,6 +4398,8 @@ List RMM scripts
 
 **Request body** (`application/json`)
 
+<div class="table-fit" markdown>
+
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `idScriptRmm` | integer |  | Id RMM script |
@@ -4452,6 +4470,8 @@ List RMM scripts
 | `multipleSearchString.field` | string, nullable |  | Field to search of query |
 | `multipleSearchString.data` | array, nullable |  | Values to search of query IN() |
 | `multipleSearchString.field` | enum: `idScriptRmm`, `idGroup`, `name`, `description`, `os`, `osVersion`, `inputs`, `notifyBeforeRun`, `preconditionEnabled`, `preconditionParameters`, `preconditionInterpreter`, `preconditionExtension`, `preconditionCode`, `scriptParameters`, `scriptInterpreter`, `scriptExtension`, `scriptCode`, `postconditionEnabled`, `postconditionParameters`, `postconditionInterpreter`, `postconditionExtension`, `postconditionCode`, `nameOs`, `idInternal`, `status`, `output`, `error`, `step`, `lastUtimestamp`, `dataUtimestamp`, `valuesInputs`, `idQueue`, `queueName` |  |  |
+
+</div>
 
 ??? example "Example generated from the schema (placeholder values)"
 

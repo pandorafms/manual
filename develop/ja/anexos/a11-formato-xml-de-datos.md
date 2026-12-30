@@ -76,7 +76,7 @@ XML を書かずにデータを入れたい場合は、同じ内容を JSON で�
 がまだ存在しないときだけ読み込まれます。エージェントが存在し通常モードにある
 場合、サーバーは上書きしません。
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | 属性 | 用途 | 値 | 備考 |
 |---|---|---|---|
@@ -118,7 +118,7 @@ dataserver はフィールドを作成しません。名前が `tagent_custom_fi
 タイプはデータベースに存在している必要があります。`generic_data_que_no_existe`
 は何も作成せず、ログにエラーを残します。
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | 要素 | 用途 | 値 | 備考 |
 |---|---|---|---|
@@ -286,7 +286,7 @@ dataserver は同じ `agent_data` 内でさらに多くのブロックを処理�
 モジュールはコミュニティ版に含まれ、ログ、トラップ、ディスカバリ、リモート
 コマンドは Enterprise のフックを通ります。
 
-<div class="tabla-referencia" markdown>
+<div class="table-reference" markdown>
 
 | ブロック | 用途 | 形式 |
 |---|---|---|

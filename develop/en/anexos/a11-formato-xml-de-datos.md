@@ -76,7 +76,7 @@ The header carries the agent identity. Most of these attributes are only read
 when the agent does not exist yet; if it exists and is in normal mode, the
 server does not overwrite them.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Attribute | Purpose | Value | Notes |
 |---|---|---|---|
@@ -119,7 +119,7 @@ value are enough. The type must exist in the database: a
 `generic_data_that_does_not_exist` creates nothing and leaves an error in the
 log.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Element | Purpose | Value | Notes |
 |---|---|---|---|
@@ -289,7 +289,7 @@ are available in every edition: inventory and regular modules belong to the
 community part; logs, traps, discovery and remote commands go through
 Enterprise hooks.
 
-<div class="tabla-referencia" markdown>
+<div class="table-reference" markdown>
 
 | Block | Purpose | Shape |
 |---|---|---|

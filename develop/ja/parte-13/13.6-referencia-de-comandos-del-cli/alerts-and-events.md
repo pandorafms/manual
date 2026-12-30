@@ -4,7 +4,7 @@ Alert definitions, actions, templates, commands, calendars and queues, the alert
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -31,7 +31,7 @@ Alert counters
 
 Only the counters live here; alert actions, commands, templates and calendars are the alert-* entities.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ the actions a module alert fired see module-alert-action.
 
 Aliases: `alert-actions`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ Alert calendars
 
 Aliases: `alert-calendars`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -98,7 +98,7 @@ Alert commands
 
 Aliases: `alert-commands`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ Alert executions waiting in the queue
 
 Aliases: `alert-execution-queues`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -146,7 +146,7 @@ Special days of an alert calendar
 
 Aliases: `alert-special-days`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ Alert templates
 
 Aliases: `alert-templates`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -201,7 +201,7 @@ aggregated.
 
 Aliases: `fired-alerts`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -221,7 +221,7 @@ Monitoring events
 
 Aliases: `events`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -258,7 +258,7 @@ Event alerts
 
 Aliases: `event-alerts`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -281,7 +281,7 @@ Actions of an event alert
 
 Aliases: `event-alert-actions`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -304,7 +304,7 @@ Rules that trigger an event alert
 
 Aliases: `event-alert-rules`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -327,7 +327,7 @@ Saved event filters
 
 Aliases: `event-filters`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -350,7 +350,7 @@ Event tags
 
 Aliases: `event-tags`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

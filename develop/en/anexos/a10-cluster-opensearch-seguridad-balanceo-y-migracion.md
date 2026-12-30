@@ -726,6 +726,8 @@ again.
 
 ## Common problems
 
+<div class="table-fit" markdown>
+
 | Symptom | Usual cause | What to check |
 |---|---|---|
 | The cluster does not form | `9300` does not reach, different `cluster.name`, repeated node name or a mistyped `initial_cluster_manager_nodes` | Connectivity between nodes, the three values in each `opensearch.yml` and `/var/log/opensearch/<CLUSTER_NAME>.log` |
@@ -736,3 +738,5 @@ again.
 | OpenSearch dies without saying why | Heap unset inside a container, or above half the RAM | `-Xms` and `-Xmx` in `jvm.options` |
 | The service is running but the console shows no logs | One of the two **Update** presses was missed, or the collector was enabled through tokens | Repeat **Log Collector** and **SIEM**, and check the `pandorafms` template |
 | HAProxy keeps sending to a stopped node | `check` is missing on the `server` line | The `backend` block and the statistics page |
+
+</div>

@@ -720,6 +720,8 @@ systemctl start pandora_server
 
 ## よくある問題
 
+<div class="table-fit" markdown>
+
 | 症状 | よくある原因 | 確認するもの |
 |---|---|---|
 | クラスターが組めない | `9300` が届かない、`cluster.name` が異なる、ノード名の重複、`initial_cluster_manager_nodes` の誤記 | ノード間の疎通、各 `opensearch.yml` の 3 つの値、`/var/log/opensearch/<CLUSTER_NAME>.log` |
@@ -730,3 +732,5 @@ systemctl start pandora_server
 | OpenSearch が理由を言わずに落ちる | コンテナ内でヒープが未固定、またはメモリの半分を超えている | `jvm.options` の `-Xms` と `-Xmx` |
 | サービスは動くがコンソールにログが出ない | 2 つの **更新** のどちらかを飛ばした、または *トークン* でコレクターを有効にした | **ログコレクター** と **SIEM** を繰り返し、`pandorafms` テンプレートを確認する |
 | HAProxy が停止したノードに送り続ける | `server` の行に `check` がない | `backend` ブロックと統計ページ |
+
+</div>

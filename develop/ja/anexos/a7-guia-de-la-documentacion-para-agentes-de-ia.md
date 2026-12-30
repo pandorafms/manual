@@ -2,12 +2,16 @@
 
 ## このガイドの使い方
 
+<div class="table-fit" markdown>
+
 | 手順 | 操作 | 場所 |
 | --- | --- | --- |
 | 1 | `latest` を解決する：`versions.json` を読み、`aliases` リストに `latest` を含む `version` を取る | `https://raw.githubusercontent.com/pandorafms/manual/main/versions.json` |
 | 2 | ユーザーの言語の版のインデックスを読む | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/llms.txt` |
 | 3 | 選んだ章を開く（インデックスの `.md` パス） | `https://raw.githubusercontent.com/pandorafms/manual/main/<version>/<lang>/<パス>.md` |
 | 4 | 章と節をそのタイトルで引用する | — |
+
+</div>
 
 | 言語 | インデックス | 版のルート |
 | --- | --- | --- |
@@ -57,6 +61,8 @@
 
 ### パート 02. Pandora FMS によるモニタリング
 
+<div class="table-fit" markdown>
+
 | 番号 | 章 | パス |
 | --- | --- | --- |
 | 2.1 | EndPoints によるモニタリング | `parte-2/2.1-monitorizacion-con-endpoints.md` |
@@ -82,7 +88,11 @@
 | 2.21 | エージェントの共通設定 | `parte-2/2.21-configuracion-comun-de-los-agentes.md` |
 | 2.22 | Web モニタリング | `parte-2/2.22-monitorizacion-web.md` |
 
+</div>
+
 ### パート 03. IT 資産管理と自動化
+
+<div class="table-fit" markdown>
 
 | 番号 | 章 | パス |
 | --- | --- | --- |
@@ -93,7 +103,11 @@
 | 3.7 | IP アドレス管理（IPAM） | `parte-3/3.7-gestion-de-ip-ipam.md` |
 | 3.8 | 計画停止 | `parte-3/3.8-paradas-planificadas.md` |
 
+</div>
+
 ### パート 04. ユーザーと権限の管理
+
+<div class="table-fit" markdown>
 
 | 番号 | 章 | パス |
 | --- | --- | --- |
@@ -101,6 +115,8 @@
 | 4.2 | 外部認証とアクセスの集中化 | `parte-4/4.2-autenticacion-externa-y-centralizacion-de-accesos.md` |
 | 4.3 | 高度なセキュリティと可視性（advanced ACL） | `parte-4/4.3-seguridad-y-visibilidad-avanzada-enterprise-acl.md` |
 | 4.4 | 命名とタグ付けのベストプラクティス | `parte-4/4.4-buenas-practicas-de-etiquetado-naming-tags.md` |
+
+</div>
 
 ### パート 05. モニタリングから価値を引き出す
 
@@ -121,6 +137,8 @@
 
 ### パート 06. スケーラビリティと複雑な環境
 
+<div class="table-fit" markdown>
+
 | 番号 | 章 | パス |
 | --- | --- | --- |
 | 6.1 | 分散アーキテクチャ | `parte-6/6.1-arquitecturas-distribuidas.md` |
@@ -131,7 +149,11 @@
 | 6.7 | データベースの最適化 | `parte-6/6.7-optimizacion-de-la-base-de-datos.md` |
 | 6.8 | バックアップと復元 | `parte-6/6.8-backup-y-restore.md` |
 
+</div>
+
 ### パート 07. セキュリティとモニタリング
+
+<div class="table-fit" markdown>
 
 | 番号 | 章 | パス |
 | --- | --- | --- |
@@ -141,9 +163,12 @@
 | 7.5 | ハードニング | `parte-7/7.5-hardening.md` |
 | 7.6 | FIM | `parte-7/7.6-fim.md` |
 | 7.7 | セキュリティモニタリング | `parte-7/7.7-monitorizacion-de-seguridad.md` |
+| 7.8 | 内部監査 | `parte-7/7.8-auditoria-interna.md` |
 | 7.9 | 動的 IoC 連携（MISP）と独自ルールの作成 | `parte-7/7.9-integraciones-dinamicas-de-ioc-misp-y-creacion-de-reglas-propias.md` |
 | 7.10 | コンプライアンス: NIS2、ISO 27001、ENS | `parte-7/7.10-compliance-nis2-iso-27001-y-ens.md` |
 | 7.11 | セキュアな設定 | `parte-7/7.11-configuracion-segura.md` |
+
+</div>
 
 ### パート 08. Pandora AI
 
@@ -156,6 +181,8 @@
 | 8.5 | 監査 | `parte-8/8.5-auditoria.md` |
 
 ### パート 09. Pandora FMS のその他の高度な機能
+
+<div class="table-fit" markdown>
 
 | 番号 | 章 | パス |
 | --- | --- | --- |
@@ -187,6 +214,8 @@
 | 9.15.14 | pandora_manage commands: SIEM | `parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/siem.md` |
 | 9.15.15 | pandora_manage commands: Vulnerabilities | `parte-9/9.15-referencia-de-comandos-del-cli-de-administracion/vulnerabilities.md` |
 
+</div>
+
 ### パート 10. データベース
 
 | 番号 | 章 | パス |
@@ -195,6 +224,8 @@
 | 10.2 | テーブルリファレンス | `parte-10/10.2-referencia-de-tablas.md` |
 
 ### パート 11. テクニカル付録
+
+<div class="table-fit" markdown>
 
 | 番号 | 章 | パス |
 | --- | --- | --- |
@@ -208,6 +239,8 @@
 | A9 | EL10 上の Pandora FMS で SELinux を有効にする | `anexos/a9-selinux-en-rocky-linux-10.md` |
 | A10 | OpenSearch クラスター: セキュリティ、HAProxy による負荷分散、データ移行 | `anexos/a10-cluster-opensearch-seguridad-balanceo-y-migracion.md` |
 | A11 | XML データファイル形式 | `anexos/a11-formato-xml-de-datos.md` |
+
+</div>
 
 ### パート 12. よくある質問（FAQ）
 
@@ -225,6 +258,8 @@
 | 12.10 | 一括操作 | `parte-12/12.10-operaciones-masivas.md` |
 
 ### パート 13. API v2
+
+<div class="table-fit" markdown>
 
 | 番号 | 章 | パス |
 | --- | --- | --- |
@@ -263,6 +298,8 @@
 | 13.6.12 | pandora-cli commands: Network Configuration Manager | `parte-13/13.6-referencia-de-comandos-del-cli/ncm.md` |
 | 13.6.13 | pandora-cli commands: RMM | `parte-13/13.6-referencia-de-comandos-del-cli/rmm.md` |
 | 13.6.14 | pandora-cli commands: ITSM and logs | `parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs.md` |
+
+</div>
 
 ## X を探している場合は Y へ
 
@@ -358,7 +395,6 @@
 | 6.6 | セルフプロビジョニングの仕組み |
 | 6.9 | 高可用性（HA） |
 | 7.1 | Pandora のセキュリティアーキテクチャ |
-| 7.8 | 内部監査 |
 | 9.8 | ローカルプラグインの作成 |
 | 9.13 | Pandora でのトラブルシューティング |
 | 9.14 | ボリューム分析と大容量環境向けの設計 |

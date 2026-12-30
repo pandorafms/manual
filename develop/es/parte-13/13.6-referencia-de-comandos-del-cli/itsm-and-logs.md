@@ -4,7 +4,7 @@ The Pandora ITSM inventory, and the logs the console retains for the agents.
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -21,7 +21,7 @@ Read-only. The list endpoint does not return the declared schema at all — it r
 
 Aliases: `pandora-itsm-inventories`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Log entries retained for the agents
 
 Read-only and cursor paginated. A response carries paginationData.hasMore and paginationData.nextCursor; pass the cursor back as --set cursor=<value> to read the next page (the specification's query parameters also surface as flags, so --cursor <value> is equivalent). The filter body fields are period (all, or hours/days such as 6h or 7d; incompatible with from/to), from, to, sizePage (1 to 1000), cursor and serverId.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

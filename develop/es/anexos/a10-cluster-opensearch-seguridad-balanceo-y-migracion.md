@@ -724,6 +724,8 @@ a mostrar los logs.
 
 ## Problemas habituales
 
+<div class="table-fit" markdown>
+
 | Síntoma | Causa habitual | Qué mirar |
 |---|---|---|
 | El clúster no se forma | El `9300` no llega, `cluster.name` distinto, nombre de nodo repetido o `initial_cluster_manager_nodes` mal escrito | Conectividad entre nodos, los tres valores en cada `opensearch.yml` y `/var/log/opensearch/<CLUSTER_NAME>.log` |
@@ -734,3 +736,5 @@ a mostrar los logs.
 | OpenSearch muere sin decir por qué | Heap sin fijar dentro de un contenedor, o por encima de la mitad de la RAM | `-Xms` y `-Xmx` en `jvm.options` |
 | El servicio está activo pero la consola no muestra logs | Faltó uno de los dos **Update**, o se activó el colector por *tokens* | Repite **Log Collector** y **SIEM**, y comprueba la plantilla `pandorafms` |
 | HAProxy sigue enviando a un nodo parado | Falta `check` en la línea del `server` | Bloque `backend` y página de estadísticas |
+
+</div>

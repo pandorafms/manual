@@ -80,7 +80,7 @@ L'en-tête porte l'identité de l'agent. La plupart de ces attributs ne sont lus
 que lorsque l'agent n'existe pas encore ; s'il existe et qu'il est en mode
 normal, le serveur ne les écrase pas.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Attribut | Rôle | Valeur | Remarques |
 |---|---|---|---|
@@ -123,7 +123,7 @@ sont le minimum ; `type` a une valeur par défaut, donc en pratique le nom et la
 valeur suffisent. Le type doit exister dans la base de données : un
 `generic_data_qui_n_existe_pas` ne crée rien et laisse une erreur dans le log.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Élément | Rôle | Valeur | Remarques |
 |---|---|---|---|
@@ -295,7 +295,7 @@ sont pas disponibles dans toutes les éditions : l'inventaire et les modules
 ordinaires relèvent de la partie communautaire ; les logs, les traps, la
 découverte et les commandes distantes passent par des hooks Enterprise.
 
-<div class="tabla-referencia" markdown>
+<div class="table-reference" markdown>
 
 | Bloc | Rôle | Forme |
 |---|---|---|

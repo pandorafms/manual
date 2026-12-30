@@ -2,9 +2,11 @@
 
 Alert templates, actions, commands, calendars and special days, module alerts and the alert queues.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
+
+<div class="table-fit" markdown>
 
 | Method | Endpoint | Summary |
 |---|---|---|
@@ -61,6 +63,8 @@ Alert templates, actions, commands, calendars and special days, module alerts an
 | <span class="api-method api-get">GET</span> | [`/alert/fired/{idAlertFired}`](#get-alert-fired-idalertfired) | Get an alert fired history entry |
 | <span class="api-method api-get">GET</span> | [`/alert/fired/list`](#get-alert-fired-list) | List alert fired history |
 | <span class="api-method api-post">POST</span> | [`/alert/fired/list`](#post-alert-fired-list) | List alert fired history |
+
+</div>
 
 ## Alerts
 
@@ -1891,6 +1895,8 @@ Metaconsole: omit serverId or 0 for local; 1+ selects one node. Not aggregated.
 
 ??? note "Response fields (14 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1907,6 +1913,8 @@ Metaconsole: omit serverId or 0 for local; 1+ selects one node. Not aggregated.
     | `data.[].idAlertExecutionQueue` | integer |  | Alert execution queue identifier |
     | `data.[].utimestamp` | integer |  | Unix timestamp when the alert was queued |
     | `data.[].data` | array, nullable |  | Decoded queued arguments: 1=agent, 2=module, 3=alert, 4=mode, 5=time, 7=macros |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`, `502`, `503`, `504`.
@@ -2006,6 +2014,8 @@ Metaconsole: omit serverId or 0 for local; 1+ selects one node. Not aggregated.
 
 ??? note "Response fields (14 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -2022,6 +2032,8 @@ Metaconsole: omit serverId or 0 for local; 1+ selects one node. Not aggregated.
     | `data.[].idAlertExecutionQueue` | integer |  | Alert execution queue identifier |
     | `data.[].utimestamp` | integer |  | Unix timestamp when the alert was queued |
     | `data.[].data` | array, nullable |  | Decoded queued arguments: 1=agent, 2=module, 3=alert, 4=mode, 5=time, 7=macros |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`, `502`, `503`, `504`.
@@ -2084,6 +2096,8 @@ On a metaconsole, serverId is required and selects one enabled node; calls are n
 
 ??? note "Response fields (19 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -2105,6 +2119,8 @@ On a metaconsole, serverId is required and selects one enabled node; calls are n
     | `data.[].recoveryUtimestamp` | integer |  | Unix timestamp when the alert recovered |
     | `data.[].recoveryActions` | string, nullable |  | JSON payload with the actions executed when the alert recovered |
     | `data.[].recoveryType` | integer |  | 0=unknown, 1=recovered, 2=ceased, 3=manual validation |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`, `502`, `503`, `504`.
@@ -2204,6 +2220,8 @@ On a metaconsole, serverId is required and selects one enabled node; calls are n
 
 ??? note "Response fields (19 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -2225,6 +2243,8 @@ On a metaconsole, serverId is required and selects one enabled node; calls are n
     | `data.[].recoveryUtimestamp` | integer |  | Unix timestamp when the alert recovered |
     | `data.[].recoveryActions` | string, nullable |  | JSON payload with the actions executed when the alert recovered |
     | `data.[].recoveryType` | integer |  | 0=unknown, 1=recovered, 2=ceased, 3=manual validation |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `500`, `502`, `503`, `504`.

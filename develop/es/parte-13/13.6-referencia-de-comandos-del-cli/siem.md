@@ -4,7 +4,7 @@ SIEM events and decoded logs, the groups that organise them, and the rules that 
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -21,7 +21,7 @@ SIEM events the user is authorized to see
 
 Read-only. The filter body fields are startDate and endDate (paired UTC dates; the last 24 hours by default), level, severity, status, idRule, decoder, type, idGroup, recursiveGroups, idAgent, agentName, search, eventId, mitre, customFields and serverId, sent with --set or --from-file.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ with --set or --from-file. Metaconsole requires serverId on every command; a nod
 it. A missing, deleted or non-visible id answers 404, and an id matching several visible
 logs answers 409.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ SIEM groups
 
 Aliases: `siem-groups`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -89,7 +89,7 @@ SIEM rules
 
 Aliases: `siem-rules`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

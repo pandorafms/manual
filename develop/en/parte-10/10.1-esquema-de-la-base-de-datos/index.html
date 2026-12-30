@@ -6601,10 +6601,10 @@ with the same engine:</p>
 above 4,000 agents) or MySQL 8 / MySQL 8.4 since build 785; the complete
 requirements table is in <a href="../../parte-1/1.1-instalacion/">Installation</a>.</p>
 <p>The schema is defined in two files that are loaded once, at installation:
-<code>pandoradb.sql</code> (structure: the 271 tables) and <code>pandoradb_data.sql</code> (seed data:
+<code>pandoradb.sql</code> (structure: the 292 tables) and <code>pandoradb_data.sql</code> (seed data:
 module types, default configuration, catalogues). From there on, two tokens of
 the <code>tconfig</code> table (<code>db_scheme_version</code>, for example <code>8.0NG</code>, and
-<code>db_scheme_build</code>, for example <code>PD260915</code>) identify the installed schema
+<code>db_scheme_build</code>, for example <code>PD261217</code>) identify the installed schema
 version, and the console compares them with the package version to warn about
 outdated databases.</p>
 <p>Between major versions, schema changes arrive as <code>extras/mr/&lt;number&gt;.sql</code>
@@ -6614,7 +6614,7 @@ files with a higher number; when they are applied, the file moves to
 <code>extras/mr/updated/</code> and the <code>MR</code> token is updated. They are not run by hand
 unless the update procedure says so explicitly.</p>
 <h2 id="map-by-functional-area">Map by functional area<a class="headerlink" href="#map-by-functional-area" title="Permanent link">¶</a></h2>
-<p>The 271 tables of the schema are not organised in different <code>SCHEMA</code> or
+<p>The 292 tables of the schema are not organised in different <code>SCHEMA</code> or
 separate databases (they all live in the same database), but they do follow a
 clear functional distribution. The following table groups the tables by the
 area they cover; it is a construction of this documentation to make navigation
@@ -6641,7 +6641,7 @@ easier, not a structure declared in the engine.</p>
 <tr>
 <td>Alerts</td>
 <td>Alert templates, actions and commands</td>
-<td>16</td>
+<td>17</td>
 </tr>
 <tr>
 <td>Events</td>
@@ -6656,7 +6656,7 @@ easier, not a structure declared in the engine.</p>
 <tr>
 <td>Users, profiles and sessions</td>
 <td>Accounts, permissions and active sessions</td>
-<td>16</td>
+<td>17</td>
 </tr>
 <tr>
 <td>Notifications and messaging</td>
@@ -6691,12 +6691,12 @@ easier, not a structure declared in the engine.</p>
 <tr>
 <td>Credential manager</td>
 <td>Store of reusable credentials</td>
-<td>1</td>
+<td>3</td>
 </tr>
 <tr>
 <td>Servers, configuration and maintenance</td>
 <td>Servers, global configuration, backups</td>
-<td>13</td>
+<td>14</td>
 </tr>
 <tr>
 <td>SNMP traps</td>
@@ -6716,7 +6716,12 @@ easier, not a structure declared in the engine.</p>
 <tr>
 <td>RMM (Remote Monitoring &amp; Management)</td>
 <td>Remote management of machines</td>
-<td>7</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Pandora AI</td>
+<td>AI assistant: settings, permissions and scheduled tasks</td>
+<td>4</td>
 </tr>
 <tr>
 <td>SIEM</td>
@@ -6771,7 +6776,7 @@ easier, not a structure declared in the engine.</p>
 </tbody>
 </table>
 <p>For the detail of columns, types, keys and comments of any table in this list,
-the <a href="../10.2-referencia-de-tablas/">table reference</a> gathers the 271 tables
+the <a href="../10.2-referencia-de-tablas/">table reference</a> gathers the 292 tables
 grouped by this same area, with a direct link to each one.</p>
 <h2 id="core-tables-in-detail-and-relationship-diagram">Core tables in detail and relationship diagram<a class="headerlink" href="#core-tables-in-detail-and-relationship-diagram" title="Permanent link">¶</a></h2>
 <p>A handful of tables concentrate most of the usual queries. Knowing them by
@@ -7068,8 +7073,9 @@ Enterprise inventory modules; agent custom fields marked as password type in
 <code>tagent_custom_data</code>; several password tokens in <code>tconfig</code> (SMTP mail,
 LDAP/Active Directory, historical database, console replication, API, update
 proxy, Pandora RC, remote commands, access hash between nodes); the connection
-passwords of each node in <code>tmetaconsole_setup</code>; and user, password and
-additional fields of each credential in <code>tcredential_store</code>.</p>
+passwords of each node in <code>tmetaconsole_setup</code>; user, password and
+additional fields of each credential in <code>tcredential_store</code>; and the API key of
+the AI provider (<code>api_key</code>) in <code>tpandora_ai_settings</code>.</p>
 <p>All of them are stored as <code>TEXT</code> or <code>VARCHAR</code>: encryption does not use any
 dedicated binary type, it produces base64 text. That has a direct consequence
 for whoever queries the database by hand: a <code>SELECT</code> over any of these columns

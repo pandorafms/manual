@@ -4,7 +4,7 @@ Services with their elements, and the scheduled downtimes that cover agents and 
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -21,7 +21,7 @@ Services
 
 Aliases: `services`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Scheduled downtimes
 
 Aliases: `scheduled-downtimes`, `downtime`, `downtimes`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Agents included in a scheduled downtime
 
 Aliases: `scheduled-downtime-agents`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Modules included in a scheduled downtime
 
 Aliases: `scheduled-downtime-modules`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

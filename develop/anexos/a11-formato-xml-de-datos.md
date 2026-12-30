@@ -78,7 +78,7 @@ La cabecera lleva la identidad del agente. La mayoría de estos atributos solo
 se leen cuando el agente todavía no existe; si existe y está en modo normal, el
 servidor no los sobrescribe.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Atributo | Para qué | Valor | Notas |
 |---|---|---|---|
@@ -120,7 +120,7 @@ mínimo; `type` tiene valor por defecto, así que en la práctica bastan el nomb
 y el valor. El tipo tiene que existir en la base de datos: un
 `generic_data_que_no_existe` no crea nada y deja un error en el log.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Elemento | Para qué | Valor | Notas |
 |---|---|---|---|
@@ -290,7 +290,7 @@ disponibles en cualquier edición: el inventario y los módulos normales están 
 la parte comunitaria; los logs, los traps, el descubrimiento y los comandos
 remotos pasan por ganchos de Enterprise.
 
-<div class="tabla-referencia" markdown>
+<div class="table-reference" markdown>
 
 | Bloque | Para qué | Forma |
 |---|---|---|

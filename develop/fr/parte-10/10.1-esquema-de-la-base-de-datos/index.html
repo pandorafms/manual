@@ -6606,11 +6606,11 @@ au-delà de 4 000 agents— ou MySQL 8 / MySQL 8.4 depuis la build 785 ; la tabl
 complète des prérequis est dans
 <a href="../../parte-1/1.1-instalacion/">Installation</a>.</p>
 <p>Le schéma se définit dans deux fichiers qui se chargent une seule fois, à
-l'installation : <code>pandoradb.sql</code> (structure : les 271 tables) et
+l'installation : <code>pandoradb.sql</code> (structure : les 292 tables) et
 <code>pandoradb_data.sql</code> (données de départ : types de module, configuration par
 défaut, catalogues). À partir de là, deux jetons de la table <code>tconfig</code> —
 <code>db_scheme_version</code> (par exemple <code>8.0NG</code>) et <code>db_scheme_build</code> (par exemple
-<code>PD260915</code>)— identifient la version de schéma installée, et la console les
+<code>PD261217</code>)— identifient la version de schéma installée, et la console les
 compare avec la version du paquet pour avertir des bases de données obsolètes.</p>
 <p>Entre versions majeures, les changements de schéma arrivent sous forme de
 fichiers <code>extras/mr/&lt;numéro&gt;.sql</code>, un par <em>build</em>. La console garde dans
@@ -6620,7 +6620,7 @@ supérieur ; une fois appliqué, le fichier est déplacé vers <code>extras/mr/u
 et le jeton <code>MR</code> est mis à jour. Ils ne s'exécutent pas à la main, sauf si la
 procédure de mise à jour l'indique explicitement.</p>
 <h2 id="carte-par-zone-fonctionnelle">Carte par zone fonctionnelle<a class="headerlink" href="#carte-par-zone-fonctionnelle" title="Permanent link">¶</a></h2>
-<p>Les 271 tables du schéma ne sont pas organisées en différents <code>SCHEMA</code> ni en
+<p>Les 292 tables du schéma ne sont pas organisées en différents <code>SCHEMA</code> ni en
 bases de données séparées —elles vivent toutes dans la même base de données—,
 mais elles répondent bien à une répartition fonctionnelle claire. Le tableau
 suivant regroupe les tables par la zone qu'elles couvrent ; c'est une
@@ -6648,7 +6648,7 @@ structure déclarée dans le moteur.</p>
 <tr>
 <td>Alertes</td>
 <td>Modèles, actions et commandes d'alerte</td>
-<td>16</td>
+<td>17</td>
 </tr>
 <tr>
 <td>Événements</td>
@@ -6663,7 +6663,7 @@ structure déclarée dans le moteur.</p>
 <tr>
 <td>Utilisateurs, profils et sessions</td>
 <td>Comptes, permissions et sessions actives</td>
-<td>16</td>
+<td>17</td>
 </tr>
 <tr>
 <td>Notifications et messagerie</td>
@@ -6698,12 +6698,12 @@ structure déclarée dans le moteur.</p>
 <tr>
 <td>Gestionnaire d'identifiants</td>
 <td>Stockage d'identifiants réutilisables</td>
-<td>1</td>
+<td>3</td>
 </tr>
 <tr>
 <td>Serveurs, configuration et maintenance</td>
 <td>Serveurs, configuration globale, sauvegardes</td>
-<td>13</td>
+<td>14</td>
 </tr>
 <tr>
 <td>Traps SNMP</td>
@@ -6723,7 +6723,12 @@ structure déclarée dans le moteur.</p>
 <tr>
 <td>RMM (Remote Monitoring &amp; Management)</td>
 <td>Gestion à distance des équipements</td>
-<td>7</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Pandora AI</td>
+<td>Assistant d'IA : réglages, permissions et tâches planifiées</td>
+<td>4</td>
 </tr>
 <tr>
 <td>SIEM</td>
@@ -6779,7 +6784,7 @@ structure déclarée dans le moteur.</p>
 </table>
 <p>Pour le détail des colonnes, des types, des clés et des commentaires de
 n'importe quelle table de cette liste, la <a href="../10.2-referencia-de-tablas/">référence des
-tables</a> réunit les 271 tables regroupées par cette
+tables</a> réunit les 292 tables regroupées par cette
 même zone, avec un lien direct vers chacune.</p>
 <h2 id="tables-du-noyau-en-detail-et-diagramme-de-relations">Tables du noyau en détail et diagramme de relations<a class="headerlink" href="#tables-du-noyau-en-detail-et-diagramme-de-relations" title="Permanent link">¶</a></h2>
 <p>Une poignée de tables concentre la plus grande partie des requêtes habituelles.
@@ -7087,8 +7092,9 @@ type mot de passe dans <code>tagent_custom_data</code> ; plusieurs jetons de mot
 dans <code>tconfig</code> (courrier SMTP, LDAP/Active Directory, base de données
 d'historique, réplication de la console, API, proxy de mises à jour, Pandora RC,
 commandes distantes, hash d'accès entre nœuds) ; les mots de passe de connexion
-à chaque nœud dans <code>tmetaconsole_setup</code> ; et utilisateur, mot de passe et champs
-additionnels de chaque identifiant dans <code>tcredential_store</code>.</p>
+à chaque nœud dans <code>tmetaconsole_setup</code> ; utilisateur, mot de passe et champs
+additionnels de chaque identifiant dans <code>tcredential_store</code> ; et la clé d'API du
+fournisseur d'IA (<code>api_key</code>) dans <code>tpandora_ai_settings</code>.</p>
 <p>Toutes sont conservées en <code>TEXT</code> ou <code>VARCHAR</code> : le chiffrement n'utilise aucun
 type binaire dédié, il produit du texte en base64. Cela a une conséquence
 directe pour qui interroge la base à la main : un <code>SELECT</code> sur l'une de ces

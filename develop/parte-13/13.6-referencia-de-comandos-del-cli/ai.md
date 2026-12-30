@@ -4,7 +4,7 @@ The audit of the Pandora AI conversations, its scheduled tasks and the notificat
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -20,7 +20,7 @@ Audit of Pandora AI conversations
 
 Read-only. The three lists share one filter body (PandoraAiAuditMessageFilter); its fields are freeSearch, userId, sessionId, role, model, dateFrom and dateTo, sent with --set or --from-file.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ create requires firstRun, a Unix timestamp; without it the API answers 400 The f
 
 Aliases: `ai-tasks`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ Aliases: `ai-tasks`
 
 Notify the owner of a Pandora AI scheduled task
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

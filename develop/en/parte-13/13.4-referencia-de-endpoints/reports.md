@@ -2,9 +2,11 @@
 
 Report designs, pages, widgets, templates and data sources.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
+
+<div class="table-fit" markdown>
 
 | Method | Endpoint | Summary |
 |---|---|---|
@@ -62,6 +64,8 @@ Report designs, pages, widgets, templates and data sources.
 | <span class="api-method api-delete">DELETE</span> | [`/report/dataSource/{idReportDataSource}/group/{idReportDataSourceGroup}`](#delete-report-datasource-idreportdatasource-group-idreportdatasourcegroup) | Deletes a report data source group. |
 | <span class="api-method api-get">GET</span> | [`/report/dataSource/{idReportDataSource}/group/list`](#get-report-datasource-idreportdatasource-group-list) | List report data source groups |
 | <span class="api-method api-post">POST</span> | [`/report/dataSource/{idReportDataSource}/group/list`](#post-report-datasource-idreportdatasource-group-list) | List report data source groups |
+
+</div>
 
 ## ReportDesigns
 

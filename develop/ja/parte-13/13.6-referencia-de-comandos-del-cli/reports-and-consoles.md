@@ -4,7 +4,7 @@ Report designs, pages, widgets, templates and data sources, plus graphs, dashboa
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -30,7 +30,7 @@ Report data sources
 
 Aliases: `report-datasources`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Agents attached to a report data source
 
 Aliases: `report-datasource-agents`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Groups attached to a report data source
 
 Aliases: `report-datasource-groups`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ Report designs
 
 Aliases: `report-designs`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ Pages of a report design
 
 Aliases: `report-design-pages`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -154,7 +154,7 @@ Widgets on a report design page
 
 Aliases: `report-design-page-widgets`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -177,7 +177,7 @@ Report entries of a report design
 
 Aliases: `report-design-reports`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -200,7 +200,7 @@ Templates of a report design
 
 Aliases: `report-design-templates`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ Combined graphs
 
 Aliases: `graphs`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -246,7 +246,7 @@ Sources (modules) of a combined graph
 
 Aliases: `graph-sources`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -269,7 +269,7 @@ Dashboards
 
 Aliases: `dashboards`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -292,7 +292,7 @@ Widgets placed on a dashboard
 
 Aliases: `dashboard-widgets`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -317,7 +317,7 @@ Read-only; the API publishes no create, update or delete.
 
 Aliases: `widgets`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

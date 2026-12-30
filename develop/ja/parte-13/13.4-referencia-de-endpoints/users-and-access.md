@@ -2,7 +2,7 @@
 
 Authentication and tokens, users, profiles, groups and tags, and the audit log.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 ## Endpoints
 
@@ -517,6 +517,8 @@ Creates a new users
 
 **Request body** (`application/json`)
 
+<div class="table-fit" markdown>
+
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `idUser` | string |  | Id user |
@@ -577,6 +579,8 @@ Creates a new users
 | `permanentlyBlockedAttempts` | integer |  | Number of bloked login attempts by a user |
 | `permanentlyBlocked` | boolean |  | Blocked user permanently |
 | `fullName` | string | yes |  |
+
+</div>
 
 ??? example "Example generated from the schema (placeholder values)"
 
@@ -729,6 +733,8 @@ Supports pagination, sorting, and filters through query parameters.
 
 ??? note "Response fields (67 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -799,6 +805,8 @@ Supports pagination, sorting, and filters through query parameters.
     | `data.[].permanentlyBlockedAttempts` | integer |  | Number of bloked login attempts by a user |
     | `data.[].permanentlyBlocked` | boolean |  | Blocked user permanently |
 
+    </div>
+
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
 
@@ -816,6 +824,8 @@ List user
 | `sortDirection` | query | enum: `ASC`, `DESC` |  | sort direction |
 
 **Request body** (`application/json`)
+
+<div class="table-fit" markdown>
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -904,6 +914,8 @@ List user
 | `multipleSearchString.data` | array, nullable |  | Values to search of query IN() |
 | `multipleSearchString.field` | enum: `idUser`, `fullName`, `firstName`, `lastName`, `middleName`, `comments`, `lastConnect`, `registered`, `email`, `phone`, `isAdmin`, `language`, `timezone`, `idSkin`, `disabled`, `forceChangePass`, `loginBlocked`, `notLogin`, `localUser`, `strictAcl` |  |  |
 
+</div>
+
 ??? example "Example generated from the schema (placeholder values)"
 
     ```json
@@ -990,6 +1002,8 @@ List user
 
 ??? note "Response fields (67 fields)"
 
+    <div class="table-fit" markdown>
+
     | Field | Type | Required | Description |
     |---|---|---|---|
     | `paginationData` | object |  | Info pagination data |
@@ -1059,6 +1073,8 @@ List user
     | `data.[].twoFactorEnabled` | boolean |  | Whether the user has a TOTP secret in this console |
     | `data.[].permanentlyBlockedAttempts` | integer |  | Number of bloked login attempts by a user |
     | `data.[].permanentlyBlocked` | boolean |  | Blocked user permanently |
+
+    </div>
 
 
 Error responses: `400`, `401`, `403`, `404`, `500`.
@@ -2583,6 +2599,8 @@ Schemas used by more than one operation on this page. Those you send are open an
 
 ### Model: User { #model-user }
 
+<div class="table-fit" markdown>
+
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `idUser` | string |  | Id user |
@@ -2642,6 +2660,8 @@ Schemas used by more than one operation on this page. Those you send are open an
 | `twoFactorEnabled` | boolean |  | Whether the user has a TOTP secret in this console |
 | `permanentlyBlockedAttempts` | integer |  | Number of bloked login attempts by a user |
 | `permanentlyBlocked` | boolean |  | Blocked user permanently |
+
+</div>
 
 ??? example "Example generated from the schema (placeholder values)"
 

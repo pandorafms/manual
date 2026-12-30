@@ -249,6 +249,8 @@ In plugin execution, instead of these two filters the following appear:
 
 ## Macro reference
 
+<div class="table-fit" markdown>
+
 | Macro | Replaced by | Where it applies |
 |---|---|---|
 | `_nameOID_` | Name obtained from `Name OID` | Module name, SNMP components |
@@ -262,6 +264,8 @@ In plugin execution, instead of these two filters the following appear:
 | `_version_`, `_community_` | SNMP version and community (v1/v2c) | `Server plugin` fields and `Satellite execution` (SNMP) |
 | `_sec_level_`, `_auth_user_`, `_auth_method_`, `_auth_pass_`, `_priv_method_`, `_priv_pass_` | SNMPv3 credentials the wizard was launched with | `Server plugin` fields and `Satellite execution` (SNMP) |
 | `_namespace_wmi_`, `_user_wmi_`, `_pass_wmi_` | WMI namespace and credentials the wizard was launched with | `Server plugin` fields and `Satellite execution` (WMI) |
+
+</div>
 
 Both wizards can also be launched on a [monitoring
 policy](../parte-2/2.10-politicas-de-monitorizacion.md) instead of on a

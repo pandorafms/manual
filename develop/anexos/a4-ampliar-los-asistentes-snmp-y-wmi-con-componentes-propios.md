@@ -253,6 +253,8 @@ En ejecución de plugin, en vez de estos dos filtros aparecen:
 
 ## Referencia de macros
 
+<div class="table-fit" markdown>
+
 | Macro | Se sustituye por | Dónde vale |
 |---|---|---|
 | `_nameOID_` | Nombre obtenido de `Nombre del OID` | Nombre del módulo, componentes SNMP |
@@ -266,6 +268,8 @@ En ejecución de plugin, en vez de estos dos filtros aparecen:
 | `_version_`, `_community_` | Versión SNMP y comunidad (v1/v2c) | Campos del `Plugin de servidor` y `Ejecución de satélite` (SNMP) |
 | `_sec_level_`, `_auth_user_`, `_auth_method_`, `_auth_pass_`, `_priv_method_`, `_priv_pass_` | Credenciales SNMPv3 con las que se lanzó el asistente | Campos del `Plugin de servidor` y `Ejecución de satélite` (SNMP) |
 | `_namespace_wmi_`, `_user_wmi_`, `_pass_wmi_` | Espacio de nombres y credenciales WMI con las que se lanzó el asistente | Campos del `Plugin de servidor` y `Ejecución de satélite` (WMI) |
+
+</div>
 
 Los dos asistentes también se pueden lanzar sobre una [política de
 monitorización](../parte-2/2.10-politicas-de-monitorizacion.md) en vez de

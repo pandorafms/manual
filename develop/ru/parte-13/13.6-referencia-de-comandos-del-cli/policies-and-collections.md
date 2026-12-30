@@ -4,7 +4,7 @@ Monitoring policies with their children, queue and links, and the file collectio
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -19,7 +19,7 @@ Policies applied to agents
 
 Aliases: `policies`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ File collections distributed to agents
 
 Aliases: `collections`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

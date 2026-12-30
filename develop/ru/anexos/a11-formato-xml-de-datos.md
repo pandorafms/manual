@@ -77,7 +77,7 @@
 тогда, когда агента ещё нет; если он есть и находится в обычном режиме, сервер их
 не перезаписывает.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Атрибут | Для чего | Значение | Примечания |
 |---|---|---|---|
@@ -119,7 +119,7 @@
 и значения. Тип должен существовать в базе данных: `generic_data_que_no_existe` не
 создаёт ничего и оставляет ошибку в журнале.
 
-<div class="tabla-atributos" markdown>
+<div class="table-attributes" markdown>
 
 | Элемент | Для чего | Значение | Примечания |
 |---|---|---|---|
@@ -289,7 +289,7 @@ Dataserver обрабатывает в том же `agent_data` и другие 
 журналы, ловушки, обнаружение и удалённые команды проходят через обработчики
 Enterprise.
 
-<div class="tabla-referencia" markdown>
+<div class="table-reference" markdown>
 
 | Блок | Для чего | Форма |
 |---|---|---|

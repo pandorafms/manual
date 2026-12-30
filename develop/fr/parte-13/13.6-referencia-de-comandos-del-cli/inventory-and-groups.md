@@ -4,7 +4,7 @@ Agent groups and tags, and the local and network components used to define modul
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -22,7 +22,7 @@ Agent groups
 
 Aliases: `groups`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Module tags
 
 Aliases: `tags`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Local components (module definitions for software agents)
 
 Aliases: `local-components`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ Network components (remote module templates)
 
 Aliases: `network-components`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ Groups that organise network components
 
 Aliases: `network-component-groups`
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

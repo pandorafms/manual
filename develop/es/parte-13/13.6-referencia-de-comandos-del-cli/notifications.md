@@ -4,7 +4,7 @@ Console notifications with their sources and per-user preferences, and the conso
 
 ## Entities
 
-<div class="tabla-entidades" markdown>
+<div class="table-entities" markdown>
 
 | Entity | Summary | Commands |
 |---|---|---|
@@ -19,7 +19,7 @@ Console notifications, notification sources and per-user preferences
 
 Every command is a grouped extra command: the entity has no id of its own. Lists are paginated and accept the filter body with --set or --from-file. message create requires idUser, subject and message; the API answers 400 with the name of the missing field.
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ Every command is a grouped extra command: the entity has no id of its own. Lists
 
 Send e-mail through the console mail transport
 
-<div class="tabla-comandos" markdown>
+<div class="table-commands" markdown>
 
 | Command | Method | Path |
 | --- | --- | --- |

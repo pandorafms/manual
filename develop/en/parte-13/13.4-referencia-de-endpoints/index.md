@@ -4,7 +4,7 @@
     This reference is generated from the API specification and is always in English,
     whatever the language of the documentation.
 
-*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `080555b819`). Do not edit by hand; run `make api-ref`.*
+*Generated automatically from the API v2 OpenAPI specification (branch `develop`, commit `391c5aa0ff`). Do not edit by hand; run `make api-ref`.*
 
 All endpoints require a bearer token unless the operation says otherwise. Each operation lists its parameters, the fields of the request and response bodies and the error status codes it can return.
 
@@ -27,5 +27,5 @@ Every console publishes the exact specification of its own version at `<console>
 | [Bulk operations and data](bulk-operations-and-data.md) | Bulk drafts and queue, logs, servers and system information. | 22 |
 | [Security](security.md) | SIEM rules, events and logs, security vulnerabilities and Windows patches. | 28 |
 | [Pandora AI and ITSM](ai-and-itsm.md) | Pandora AI audit, notifications and scheduled tasks, and the Pandora ITSM integration. | 19 |
-| [Network Configuration Manager](ncm.md) | Network configuration management (NCM). | 61 |
+| [Network Configuration Manager](ncm.md) | Network configuration management (NCM). | 62 |
 | [RMM](rmm.md) | Remote monitoring and management (RMM). | 90 |
