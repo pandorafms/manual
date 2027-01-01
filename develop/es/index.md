@@ -126,6 +126,7 @@ Nadie se lee una documentación así de principio a fin (y haces bien). Busca lo
 | [11. Anexos técnicos](anexos/a1-actualizacion-de-versiones-de-php.md) | Procedimientos puntuales y glosario de términos |
 | [12. Preguntas frecuentes (FAQ)](parte-12/12.1-que-es-este-faq.md) | Las dudas que más se repiten, contrastadas y ordenadas por tema |
 | [13. API v2](parte-13/13.1-primeros-pasos-y-autenticacion.md) | Autenticación, convenciones, ejemplos, referencia de endpoints y CLI (pandora-cli) |
+| [14. Extensiones](parte-14/14.1-introduccion-e-instalacion-de-extensiones.md) | Introducción, instalación y manuales de uso de las extensiones de consola: AI Summary y SNMP MIB Browser |
 
 !!! note "Documentación en curso"
     No todos los capítulos están redactados todavía. Los que faltan se irán

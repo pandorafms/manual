@@ -46,6 +46,7 @@
 | パート 11. テクニカル付録 | `anexos/` |
 | パート 12. よくある質問（FAQ） | `parte-12/` |
 | パート 13. API v2 | `parte-13/` |
+| パート 14. 拡張機能 | `parte-14/` |
 
 ## 章の一覧
 
@@ -300,6 +301,14 @@
 | 13.6.14 | pandora-cli commands: ITSM and logs | `parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs.md` |
 
 </div>
+
+### パート 14. 拡張機能
+
+| 番号 | 章 | パス |
+| --- | --- | --- |
+| 14.1 | 拡張機能の概要とインストール | `parte-14/14.1-introduccion-e-instalacion-de-extensiones.md` |
+| 14.2 | AI Summary | `parte-14/14.2-ai-summary.md` |
+| 14.3 | SNMP MIB Browser | `parte-14/14.3-snmp-mib-browser.md` |
 
 ## X を探している場合は Y へ
 

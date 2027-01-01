@@ -125,6 +125,7 @@ Pandora FMS はモニタリングプラットフォームです。サーバー�
 | [11. テクニカル付録](anexos/a1-actualizacion-de-versiones-de-php.md) | 個別の手順と用語集 |
 | [12. よくある質問（FAQ）](parte-12/12.1-que-es-este-faq.md) | よく寄せられる質問を確認し、テーマ別に整理したもの |
 | [13. API v2](parte-13/13.1-primeros-pasos-y-autenticacion.md) | 認証、規約、使用例、エンドポイントリファレンス、CLI（pandora-cli） |
+| [14. 拡張機能](parte-14/14.1-introduccion-e-instalacion-de-extensiones.md) | コンソール拡張の概要、インストール、使用マニュアル：AI Summary と SNMP MIB Browser |
 
 !!! note "ドキュメントは作成中です"
     すべての章がまだ書き終わっているわけではありません。未完成の章は順次

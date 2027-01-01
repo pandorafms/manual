@@ -50,6 +50,7 @@
 | Partie 11. Annexes techniques | `anexos/` |
 | Partie 12. Questions fréquentes (FAQ) | `parte-12/` |
 | Partie 13. API v2 | `parte-13/` |
+| Partie 14. Extensions | `parte-14/` |
 
 ## Plan des chapitres
 
@@ -296,6 +297,14 @@
 | 13.6.14 | pandora-cli commands: ITSM and logs | `parte-13/13.6-referencia-de-comandos-del-cli/itsm-and-logs.md` |
 
 </div>
+
+### Partie 14. Extensions
+
+| N° | Chapitre | Chemin |
+| --- | --- | --- |
+| 14.1 | Introduction et installation des extensions | `parte-14/14.1-introduccion-e-instalacion-de-extensiones.md` |
+| 14.2 | AI Summary | `parte-14/14.2-ai-summary.md` |
+| 14.3 | SNMP MIB Browser | `parte-14/14.3-snmp-mib-browser.md` |
 
 ## Si vous cherchez X, allez à Y
 
